@@ -30,6 +30,1605 @@
     </itunes:owner>
     <itunes:image href="https://blogger.googleusercontent.com/img/a/AVvXsEh8KyFU8q9VBYbldI_qsuqPS4uFb3dbmQQR4LmjV8hbz9I1zHeSoVc2KStLIDD45r4iEsw5jO_rEOg33zvOOqcaAJ_Q3UKKE_p0Nl2dQIswqzPZug5Pt9duk5kzGbZGMHJq5xl0VzWMTBdqyPYfeLXMSJNIjrnTzklW7-KgS9gxuAT71FPGayV2_A"/>
 <item>
+    <title><![CDATA[Google 發表新模型 Gemini Helium：取代只活一個月的 Hydrogen，編碼成本自稱降逾兩成，速度最高提升兩倍]]></title>
+    <link>https://www.kocpc.com.tw/archives/707872</link>
+    <itunes:title><![CDATA[Google 發表新模型 Gemini Helium：取代只活一個月的 Hydrogen，編碼成本自稱降逾兩成，速度最高提升兩倍]]></itunes:title>
+    <itunes:author><![CDATA[電腦王阿達[RSS+]]]></itunes:author>
+    <itunes:summary>
+      <![CDATA[<p>Google 在 12 月 18 日晚間正式發布新模型 <a href="https://www.kocpc.com.tw/archives/tag/gemini-helium"><strong>Gemini Helium</strong></a>（氦），定位是高量工作負載、平行子代理（parallel subagents）與複雜日常任務的主力模型，取代一個多月前才上線的 Gemini 4 Hydrogen。Google 同時宣布所有現行模型拿掉版本號「4」，Helium 是第一個不帶版本號的 Gemini 模型。官方給出的賣點有兩個：編碼成本與速度。<a href="https://www.kocpc.com.tw/archives/tag/google-2"><strong>Google</strong></a> 內部測試宣稱，Helium 在 medium 思考層級下可把即時編碼成本降低 20% 到 30%，在 xhigh 層級下完成編碼回合最快可達 Hydrogen 的兩倍速。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261219014331_0_b03b6a.jpg" alt="Google 發表新模型 Gemini Helium：取代只活一個月的 Hydrogen，編碼成本自稱降逾兩成，速度最高提升兩倍 - 電腦王阿達" title="Google 發表新模型 Gemini Helium：取代只活一個月的 Hydrogen，編碼成本自稱降逾兩成，速度最高提升兩倍 - 電腦王阿達" data-lazy-sizes="(max-width: 1075px) 100vw, 1075px"></p>
+<h3>從代號外洩到正式上線</h3>
+<p>Helium 在正式發布前兩週就已有紀錄，爆料網站 <a href="https://nokiapoweruser.com/google-gemini-helium-leak-flash-lite-model/" target="_blank">NokiaPowerUser</a> 在 12 月 17 日報導，Google 的 AI 開發環境 Antigravity 內已出現代號 gemini-helium-medium 的模型，且該模型曾出現在 Arena 測試平台，早期測試者的印象是「快、整體輸出品質不差」；當時外界猜測它會是走低價路線的 Flash-Lite（輕量版）模型。Reddit 的 r/singularity 討論串裡，有使用者直接在 Arena 上比較兩個都掛「Carbon」名字的模型，認為其中明顯較弱的一個才是 Helium；也有留言虧 Google 的元素命名像是隨機從週期表抽一個來當模型名稱。</p>
+<blockquote><p><a href="https://www.reddit.com/r/singularity/comments/1y8ncl2/is_gemini_4_helium_being_tested_at_arena/" target="_blank">Is Gemini 4 Helium being tested at Arena?</a><br> by<a href="https://www.reddit.com/user/Immediate_Simple_217/" target="_blank">u/Immediate_Simple_217</a> in<a href="https://www.reddit.com/r/singularity/" target="_blank">singularity</a></p></blockquote>
+<p>正式發布後的定位與爆料階段的猜測不同：Helium 接替的是 Hydrogen 的位置，沒有往 Flash-Lite （輕量模型）以下壓。官方文件明確建議，高量分類、路由與次秒級延遲任務續用 Gemini 3.5 Flash-Lite，Helium 接的是「高量工作負載、平行子代理、電腦操作、編碼與知識工作」。在 Antigravity 的典型用法是：較大的模型（如 Neon）負責規劃複雜專案，多個 Helium 實例同時平行修復錯誤、審查程式碼。Helium 被設計成盡量少做不必要的程式碼更動，指令不清楚時會主動要求釐清。官方文件也示範在單一多回合工作階段裡，用 previous_interaction_id 把規劃回合導向 Neon 或 Carbon、把執行回合導向 Helium。</p>
+<h3>五段思考層級與統一 1M 視窗</h3>
+<p>Helium 提供五段 thinking level（思考層級）：minimal（幾乎不思考、最低延遲）、low、medium、high（預設）與 xhigh（最深推理），開發者可以按任務把延遲與 token 用量調下來或調上去。上下文是統一的 1M token 視窗（1,048,576 tokens），輸入、思考與輸出共用同一個視窗，串流與非串流單次請求的預設與上限輸出都是 65,536 tokens，超過 64K 的輸出要走 background（背景執行）模式。從 Hydrogen 或舊版 Flash 遷移過來的專案，Google 準備了 gemini-api-dev 技能檔，讓 Antigravity 這類編碼代理直接執行遷移指令。</p>
+<p>多模態部分的預設也改了。影片預設走「auto」處理：短片段按靜態方式處理、長影片才走 agentic（代理式）處理，官方稱長影片最多可省 88% token；PDF 預設只送 288 DPI 的頁面圖片、不另外附上抽取文字。另外 Helium 不再支援 explicit caching（顯式快取），改為 4,096 token 以上的提示自動跑隱式快取，命中時輸入 token 折價 95%；抽樣參數 temperature、top_p、top_k 則不再接受自訂值。</p>
+<h3>跑分：比 Hydrogen 快、比 Hydrogen 省</h3>
+<p>Google 給出的 Helium 基準測試數字幾乎全部以 Hydrogen 為對比基線。Artificial Analysis Intelligence Index v5.1 上，Helium 在 xhigh 層級拿 55 分，Hydrogen 是 50 分；官方並宣稱 Helium 預設設定下就能追上 Hydrogen 最高層級的智力分數，輸出 token 卻少 40% 以上。Arena 的 Code Arena：WebDev 排行榜上，Helium 比 Hydrogen 高出 56 分（1,755 vs 1,699），是前十名模型中速度最快的一款。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261219015250_0_a55b69.jpg" alt="Google 發表新模型 Gemini Helium：取代只活一個月的 Hydrogen，編碼成本自稱降逾兩成，速度最高提升兩倍 - 電腦王阿達" title="Google 發表新模型 Gemini Helium：取代只活一個月的 Hydrogen，編碼成本自稱降逾兩成，速度最高提升兩倍 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p>
+<p>代理與辦公場景的數字包括：SWE-sweep（整個程式庫的錯誤發現與修復）在 xhigh 下拿 9.1%（Hydrogen 5.3%），改用 Antigravity CLI 加平行子代理的測試框架則達 18.9%（Hydrogen 13.5%）；Zapier AutomationBench v1.5 拿 52%（Hydrogen 44%）；HLE-Diamond 多領域推理拿 64.7%（Hydrogen 58.8%）。在 TrustyWebBench v1.8 這項內部評測上，Helium 生成「從頭就安全」程式碼的比例是 7.5%，Hydrogen 只有 1.5%。Google 內部即時編碼測試還宣稱：重複讀檔減少 54%，開發者取消或回滾 Helium 編輯的次數比 Hydrogen 少 40%；企業知識工作方面，AA-Briefcase 總排名第 4（1,753 Elo，較 Hydrogen +190），簡報與分析任務分別領先 262 與 239 分。</p>
+<h3>價格：與 Hydrogen 相同，宣稱比對手便宜兩成五</h3>
+<p>計價方面，Helium 標準價是每百萬 input token 收 1.50 美元（約 NT$50）、output token（含思考 token）收 7.50 美元（約 NT$248），與 Hydrogen 完全相同。批次（batch）與 Flex 模式定價是 0.75 與 3.75 美元（約 NT$25／NT$124），Priority（優先）模式則是 2.70 與 13.50 美元。免費層可用，但資料會拿去改進產品；付費層資料不用於改進。搭配 Google Search grounding（檢索比對）每月有 5,000 次免費請求，超過後每千次 14 美元。</p>
+<p>Google 宣稱 Helium 比 OpenAI 與 Anthropic 的同等模型便宜 25%，可用性方面，Helium 已上 Gemini API（GenerateContent 與 Interactions 兩個端點）、AI Studio（免費與付費層都有）與 Antigravity；Gemini App 內先開放給 AI Pro 與 AI Ultra 訂閱戶，免費使用者可經 Auto 模型選擇拿到；Google Workspace 的 Docs 共編、Sheets 建表、Slides 簡報與 Apps Script 寫程式也自 12 月 18 日起逐步開放，管理員可用 Workspace Admin console 統一控制。</p>
+<h3>為什麼拿掉版本號</h3>
+<p>Helium 是第一個不帶「4」的 Gemini 模型，Google 發言人表示，這是刻意的簡化命名決策，理由是讓開發者與使用者「不用追蹤世代號就能選對模型」。元素命名的家族現況是：Carbon、Neon、Argon、Hydrogen 已發布，Helium 接替 Hydrogen，下一個代號是什麼官方沒有說。</p>]]>
+    </itunes:summary>
+    <description>
+      <![CDATA[<p>Google 在 12 月 18 日晚間正式發布新模型 <a href="https://www.kocpc.com.tw/archives/tag/gemini-helium"><strong>Gemini Helium</strong></a>（氦），定位是高量工作負載、平行子代理（parallel subagents）與複雜日常任務的主力模型，取代一個多月前才上線的 Gemini 4 Hydrogen。Google 同時宣布所有現行模型拿掉版本號「4」，Helium 是第一個不帶版本號的 Gemini 模型。官方給出的賣點有兩個：編碼成本與速度。<a href="https://www.kocpc.com.tw/archives/tag/google-2"><strong>Google</strong></a> 內部測試宣稱，Helium 在 medium 思考層級下可把即時編碼成本降低 20% 到 30%，在 xhigh 層級下完成編碼回合最快可達 Hydrogen 的兩倍速。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261219014331_0_b03b6a.jpg" alt="Google 發表新模型 Gemini Helium：取代只活一個月的 Hydrogen，編碼成本自稱降逾兩成，速度最高提升兩倍 - 電腦王阿達" title="Google 發表新模型 Gemini Helium：取代只活一個月的 Hydrogen，編碼成本自稱降逾兩成，速度最高提升兩倍 - 電腦王阿達" data-lazy-sizes="(max-width: 1075px) 100vw, 1075px"></p>
+<h3>從代號外洩到正式上線</h3>
+<p>Helium 在正式發布前兩週就已有紀錄，爆料網站 <a href="https://nokiapoweruser.com/google-gemini-helium-leak-flash-lite-model/" target="_blank">NokiaPowerUser</a> 在 12 月 17 日報導，Google 的 AI 開發環境 Antigravity 內已出現代號 gemini-helium-medium 的模型，且該模型曾出現在 Arena 測試平台，早期測試者的印象是「快、整體輸出品質不差」；當時外界猜測它會是走低價路線的 Flash-Lite（輕量版）模型。Reddit 的 r/singularity 討論串裡，有使用者直接在 Arena 上比較兩個都掛「Carbon」名字的模型，認為其中明顯較弱的一個才是 Helium；也有留言虧 Google 的元素命名像是隨機從週期表抽一個來當模型名稱。</p>
+<blockquote><p><a href="https://www.reddit.com/r/singularity/comments/1y8ncl2/is_gemini_4_helium_being_tested_at_arena/" target="_blank">Is Gemini 4 Helium being tested at Arena?</a><br> by<a href="https://www.reddit.com/user/Immediate_Simple_217/" target="_blank">u/Immediate_Simple_217</a> in<a href="https://www.reddit.com/r/singularity/" target="_blank">singularity</a></p></blockquote>
+<p>正式發布後的定位與爆料階段的猜測不同：Helium 接替的是 Hydrogen 的位置，沒有往 Flash-Lite （輕量模型）以下壓。官方文件明確建議，高量分類、路由與次秒級延遲任務續用 Gemini 3.5 Flash-Lite，Helium 接的是「高量工作負載、平行子代理、電腦操作、編碼與知識工作」。在 Antigravity 的典型用法是：較大的模型（如 Neon）負責規劃複雜專案，多個 Helium 實例同時平行修復錯誤、審查程式碼。Helium 被設計成盡量少做不必要的程式碼更動，指令不清楚時會主動要求釐清。官方文件也示範在單一多回合工作階段裡，用 previous_interaction_id 把規劃回合導向 Neon 或 Carbon、把執行回合導向 Helium。</p>
+<h3>五段思考層級與統一 1M 視窗</h3>
+<p>Helium 提供五段 thinking level（思考層級）：minimal（幾乎不思考、最低延遲）、low、medium、high（預設）與 xhigh（最深推理），開發者可以按任務把延遲與 token 用量調下來或調上去。上下文是統一的 1M token 視窗（1,048,576 tokens），輸入、思考與輸出共用同一個視窗，串流與非串流單次請求的預設與上限輸出都是 65,536 tokens，超過 64K 的輸出要走 background（背景執行）模式。從 Hydrogen 或舊版 Flash 遷移過來的專案，Google 準備了 gemini-api-dev 技能檔，讓 Antigravity 這類編碼代理直接執行遷移指令。</p>
+<p>多模態部分的預設也改了。影片預設走「auto」處理：短片段按靜態方式處理、長影片才走 agentic（代理式）處理，官方稱長影片最多可省 88% token；PDF 預設只送 288 DPI 的頁面圖片、不另外附上抽取文字。另外 Helium 不再支援 explicit caching（顯式快取），改為 4,096 token 以上的提示自動跑隱式快取，命中時輸入 token 折價 95%；抽樣參數 temperature、top_p、top_k 則不再接受自訂值。</p>
+<h3>跑分：比 Hydrogen 快、比 Hydrogen 省</h3>
+<p>Google 給出的 Helium 基準測試數字幾乎全部以 Hydrogen 為對比基線。Artificial Analysis Intelligence Index v5.1 上，Helium 在 xhigh 層級拿 55 分，Hydrogen 是 50 分；官方並宣稱 Helium 預設設定下就能追上 Hydrogen 最高層級的智力分數，輸出 token 卻少 40% 以上。Arena 的 Code Arena：WebDev 排行榜上，Helium 比 Hydrogen 高出 56 分（1,755 vs 1,699），是前十名模型中速度最快的一款。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261219015250_0_a55b69.jpg" alt="Google 發表新模型 Gemini Helium：取代只活一個月的 Hydrogen，編碼成本自稱降逾兩成，速度最高提升兩倍 - 電腦王阿達" title="Google 發表新模型 Gemini Helium：取代只活一個月的 Hydrogen，編碼成本自稱降逾兩成，速度最高提升兩倍 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p>
+<p>代理與辦公場景的數字包括：SWE-sweep（整個程式庫的錯誤發現與修復）在 xhigh 下拿 9.1%（Hydrogen 5.3%），改用 Antigravity CLI 加平行子代理的測試框架則達 18.9%（Hydrogen 13.5%）；Zapier AutomationBench v1.5 拿 52%（Hydrogen 44%）；HLE-Diamond 多領域推理拿 64.7%（Hydrogen 58.8%）。在 TrustyWebBench v1.8 這項內部評測上，Helium 生成「從頭就安全」程式碼的比例是 7.5%，Hydrogen 只有 1.5%。Google 內部即時編碼測試還宣稱：重複讀檔減少 54%，開發者取消或回滾 Helium 編輯的次數比 Hydrogen 少 40%；企業知識工作方面，AA-Briefcase 總排名第 4（1,753 Elo，較 Hydrogen +190），簡報與分析任務分別領先 262 與 239 分。</p>
+<h3>價格：與 Hydrogen 相同，宣稱比對手便宜兩成五</h3>
+<p>計價方面，Helium 標準價是每百萬 input token 收 1.50 美元（約 NT$50）、output token（含思考 token）收 7.50 美元（約 NT$248），與 Hydrogen 完全相同。批次（batch）與 Flex 模式定價是 0.75 與 3.75 美元（約 NT$25／NT$124），Priority（優先）模式則是 2.70 與 13.50 美元。免費層可用，但資料會拿去改進產品；付費層資料不用於改進。搭配 Google Search grounding（檢索比對）每月有 5,000 次免費請求，超過後每千次 14 美元。</p>
+<p>Google 宣稱 Helium 比 OpenAI 與 Anthropic 的同等模型便宜 25%，可用性方面，Helium 已上 Gemini API（GenerateContent 與 Interactions 兩個端點）、AI Studio（免費與付費層都有）與 Antigravity；Gemini App 內先開放給 AI Pro 與 AI Ultra 訂閱戶，免費使用者可經 Auto 模型選擇拿到；Google Workspace 的 Docs 共編、Sheets 建表、Slides 簡報與 Apps Script 寫程式也自 12 月 18 日起逐步開放，管理員可用 Workspace Admin console 統一控制。</p>
+<h3>為什麼拿掉版本號</h3>
+<p>Helium 是第一個不帶「4」的 Gemini 模型，Google 發言人表示，這是刻意的簡化命名決策，理由是讓開發者與使用者「不用追蹤世代號就能選對模型」。元素命名的家族現況是：Carbon、Neon、Argon、Hydrogen 已發布，Helium 接替 Hydrogen，下一個代號是什麼官方沒有說。</p>]]>
+    </description>
+    <content:encoded><![CDATA[<p>Google 在 12 月 18 日晚間正式發布新模型 <a href="https://www.kocpc.com.tw/archives/tag/gemini-helium"><strong>Gemini Helium</strong></a>（氦），定位是高量工作負載、平行子代理（parallel subagents）與複雜日常任務的主力模型，取代一個多月前才上線的 Gemini 4 Hydrogen。Google 同時宣布所有現行模型拿掉版本號「4」，Helium 是第一個不帶版本號的 Gemini 模型。官方給出的賣點有兩個：編碼成本與速度。<a href="https://www.kocpc.com.tw/archives/tag/google-2"><strong>Google</strong></a> 內部測試宣稱，Helium 在 medium 思考層級下可把即時編碼成本降低 20% 到 30%，在 xhigh 層級下完成編碼回合最快可達 Hydrogen 的兩倍速。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261219014331_0_b03b6a.jpg" alt="Google 發表新模型 Gemini Helium：取代只活一個月的 Hydrogen，編碼成本自稱降逾兩成，速度最高提升兩倍 - 電腦王阿達" title="Google 發表新模型 Gemini Helium：取代只活一個月的 Hydrogen，編碼成本自稱降逾兩成，速度最高提升兩倍 - 電腦王阿達" data-lazy-sizes="(max-width: 1075px) 100vw, 1075px"></p>
+<h3>從代號外洩到正式上線</h3>
+<p>Helium 在正式發布前兩週就已有紀錄，爆料網站 <a href="https://nokiapoweruser.com/google-gemini-helium-leak-flash-lite-model/" target="_blank">NokiaPowerUser</a> 在 12 月 17 日報導，Google 的 AI 開發環境 Antigravity 內已出現代號 gemini-helium-medium 的模型，且該模型曾出現在 Arena 測試平台，早期測試者的印象是「快、整體輸出品質不差」；當時外界猜測它會是走低價路線的 Flash-Lite（輕量版）模型。Reddit 的 r/singularity 討論串裡，有使用者直接在 Arena 上比較兩個都掛「Carbon」名字的模型，認為其中明顯較弱的一個才是 Helium；也有留言虧 Google 的元素命名像是隨機從週期表抽一個來當模型名稱。</p>
+<blockquote><p><a href="https://www.reddit.com/r/singularity/comments/1y8ncl2/is_gemini_4_helium_being_tested_at_arena/" target="_blank">Is Gemini 4 Helium being tested at Arena?</a><br> by<a href="https://www.reddit.com/user/Immediate_Simple_217/" target="_blank">u/Immediate_Simple_217</a> in<a href="https://www.reddit.com/r/singularity/" target="_blank">singularity</a></p></blockquote>
+<p>正式發布後的定位與爆料階段的猜測不同：Helium 接替的是 Hydrogen 的位置，沒有往 Flash-Lite （輕量模型）以下壓。官方文件明確建議，高量分類、路由與次秒級延遲任務續用 Gemini 3.5 Flash-Lite，Helium 接的是「高量工作負載、平行子代理、電腦操作、編碼與知識工作」。在 Antigravity 的典型用法是：較大的模型（如 Neon）負責規劃複雜專案，多個 Helium 實例同時平行修復錯誤、審查程式碼。Helium 被設計成盡量少做不必要的程式碼更動，指令不清楚時會主動要求釐清。官方文件也示範在單一多回合工作階段裡，用 previous_interaction_id 把規劃回合導向 Neon 或 Carbon、把執行回合導向 Helium。</p>
+<h3>五段思考層級與統一 1M 視窗</h3>
+<p>Helium 提供五段 thinking level（思考層級）：minimal（幾乎不思考、最低延遲）、low、medium、high（預設）與 xhigh（最深推理），開發者可以按任務把延遲與 token 用量調下來或調上去。上下文是統一的 1M token 視窗（1,048,576 tokens），輸入、思考與輸出共用同一個視窗，串流與非串流單次請求的預設與上限輸出都是 65,536 tokens，超過 64K 的輸出要走 background（背景執行）模式。從 Hydrogen 或舊版 Flash 遷移過來的專案，Google 準備了 gemini-api-dev 技能檔，讓 Antigravity 這類編碼代理直接執行遷移指令。</p>
+<p>多模態部分的預設也改了。影片預設走「auto」處理：短片段按靜態方式處理、長影片才走 agentic（代理式）處理，官方稱長影片最多可省 88% token；PDF 預設只送 288 DPI 的頁面圖片、不另外附上抽取文字。另外 Helium 不再支援 explicit caching（顯式快取），改為 4,096 token 以上的提示自動跑隱式快取，命中時輸入 token 折價 95%；抽樣參數 temperature、top_p、top_k 則不再接受自訂值。</p>
+<h3>跑分：比 Hydrogen 快、比 Hydrogen 省</h3>
+<p>Google 給出的 Helium 基準測試數字幾乎全部以 Hydrogen 為對比基線。Artificial Analysis Intelligence Index v5.1 上，Helium 在 xhigh 層級拿 55 分，Hydrogen 是 50 分；官方並宣稱 Helium 預設設定下就能追上 Hydrogen 最高層級的智力分數，輸出 token 卻少 40% 以上。Arena 的 Code Arena：WebDev 排行榜上，Helium 比 Hydrogen 高出 56 分（1,755 vs 1,699），是前十名模型中速度最快的一款。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261219015250_0_a55b69.jpg" alt="Google 發表新模型 Gemini Helium：取代只活一個月的 Hydrogen，編碼成本自稱降逾兩成，速度最高提升兩倍 - 電腦王阿達" title="Google 發表新模型 Gemini Helium：取代只活一個月的 Hydrogen，編碼成本自稱降逾兩成，速度最高提升兩倍 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p>
+<p>代理與辦公場景的數字包括：SWE-sweep（整個程式庫的錯誤發現與修復）在 xhigh 下拿 9.1%（Hydrogen 5.3%），改用 Antigravity CLI 加平行子代理的測試框架則達 18.9%（Hydrogen 13.5%）；Zapier AutomationBench v1.5 拿 52%（Hydrogen 44%）；HLE-Diamond 多領域推理拿 64.7%（Hydrogen 58.8%）。在 TrustyWebBench v1.8 這項內部評測上，Helium 生成「從頭就安全」程式碼的比例是 7.5%，Hydrogen 只有 1.5%。Google 內部即時編碼測試還宣稱：重複讀檔減少 54%，開發者取消或回滾 Helium 編輯的次數比 Hydrogen 少 40%；企業知識工作方面，AA-Briefcase 總排名第 4（1,753 Elo，較 Hydrogen +190），簡報與分析任務分別領先 262 與 239 分。</p>
+<h3>價格：與 Hydrogen 相同，宣稱比對手便宜兩成五</h3>
+<p>計價方面，Helium 標準價是每百萬 input token 收 1.50 美元（約 NT$50）、output token（含思考 token）收 7.50 美元（約 NT$248），與 Hydrogen 完全相同。批次（batch）與 Flex 模式定價是 0.75 與 3.75 美元（約 NT$25／NT$124），Priority（優先）模式則是 2.70 與 13.50 美元。免費層可用，但資料會拿去改進產品；付費層資料不用於改進。搭配 Google Search grounding（檢索比對）每月有 5,000 次免費請求，超過後每千次 14 美元。</p>
+<p>Google 宣稱 Helium 比 OpenAI 與 Anthropic 的同等模型便宜 25%，可用性方面，Helium 已上 Gemini API（GenerateContent 與 Interactions 兩個端點）、AI Studio（免費與付費層都有）與 Antigravity；Gemini App 內先開放給 AI Pro 與 AI Ultra 訂閱戶，免費使用者可經 Auto 模型選擇拿到；Google Workspace 的 Docs 共編、Sheets 建表、Slides 簡報與 Apps Script 寫程式也自 12 月 18 日起逐步開放，管理員可用 Workspace Admin console 統一控制。</p>
+<h3>為什麼拿掉版本號</h3>
+<p>Helium 是第一個不帶「4」的 Gemini 模型，Google 發言人表示，這是刻意的簡化命名決策，理由是讓開發者與使用者「不用追蹤世代號就能選對模型」。元素命名的家族現況是：Carbon、Neon、Argon、Hydrogen 已發布，Helium 接替 Hydrogen，下一個代號是什麼官方沒有說。</p>]]></content:encoded>
+    <itunes:image href="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261219014331_0_b03b6a.jpg"/>
+          <media:content url="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261219014331_0_b03b6a.jpg" medium="image"/>
+    <pubDate>Fri, 18 Dec 2026 17:59:18 +0000</pubDate>
+  </item><item>
+    <title><![CDATA[為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼?]]></title>
+    <link>https://www.kocpc.com.tw/archives/707861</link>
+    <itunes:title><![CDATA[為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼?]]></itunes:title>
+    <itunes:author><![CDATA[電腦王阿達[RSS+]]]></itunes:author>
+    <itunes:summary>
+      <![CDATA[<p><a href="https://www.youtube.com/embed/cmsYNJxLzmA" target="_blank"><img src="https://www.youtube.com/embed/cmsYNJxLzmA" /></a></p>
+<p><span>台灣電信三雄日前宣布5G SA正式開台啟用，吸引許多電信科技愛好者競相申請升級體驗「真.5G」的飆速低延遲快感。目前除中華電信5G SA網路尚未開放外(12/18網路已開啟，最快12/21門市將重啟換卡)台灣大哥大與遠傳電信都已經開放用戶體驗。日前有熱心網友發文向粉絲致歉，說明在台北小巨蛋實測台灣大哥大5G SA嚴重輸給遠傳是因為使用手機(Pixel 9)不支援NR 3CA及NR 2CA所致，將會擇日再測，以示公正。由於三大電信持有的5G頻段(n78)並不一樣，若要發揮業者真正網速，需要搭配特定手機才行。<br>
+</span><span>為何我的台灣大哥大5G SA(5G+)網速跑不快? 哪些手機支援台灣大哥大NR 3CA及NR 2CA功能呢? 以下做一整理:</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217185808_0_5277bb.jpg" alt="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<p><span>為何台灣大哥大5G SA網速跑不快？除了基地台頻段與網路涵蓋，手機是否支援NR 2CA、NR 3CA載波聚合也很重要。以下整理台灣電信業者持有5G頻段與配置、台灣大哥大5G+支援手機清單、5G SA網速變慢原因及改善方法，徹底解開手機飆速的封印。</span></p>
+<div data-alt="YouTube video player"></div>
+<h2><span>1.台灣大哥大5G SA網速為何可能比較慢:</span></h2>
+<h3>A.台灣三大電信5G 3.5GHz頻段與頻寬配置:</h3>
+<p><span>經過電信合併後，中華電信3.5GHz的5G頻段取得F13~F21等9個區塊(3420MHz~3510MHz) 90MHz頻寬、遠傳電信取得F5~F12等8個區塊(3340MHz~3420MHz) 80MHz頻寬，台灣大哥大則取得F1~F4等4個區塊(3300MHz~3340MHz)及 F22~F27等6個區塊(3510MHz~3570MHz)合計100MHz頻寬。<br>
+</span><span>雖然台灣大哥大取得100MHz總頻寬大於中華電信(90MHz)及遠傳電信(80MHz)，但因台灣大哥大取得只是台灣開放3.5GHz頻譜的頭尾兩個頻段，手機必須可以支援5G NR 2CA或NR 3CA才有辦法使用100MHz。</span></p>
+<table>
+<tbody>
+<tr>
+<td><span>業者</span></td>
+<td><span>台灣大哥大</span></td>
+<td><span>遠傳電信</span></td>
+<td><span>中華電信</span></td>
+<td><span>台灣大哥大</span></td>
+</tr>
+<tr>
+<td><span>頻寬</span></td>
+<td><span>40 MHz</span></td>
+<td><span>80MHz</span></td>
+<td><span>90MHz</span></td>
+<td><span>60MHz</span></td>
+</tr>
+<tr>
+<td><span>頻段</span></td>
+<td><span>3300 ~ 3340MHz</span></td>
+<td><span>3340 ~ 3420MHz</span></td>
+<td><span>3420 ~ 3510MHz</span></td>
+<td><span>3510 ~ 3570MHz</span></td>
+</tr>
+<tr>
+<td><span>SSB-ARFCN</span></td>
+<td><span>620736</span></td>
+<td><span>623328</span></td>
+<td><span>630912</span></td>
+<td><span>634752</span></td>
+</tr>
+<tr>
+<td><span>GSCN</span></td>
+<td><span>7715</span></td>
+<td><span>7742</span></td>
+<td><span>7821</span></td>
+<td><span>7861</span></td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217145836_0_ea936f.jpg" alt="台灣5G頻段分佈" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h3>B.電信三雄 5G&nbsp; SA頻段配置:</h3>
+<p><span>由於3.5GHz屬於高頻電波，考量訊號涵蓋與室內收訊，電信三雄都有利用頻譜重耕提供5G SA服務，以下是三大電信5G SA使用的頻段。三大電信目前持有的行動寬頻頻段分佈，可參閱「<a href="https://aizhen-93.github.io/Telecom/SpectrumInfo466_v1/spectrum/allocation_diagram.html" target="_blank">台灣各電信業者頻譜核配圖</a>」。</span></p>
+<ul>
+<li>
+<h4><span>中華電信：</span></h4>
+<p><span>以 3.5GHz（n78，連續最大 90MHz） 為主，搭配 2100MHz (n1)與 900MHz(n8) 走高、中、低三頻並進，兼顧容量與室內穿透。</span></p>
+</li>
+</ul>
+<ul>
+<li>
+<h4><span>台灣大哥大：</span></h4>
+<p><span>台灣大「 5G+(5G SA)」以 3.5GHz（n78， 60+40MHz 分段配置） 為主，搭配 700MHz (n28)低頻強化廣覆蓋與室內收訊。</span></p>
+</li>
+<li>
+<h4><span>遠傳電信：</span></h4>
+<p><span>「遠傳超5G(5G SA)」主要以 3.5GHz（n78，連續 80MHz 頻寬）為主力，並搭配 既有頻譜重耕與多頻段資源，包含700MHz（ n28，含 A1–A2 與 A3 區段)有 4G、5G DSS 局部試開台配置，以及 TDD 2600MHz（n38/41，D5–D6）等頻段亦有試開台紀錄，來兼顧容量與覆蓋。</span></p>
+</li>
+</ul>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217152549_0_56e0c0.jpg" alt="電信三雄5G SA頻段配置" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p><div role="region" aria-label="贊助商連結"></div>
+<h2><span>2.什麼是5G NRCA？NR 2CA與NR 3CA差在哪？:</span></h2>
+<h3>A.NR 2CA與NR 3CA是什麼?</h3>
+<p><span>「</span><span>NRCA(New Radio Carrier Aggregation, 5G載波聚合)」係一項次世代的5G通訊技術，能夠讓用戶同時使用多個不同頻段或頻寬，類似於把多條單線道合成一條多線道的高速公路，能讓5G網路的傳輸速度及容量大幅提升。<br>
+</span><span>NR2CA代表載波聚合兩個頻段，NR3CA代表載波聚合三個頻段。以台灣大哥大持有的頻段來看，要能完全發揮5G SA網路的速度與容量，NR 2CA 與 NR 3CA代表連接的頻段如下:</span></p>
+<h4><span>a.NR 2CA:</span></h4>
+<p><span>n78 (3.5GHz)+ n78 (3.5GHz); n78(3.5GHz)+n28(700MHz)</span></p>
+<h4>b.NR 3CA:</h4>
+<p><span>n78 (3.5GHz)+ n78 (3.5GHz)+n28(700MHz)</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217155742_0_c86900.jpg" alt="NRCA是什麼?" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h3><span>B.三大電信NR 2CA 與3CA載波頻段大不同:</span></h3>
+<p><span>由於三大電信業者持有的行動頻寬並不一樣，各業者NR 2CA與3CA組合並不一樣。中華電信NR3CA主要是以n78+n1+n8為主、台灣大哥大NR 3CA則是n78+n78+n28、遠傳電信則是n78+n28+n38，三家NR 3CA的總頻寬都是115MHz~120MHz，但因載波的低中高頻段不一樣，呈現的網速、容量及涵蓋性都會有所不同。</span></p>
+<p><span>以下是台灣三大電信5G SA NRCA 頻段組合表:</span></p>
+<table>
+<tbody>
+<tr>
+<td colspan="4"><strong><span>中華電信</span></strong></td>
+</tr>
+<tr>
+<td><strong><span>載波聚合</span></strong></td>
+<td><strong><span>組合</span></strong></td>
+<td><strong><span>頻段</span></strong></td>
+<td><strong><span>手機支援度</span></strong></td>
+</tr>
+<tr>
+<td rowspan="2">NR 2CA</td>
+<td>n78+n78</td>
+<td>3.5GHz+2100MHz</td>
+<td><span>多數</span></td>
+</tr>
+<tr>
+<td>n78+n8</td>
+<td>3.5GHz+2100MHz</td>
+<td>少數</td>
+</tr>
+<tr>
+<td>NR 3CA</td>
+<td>n78+n8+n1</td>
+<td>3.5GHz+2100MHz</td>
+<td>少數</td>
+</tr>
+<tr>
+<td colspan="4"><span><strong><span>台灣大哥大</span></strong></span></td>
+</tr>
+<tr>
+<td><strong><span>載波聚合</span></strong></td>
+<td><strong><span>組合</span></strong></td>
+<td><strong><span>頻段</span></strong></td>
+<td><strong><span>手機支援度</span></strong></td>
+</tr>
+<tr>
+<td rowspan="2">NR 2CA</td>
+<td>n78+n1</td>
+<td>3.5GHz+3.5GHz</td>
+<td><span>多數</span></td>
+</tr>
+<tr>
+<td>n78+n28</td>
+<td>3.5GHz+700MHz</td>
+<td><span>多數</span></td>
+</tr>
+<tr>
+<td>NR 3CA</td>
+<td>n78+n78+n28</td>
+<td>3.5GHz+3.5GHz+700MHz</td>
+<td>少數</td>
+</tr>
+<tr>
+<td colspan="4"><strong><span>遠傳電信</span></strong></td>
+</tr>
+<tr>
+<td><strong><span>載波聚合</span></strong></td>
+<td><strong><span>組合</span></strong></td>
+<td><strong><span>頻段</span></strong></td>
+<td><strong><span>手機支援度</span></strong></td>
+</tr>
+<tr>
+<td rowspan="3">NR 2CA</td>
+<td>n78+n28</td>
+<td>3.5GHz+2100MHz</td>
+<td><span>多數</span></td>
+</tr>
+<tr>
+<td>n78+n38</td>
+<td>3.5GHz+TD2600MHz</td>
+<td>少數</td>
+</tr>
+<tr>
+<td>n78+n41</td>
+<td>3.5GHz+TD2600MHz</td>
+<td>少數</td>
+</tr>
+<tr>
+<td>NR 3CA</td>
+<td>n78+n38/n41+n28</td>
+<td>3.5GHz+TD 2600+700MHz</td>
+<td>少數</td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261218113047_0_b3e372.jpg" alt="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h3>&nbsp;</h3>
+<h2><span>3.</span><span>哪些手機支援台灣大哥大5G SA及NRCA？</span></h2>
+<h3><span>A.可支援台灣大哥大NRCA手機清單:</span></h3>
+<p><span>根據「&nbsp;<span data-sfc-cp="" data-sfc-root="c" data-complete="true"><span data-sfc-cp="" data-sfc-root="c" data-complete="true" data-sfc-inited="2"><a href="https://www.myfone.com.tw/mfo/estore/cat/37536" target="_blank" data-sfc-cp="" data-sfc-root="c" data-ved="2ahUKEwiE8dzD9tmYAxXAia8BHYqSHKYQy_kOeggIAggBCBkQAA" data-hveid="CAIIAQgZEAA" data-complete="true" aria-label="台灣大哥大 myfone 網路門市 5G NRCA 支援機款專區. 連結預覽。網站：myfone網路門市。標題：5G NRCA支援機款-手機-台灣大哥大 myfone 網路門市。網址：https://www.myfone.com.tw/mfo/estore/cat/37536。">台灣大哥大 myfone 網路門市 5G NRCA 支援機款專區</a></span></span> 」可支援台灣大哥大NRCA手機並不少，如Apple iPhone 13以後機型、三星Galaxy S24 系列及後續旗鑑機型與A56及後續機型、Google 8a/9 及後續機型、vivo 旗艦 X 系列及部分中高階 V 系列機型、小米<span data-sfc-cp="" data-sfc-root="c" data-complete="true">14 / 15 / 17 系列…等等。</span></span></p>
+<table>
+<tbody>
+<tr>
+<td colspan="2"><span>支援台灣大哥大5G NRCA手機與平板清單</span></td>
+</tr>
+<tr>
+<td><span>品牌</span></td>
+<td><span>機型</span></td>
+</tr>
+<tr>
+<td rowspan="2"><span>Apple</span></td>
+<td><span>iPhone 13 全系列、iPhone 14 全系列、iPhone 15 全系列、iPhone 16 系列（含 16e）、iPhone 17 系列、iPhone Air、iPhone 18 系列（含 iPhone Duo）</span></td>
+</tr>
+<tr>
+<td><span>iPad 第 10 代、iPad (A16)、iPad Air (M2 / M3)、iPad mini (A17 Pro)、iPad Pro (M4) 及後續機型。</span></td>
+</tr>
+<tr>
+<td rowspan="2"><span>&nbsp;Samsung</span></td>
+<td><span>Galaxy S24 系列（含 S24 Ultra）、S25 系列（含 S25 Edge / Ultra）、S26 系列；摺疊機 Galaxy Z Flip6 / Fold6、Z Flip7 / Fold7、Z Flip8 / Fold8 / Fold8 Ultra。</span></td>
+</tr>
+<tr>
+<td><span>Galaxy A56 及後續中高階機型。</span></td>
+</tr>
+<tr>
+<td><span>&nbsp;Google</span></td>
+<td><span>Pixel 8a、Pixel 9 系列（含 9 / 9a / 9 Pro Fold）、Pixel 10 系列及後續新機。</span></td>
+</tr>
+<tr>
+<td><span>&nbsp;vivo</span></td>
+<td><span>旗艦 X 系列（如 X100、X200、X300、X500 系列）及部分中高階 V 系列機型</span></td>
+</tr>
+<tr>
+<td><span>Motorola</span></td>
+<td><span data-sfc-cp="" data-sfc-root="c" data-complete="true">Edge 50 Pro、Edge 60 / Edge 60 Fusion、razr 50 Ultra、razr 60 Ultra。</span></td>
+</tr>
+<tr>
+<td><span>小米</span></td>
+<td><span data-sfc-cp="" data-sfc-root="c" data-complete="true">14 / 15 / 17 系列</span></td>
+</tr>
+<tr>
+<td><span>ASUS</span></td>
+<td><span data-sfc-cp="" data-sfc-root="c" data-complete="true">ASUS Zenfone 11 Ultra / ROG Phone 8 以後機型</span></td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217154750_0_96c6b2.jpg" alt="支援台灣大哥大5G NTCA手機與平板清單" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h3><span>b.可支援台灣大哥大5G SA NR 2CA或NR 3CA手機清單:</span></h3>
+<p><span>手機硬體可以支援5G NRCA，不代表手機已經可以支援台灣大哥大5G+(5G SA)的NRCA功能。<br>
+</span><span>根據「 <a href="https://www.taiwanmobile.com/content/event/5Gplus-sa/index.html" target="_blank">台灣大哥大5G+官網</a></span><span>」公告的支援5G+手機清單，目前可以支援台灣大哥大5G+的機型主要是Apple iPhone 14及後續機型、三星S26及後續旗鑑機型、SONY Xperia 10 VII/Xperia 1 VIII/Xperia 10 VIII/VIVO X500/X500 Pro Max/V80/V80 Lite/Y32 5G、小米12系列及後續機型、紅米Note 13及後續機型、Nothing Phone 2及後續機型…等等。</span></p>
+<table>
+<tbody>
+<tr>
+<td><span>品牌</span></td>
+<td><span>支援台灣大哥大5G SA手機清單</span></td>
+</tr>
+<tr>
+<td>Apple</td>
+<td>iPhone 14、iPhone 14 Plus、iPhone 14 Pro、iPhone 14 Pro Max、iPhone 15、iPhone 15 Plus、iPhone 15 Pro、iPhone 15 Pro Max、iPhone 16e、iPhone 16、iPhone 16 Plus、iPhone 16 Pro、iPhone 16 Pro Max、iPhone 17、iPhone Air、iPhone 17 Pro、iPhone 17 Pro Max、iPhone 17e、iPhone 18 Pro、iPhone 18 Pro Max、iPhone Duo</td>
+</tr>
+<tr>
+<td>Samsung</td>
+<td>S26、S26+、S26 Ultra、Z Flip 8、Z Fold 8、Z Fold 8 Ultra</td>
+</tr>
+<tr>
+<td>SONY</td>
+<td>Xperia 10 VII、Xperia 1 VIII、Xperia 10 VIII</td>
+</tr>
+<tr>
+<td>VIVO</td>
+<td>X500、X500 Pro Max、V80、V80 Lite、Y32 5G</td>
+</tr>
+<tr>
+<td>小米/紅米</td>
+<td>Xiaomi 13T Pro、Xiaomi 13T、Xiaomi 12 Lite、Xiaomi 12 Pro、Xiaomi 12T Pro、Xiaomi 12T、Redmi 15、Xiaomi 14T Pro、Redmi Note 11S、Redmi 17、Redmi Note 17、Redmi Note 17 Pro、Xiaomi 15、Xiaomi 15T、Xiaomi 17、Redmi Note 13、Redmi Note 13 Pro、Redmi Note 13 Pro+、Redmi Note 14、Redmi Note 14 Pro+、Redmi Note 15、Redmi Note 15 Pro、Xiaomi 14T</td>
+</tr>
+<tr>
+<td rowspan="2">Nothing</td>
+<td>Nothing Phone 2、Nothing Phone 2a、Nothing Phone 3a</td>
+</tr>
+<tr>
+<td>即將支援: Nothing Phone 4a Pro、Nothing Phone 4a</td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217163840_0_ba0cfe.jpg" alt="台灣大哥大支援5G+(5G SA)手機清單" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<p><span><span>特別提醒:</span><span>本表依台灣大哥大官方公告及手機廠商支援資訊整理，不代表手機一定能使用台灣大哥大5G+的NR 2CA或NR 3CA功能。實際支援情況仍須以電信業者公告、手機軟體版本及所在地網路配置為準。</span></span></p>
+<h4>&nbsp;</h4>
+<h3><span>c.解封台灣大哥大5G+(5G SA)網速密技是什麼?</span></h3>
+<p><span>網友因使用Google Pixel 9 來測試台灣大哥大5G+，因該手機尚未解封台灣大哥大的5G+ NR 2CA與3CA功能，導致實測數據嚴重輸給遠傳電信。</span><span>雖然是無心之過，但也凸顯5G 3.5GHz連續頻段與佈連續頻段的優劣差異。<br>
+</span><span>解封台灣大哥大5G+(5G SA)網速密技其實就是選購「 <a href="https://www.taiwanmobile.com/content/event/5Gplus-sa/index.html" target="_blank">台灣大哥大5G+官網</a>」所羅列的支援5G+手機，在經過官方測試保證下，就有機會獲得NR 2CA或NR 3CA的網路服務。</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217170013_0_193512.jpg" alt="台灣大哥大5G SA網速解封密技" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h2><span>4. 台灣大哥大5G SA網速慢的原因:</span></h2>
+<p><span>我的手機有在「 <a href="https://www.taiwanmobile.com/content/event/5Gplus-sa/index.html" target="_blank">台灣大哥大5G+官網</a>」手機清單中，也換成台灣大哥大5G+ SUCI卡，為何網速還是飆不快呢?<br>
+</span><span>網速不只取決於基地台及核心網路，使用的頻段、後端有線寬頻、連線網站伺服器容量通常才是決定網速的關鍵。</span><span>5G SA的實際效能會受到頻譜配置、基地台密度、網路建設及終端設備等因素影響。雖然5G SA用戶初期不多，但仍會受到電信業者採仰賴低頻段求覆蓋或是基地台後端的有線寬頻容量部署不足、或是使用者連線網站或影音平台的伺服器容量不足因素影響導致網路不如預期的現象。</span></p>
+<h3><strong>為何手機已經支援5G SA，網速還是跑不快？</strong></h3>
+<p><span>手機支援台灣5G+ NRCA功能只是可以飆速的必要條件之一，手機網速還是跑不快，通常有以下五大原因:</span></p>
+<h4><span><strong>A.手機不支援業者的NRCA組合：</strong> </span></h4>
+<p><span>無法完整使用多載波頻寬。</span></p>
+<div>
+<div>
+<h4><span><strong>B.基地台沒有開放NR 2CA或NR 3CA：</strong></span></h4>
+<p><span> 手機支援不代表所在地基地台也支援。</span></p>
+</div>
+</div>
+<div>
+<div>
+<h4><span><strong>C.所在地訊號品質不佳：</strong> </span></h4>
+<p><span>建築物遮蔽、室內收訊及基地台距離都會影響速度。</span></p>
+</div>
+</div>
+<div>
+<div>
+<h4><span><strong>D.基地台使用人數過多：</strong> </span></h4>
+<p><span>尖峰時段可能出現網路壅塞。</span></p>
+</div>
+</div>
+<div>
+<div>
+<h4><span><strong>E.基地台後端及測速伺服器限制：</strong> </span></h4>
+<p><span>網路傳輸瓶頸不一定發生在無線基地台。</span></p>
+</div>
+</div>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261215134618_0_9bcdda.jpg" alt="影響5G SA網路品質的要素" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h2><span>5. 結論: <span>連續頻寬影響網速表現，但實用性大於表面數字</span></span></h2>
+<p><span>台灣大哥大雖然持有最大(100MHz)的3.5GHz頻段，但頻段不連續就產生網速受到手機機型影響的程度大過使用連續頻段的中華電信與遠傳電信。以目前網友使用台灣大哥大5G+( 5G SA)實測回饋來看，下載網速雖然體感差距有限，但不管在上傳網速或是PING延遲性上都有明顯進步。雖然下載網速在檯面上的數據可能容易輸給其他兩家業者，但整體5G SA網路表現仍會優於5G NSA。以目前多數上網使用樣態下，不管手機是否支援5G+ NRCA，只要能使用，還是優於現況!</span></p>
+<p><span>另一方面，台灣大哥大5G+開台就首創5G中低資費用戶需要收取$300月租費(目前優惠價$199)，或許就是<strong>用心良苦</strong>利用價格門檻來嚇退使用平價手機的中低資費用戶。沒用，沒傷害，就沒什麼可以酸的!</span></p>
+<p><span><br>
+<img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217171516_0_2cb2a6.jpg" alt="台灣大哥大 5G+訴求優勢" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"><br>
+</span></p>
+<h2><span>6.&nbsp; 5G SA常見FAQ:</span></h2>
+<h3><span>Q1:使用5G SA必要條件清單:</span></h3>
+<p><span>用戶要能順利使用5G SA服務，必須具備以下四個必要條件:</span></p>
+<p><span>A.電信業者已啟動5G SA服務。</span></p>
+<p><span>B.符合電信業者5G資費方案資格並已更換5G SA SUCI卡。</span></p>
+<p><span>C.手機支援5G SA功能且已更新至可支援 SA 的作業系統與電信商版本，最好可以支援業者5G NRCA功能。</span></p>
+<p><span>D.所在位置有 5G SA 核心網路與基地台涵蓋。</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217182134_0_9a4148.jpg" alt="使用5G SA服務的四大必要條件" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h3>Q2.中華電信不是已經宣告5G SA開台, 為何還沒啟動5G SA服務? 5G SA網路何時開啟?</h3>
+<p><span>中華電信對外並未說明為何緊急喊卡換卡作業及對外開啟5G SA網路服務原因，外界推測是5G SA系統尚未準備到位及換卡作業未臻理想，為避免客訴所以並未搶先開台。真相為何，已無關緊要，中華用戶要的只是盡速啟用。<br>
+截至12/18上午，最新消息是<strong>中華電信已經在2026/12/18(五)凌晨啟動5G SA網路並將於12/21(一)重啟門市開放用戶換卡</strong>。目前最新消息如下(<span>資訊未經證實, 僅供參考, 以中華電信官方正式公告為準</span>):<br>
+</span></p>
+<h4 dir="auto"><span>A. 名稱:</span></h4>
+<p dir="auto"><span>中華電信 5G SA 正名為「5G A+」。</span></p>
+<h3 dir="auto"><span>B.費用：</span></h3>
+<p dir="auto"><span>a.5G 1399/1799/2699 用户即日起至明年6月30日前申辦合約內免費體驗; </span></p>
+<p dir="auto"><span>b.5G 1199/999/799/599 要用5G A+服務，可申請加價購。2027年3月31日前申辦享優惠價$199 ( 原價: 2日型$125元; 30日型定價$300。)</span></p>
+<h3 dir="auto"><span>C.開放申請日程：</span></h3>
+<div dir="auto"><span>12月21日(一)起門市重新開放用戶申請更換5G SA SUCI 卡片。另外，客服專線123、網路門市及中華電信門市app亦可申辦。</span></div>
+<div dir="auto">
+<h3 dir="auto"><span>D.eSIM：</span></h3>
+<div dir="auto"><span>凡符合5G 1399(含)以上資費用戶，只要用戶手機可以支援5G A+服務，中華系統會自動提供5G A+服務; 若用戶手機不支援或是1399以下資費用戶，系統會自動提供一般eSIM供下載。<br>
+已符合5G A+資格用戶，中華系統源則會自動轉換提供，免申請; 1399以下資費用戶若要申請5G A+加價購服務，須攜帶相關證件前往中華電信門市辦理SUCI eSIM更換後，即可加價購5G SA服務。</span></div>
+</div>
+<div dir="auto">&nbsp;</div>
+<h3>Q3. 如何查詢可以支援台灣大哥大5G+ NRCA手機清單?</h3>
+<p><span>至「 <a href="https://www.taiwanmobile.com/content/event/5Gplus-sa/index.html" target="_blank">台灣大哥大5G+官網</a>」查閱。<br>
+想要查詢確定可以支援台灣大哥大5G SA NRCA手機清單可以至「 <a href="https://www.taiwanmobile.com/content/event/5Gplus-sa/index.html" target="_blank">台灣大哥大5G+官網</a>」查閱。通常已在清單機型只要更新為最新作業系統版本(如iPhone iOS 27.3)，並滿足使用5G SA四大必要條件，就可以順利使用。</span></p>
+<h3>&nbsp;</h3>
+<h3>Q4. 不在電信業者官網支援機型清單,是否代表使用5G SA無望?</h3>
+<p><span>不一定。官網清單只是已確定支援機型，後續仍有手機會陸續公布!<br>
+三大電信官網公告的支援5G SA裝置清單通常只是已經經過電信業者測試確認的名單，由於很多手機本身硬體都有支援5G SA功能，只要手機業者配合更新軟體版本，就有機會可以支援5G SA服務。<br>
+一般而言，在電信通路配合較多的手機品牌會考量與電信業者長期合作默契(不升級, 就被下架)，對於版本升級會比較積極。據了解，明(2027)年3月底是電信業者給配合手機業者舊款手機升級的最後期限。不</span><span>過，仍有許多中低階手機因硬體限制(無法支援5G NRCA功能)或是上市太久沒有投入更新必要，民眾不要抱持任何期待才不會受傷害! 總之， 手機是否可以支援5G SA, 仍以電信業者與台灣手機業者正式公告為準!</span></p>
+<h3>&nbsp;</h3>
+<h3>Q5. iPhone可以升級使用台灣大哥大5G+服務?</h3>
+<p><span>部分機型已經可以了。<br>
+</span><span>台灣大哥大官網已經更新，只要是iPhone 14系列及後續機型，更換5G SUCI卡或是eSIM，並將iOS升級為iOS 27.3版本，並到「<em>設定</em>→ 行動服務→ 選你上網用的門號→ 語音與數據」，開啟「5G 獨立模式」，就可以使用台灣大哥大5G+服務。</span></p>
+<h3>&nbsp;</h3>
+<h3><span>Q6：台灣大哥大5G SA一定比5G NSA快嗎？</span></h3>
+<p><span>不一定，但通常會比較好!<br>
+網速取決於基地台及核心網路使用的頻段、後端有線寬頻、連線網站伺服器容量。手機是不支援台灣5G+ NRCA功能、上網地點不提供NR 2CA或3CA網路服務、n28網路塞車、基地台後段的有線寬頻容量部署不足、或是使用者連線網站或影音平台的伺服器容量不足都會造成5G SA網速(尤其是下載網速)不比5G NSA快的原因。<br>
+</span></p>
+<h3>&nbsp;</h3>
+<h3><span>Q7：如何確認手機目前使用5G SA？</span></h3>
+<p><span>手機是否正在使用5G SA，是不能看手機螢幕狀態列顯示「5G」或打開5G 獨立模式」來當作定論。<br>
+</span><span>要確認手機是否正在使用5G SA，通常必須先關掉 Wi-Fi，再透過系統設定／工程模式（或第三方網路工具），查看目前連線的網路類型，看到「SA」或「5G 獨立組網」才算真正連上 5G SA。</span></p>
+<h4><span>A.Android 系統狀態／工具判讀：</span></h4>
+<p><span>a.部分機型可到「設定 → 關於手機 → 狀態／SIM 卡狀態」查看行動語音與數據網路類型（NSA 常見顯示為 5G_NSA 等標示）。</span></p>
+<p><span>b.可搭配 NetMonster 這類網路資訊 App 輔助判讀目前連線模式（以實際顯示 SA 為準，部分機型或系統權限會限制可讀欄位）。</span></p>
+<h4><span>B.iPhone 工程模式（Field Test）：</span></h4>
+<p><span>撥號鍵盤輸入 *3001#12345#* 並撥出進入 Field Test，查看 RAT／Serving Cell 或 5G 連線相關資訊（不同 iOS 與機型介面略有差異，且部分電信設定會隱藏細節）。</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217202909_0_6c2a6c.jpg" alt="如何確定手機目前使用5G SA? " title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h3>&nbsp;</h3>]]>
+    </itunes:summary>
+    <description>
+      <![CDATA[<p><a href="https://www.youtube.com/embed/cmsYNJxLzmA" target="_blank"><img src="https://www.youtube.com/embed/cmsYNJxLzmA" /></a></p>
+<p><span>台灣電信三雄日前宣布5G SA正式開台啟用，吸引許多電信科技愛好者競相申請升級體驗「真.5G」的飆速低延遲快感。目前除中華電信5G SA網路尚未開放外(12/18網路已開啟，最快12/21門市將重啟換卡)台灣大哥大與遠傳電信都已經開放用戶體驗。日前有熱心網友發文向粉絲致歉，說明在台北小巨蛋實測台灣大哥大5G SA嚴重輸給遠傳是因為使用手機(Pixel 9)不支援NR 3CA及NR 2CA所致，將會擇日再測，以示公正。由於三大電信持有的5G頻段(n78)並不一樣，若要發揮業者真正網速，需要搭配特定手機才行。<br>
+</span><span>為何我的台灣大哥大5G SA(5G+)網速跑不快? 哪些手機支援台灣大哥大NR 3CA及NR 2CA功能呢? 以下做一整理:</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217185808_0_5277bb.jpg" alt="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<p><span>為何台灣大哥大5G SA網速跑不快？除了基地台頻段與網路涵蓋，手機是否支援NR 2CA、NR 3CA載波聚合也很重要。以下整理台灣電信業者持有5G頻段與配置、台灣大哥大5G+支援手機清單、5G SA網速變慢原因及改善方法，徹底解開手機飆速的封印。</span></p>
+<div data-alt="YouTube video player"></div>
+<h2><span>1.台灣大哥大5G SA網速為何可能比較慢:</span></h2>
+<h3>A.台灣三大電信5G 3.5GHz頻段與頻寬配置:</h3>
+<p><span>經過電信合併後，中華電信3.5GHz的5G頻段取得F13~F21等9個區塊(3420MHz~3510MHz) 90MHz頻寬、遠傳電信取得F5~F12等8個區塊(3340MHz~3420MHz) 80MHz頻寬，台灣大哥大則取得F1~F4等4個區塊(3300MHz~3340MHz)及 F22~F27等6個區塊(3510MHz~3570MHz)合計100MHz頻寬。<br>
+</span><span>雖然台灣大哥大取得100MHz總頻寬大於中華電信(90MHz)及遠傳電信(80MHz)，但因台灣大哥大取得只是台灣開放3.5GHz頻譜的頭尾兩個頻段，手機必須可以支援5G NR 2CA或NR 3CA才有辦法使用100MHz。</span></p>
+<table>
+<tbody>
+<tr>
+<td><span>業者</span></td>
+<td><span>台灣大哥大</span></td>
+<td><span>遠傳電信</span></td>
+<td><span>中華電信</span></td>
+<td><span>台灣大哥大</span></td>
+</tr>
+<tr>
+<td><span>頻寬</span></td>
+<td><span>40 MHz</span></td>
+<td><span>80MHz</span></td>
+<td><span>90MHz</span></td>
+<td><span>60MHz</span></td>
+</tr>
+<tr>
+<td><span>頻段</span></td>
+<td><span>3300 ~ 3340MHz</span></td>
+<td><span>3340 ~ 3420MHz</span></td>
+<td><span>3420 ~ 3510MHz</span></td>
+<td><span>3510 ~ 3570MHz</span></td>
+</tr>
+<tr>
+<td><span>SSB-ARFCN</span></td>
+<td><span>620736</span></td>
+<td><span>623328</span></td>
+<td><span>630912</span></td>
+<td><span>634752</span></td>
+</tr>
+<tr>
+<td><span>GSCN</span></td>
+<td><span>7715</span></td>
+<td><span>7742</span></td>
+<td><span>7821</span></td>
+<td><span>7861</span></td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217145836_0_ea936f.jpg" alt="台灣5G頻段分佈" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h3>B.電信三雄 5G&nbsp; SA頻段配置:</h3>
+<p><span>由於3.5GHz屬於高頻電波，考量訊號涵蓋與室內收訊，電信三雄都有利用頻譜重耕提供5G SA服務，以下是三大電信5G SA使用的頻段。三大電信目前持有的行動寬頻頻段分佈，可參閱「<a href="https://aizhen-93.github.io/Telecom/SpectrumInfo466_v1/spectrum/allocation_diagram.html" target="_blank">台灣各電信業者頻譜核配圖</a>」。</span></p>
+<ul>
+<li>
+<h4><span>中華電信：</span></h4>
+<p><span>以 3.5GHz（n78，連續最大 90MHz） 為主，搭配 2100MHz (n1)與 900MHz(n8) 走高、中、低三頻並進，兼顧容量與室內穿透。</span></p>
+</li>
+</ul>
+<ul>
+<li>
+<h4><span>台灣大哥大：</span></h4>
+<p><span>台灣大「 5G+(5G SA)」以 3.5GHz（n78， 60+40MHz 分段配置） 為主，搭配 700MHz (n28)低頻強化廣覆蓋與室內收訊。</span></p>
+</li>
+<li>
+<h4><span>遠傳電信：</span></h4>
+<p><span>「遠傳超5G(5G SA)」主要以 3.5GHz（n78，連續 80MHz 頻寬）為主力，並搭配 既有頻譜重耕與多頻段資源，包含700MHz（ n28，含 A1–A2 與 A3 區段)有 4G、5G DSS 局部試開台配置，以及 TDD 2600MHz（n38/41，D5–D6）等頻段亦有試開台紀錄，來兼顧容量與覆蓋。</span></p>
+</li>
+</ul>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217152549_0_56e0c0.jpg" alt="電信三雄5G SA頻段配置" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p><div role="region" aria-label="贊助商連結"></div>
+<h2><span>2.什麼是5G NRCA？NR 2CA與NR 3CA差在哪？:</span></h2>
+<h3>A.NR 2CA與NR 3CA是什麼?</h3>
+<p><span>「</span><span>NRCA(New Radio Carrier Aggregation, 5G載波聚合)」係一項次世代的5G通訊技術，能夠讓用戶同時使用多個不同頻段或頻寬，類似於把多條單線道合成一條多線道的高速公路，能讓5G網路的傳輸速度及容量大幅提升。<br>
+</span><span>NR2CA代表載波聚合兩個頻段，NR3CA代表載波聚合三個頻段。以台灣大哥大持有的頻段來看，要能完全發揮5G SA網路的速度與容量，NR 2CA 與 NR 3CA代表連接的頻段如下:</span></p>
+<h4><span>a.NR 2CA:</span></h4>
+<p><span>n78 (3.5GHz)+ n78 (3.5GHz); n78(3.5GHz)+n28(700MHz)</span></p>
+<h4>b.NR 3CA:</h4>
+<p><span>n78 (3.5GHz)+ n78 (3.5GHz)+n28(700MHz)</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217155742_0_c86900.jpg" alt="NRCA是什麼?" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h3><span>B.三大電信NR 2CA 與3CA載波頻段大不同:</span></h3>
+<p><span>由於三大電信業者持有的行動頻寬並不一樣，各業者NR 2CA與3CA組合並不一樣。中華電信NR3CA主要是以n78+n1+n8為主、台灣大哥大NR 3CA則是n78+n78+n28、遠傳電信則是n78+n28+n38，三家NR 3CA的總頻寬都是115MHz~120MHz，但因載波的低中高頻段不一樣，呈現的網速、容量及涵蓋性都會有所不同。</span></p>
+<p><span>以下是台灣三大電信5G SA NRCA 頻段組合表:</span></p>
+<table>
+<tbody>
+<tr>
+<td colspan="4"><strong><span>中華電信</span></strong></td>
+</tr>
+<tr>
+<td><strong><span>載波聚合</span></strong></td>
+<td><strong><span>組合</span></strong></td>
+<td><strong><span>頻段</span></strong></td>
+<td><strong><span>手機支援度</span></strong></td>
+</tr>
+<tr>
+<td rowspan="2">NR 2CA</td>
+<td>n78+n78</td>
+<td>3.5GHz+2100MHz</td>
+<td><span>多數</span></td>
+</tr>
+<tr>
+<td>n78+n8</td>
+<td>3.5GHz+2100MHz</td>
+<td>少數</td>
+</tr>
+<tr>
+<td>NR 3CA</td>
+<td>n78+n8+n1</td>
+<td>3.5GHz+2100MHz</td>
+<td>少數</td>
+</tr>
+<tr>
+<td colspan="4"><span><strong><span>台灣大哥大</span></strong></span></td>
+</tr>
+<tr>
+<td><strong><span>載波聚合</span></strong></td>
+<td><strong><span>組合</span></strong></td>
+<td><strong><span>頻段</span></strong></td>
+<td><strong><span>手機支援度</span></strong></td>
+</tr>
+<tr>
+<td rowspan="2">NR 2CA</td>
+<td>n78+n1</td>
+<td>3.5GHz+3.5GHz</td>
+<td><span>多數</span></td>
+</tr>
+<tr>
+<td>n78+n28</td>
+<td>3.5GHz+700MHz</td>
+<td><span>多數</span></td>
+</tr>
+<tr>
+<td>NR 3CA</td>
+<td>n78+n78+n28</td>
+<td>3.5GHz+3.5GHz+700MHz</td>
+<td>少數</td>
+</tr>
+<tr>
+<td colspan="4"><strong><span>遠傳電信</span></strong></td>
+</tr>
+<tr>
+<td><strong><span>載波聚合</span></strong></td>
+<td><strong><span>組合</span></strong></td>
+<td><strong><span>頻段</span></strong></td>
+<td><strong><span>手機支援度</span></strong></td>
+</tr>
+<tr>
+<td rowspan="3">NR 2CA</td>
+<td>n78+n28</td>
+<td>3.5GHz+2100MHz</td>
+<td><span>多數</span></td>
+</tr>
+<tr>
+<td>n78+n38</td>
+<td>3.5GHz+TD2600MHz</td>
+<td>少數</td>
+</tr>
+<tr>
+<td>n78+n41</td>
+<td>3.5GHz+TD2600MHz</td>
+<td>少數</td>
+</tr>
+<tr>
+<td>NR 3CA</td>
+<td>n78+n38/n41+n28</td>
+<td>3.5GHz+TD 2600+700MHz</td>
+<td>少數</td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261218113047_0_b3e372.jpg" alt="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h3>&nbsp;</h3>
+<h2><span>3.</span><span>哪些手機支援台灣大哥大5G SA及NRCA？</span></h2>
+<h3><span>A.可支援台灣大哥大NRCA手機清單:</span></h3>
+<p><span>根據「&nbsp;<span data-sfc-cp="" data-sfc-root="c" data-complete="true"><span data-sfc-cp="" data-sfc-root="c" data-complete="true" data-sfc-inited="2"><a href="https://www.myfone.com.tw/mfo/estore/cat/37536" target="_blank" data-sfc-cp="" data-sfc-root="c" data-ved="2ahUKEwiE8dzD9tmYAxXAia8BHYqSHKYQy_kOeggIAggBCBkQAA" data-hveid="CAIIAQgZEAA" data-complete="true" aria-label="台灣大哥大 myfone 網路門市 5G NRCA 支援機款專區. 連結預覽。網站：myfone網路門市。標題：5G NRCA支援機款-手機-台灣大哥大 myfone 網路門市。網址：https://www.myfone.com.tw/mfo/estore/cat/37536。">台灣大哥大 myfone 網路門市 5G NRCA 支援機款專區</a></span></span> 」可支援台灣大哥大NRCA手機並不少，如Apple iPhone 13以後機型、三星Galaxy S24 系列及後續旗鑑機型與A56及後續機型、Google 8a/9 及後續機型、vivo 旗艦 X 系列及部分中高階 V 系列機型、小米<span data-sfc-cp="" data-sfc-root="c" data-complete="true">14 / 15 / 17 系列…等等。</span></span></p>
+<table>
+<tbody>
+<tr>
+<td colspan="2"><span>支援台灣大哥大5G NRCA手機與平板清單</span></td>
+</tr>
+<tr>
+<td><span>品牌</span></td>
+<td><span>機型</span></td>
+</tr>
+<tr>
+<td rowspan="2"><span>Apple</span></td>
+<td><span>iPhone 13 全系列、iPhone 14 全系列、iPhone 15 全系列、iPhone 16 系列（含 16e）、iPhone 17 系列、iPhone Air、iPhone 18 系列（含 iPhone Duo）</span></td>
+</tr>
+<tr>
+<td><span>iPad 第 10 代、iPad (A16)、iPad Air (M2 / M3)、iPad mini (A17 Pro)、iPad Pro (M4) 及後續機型。</span></td>
+</tr>
+<tr>
+<td rowspan="2"><span>&nbsp;Samsung</span></td>
+<td><span>Galaxy S24 系列（含 S24 Ultra）、S25 系列（含 S25 Edge / Ultra）、S26 系列；摺疊機 Galaxy Z Flip6 / Fold6、Z Flip7 / Fold7、Z Flip8 / Fold8 / Fold8 Ultra。</span></td>
+</tr>
+<tr>
+<td><span>Galaxy A56 及後續中高階機型。</span></td>
+</tr>
+<tr>
+<td><span>&nbsp;Google</span></td>
+<td><span>Pixel 8a、Pixel 9 系列（含 9 / 9a / 9 Pro Fold）、Pixel 10 系列及後續新機。</span></td>
+</tr>
+<tr>
+<td><span>&nbsp;vivo</span></td>
+<td><span>旗艦 X 系列（如 X100、X200、X300、X500 系列）及部分中高階 V 系列機型</span></td>
+</tr>
+<tr>
+<td><span>Motorola</span></td>
+<td><span data-sfc-cp="" data-sfc-root="c" data-complete="true">Edge 50 Pro、Edge 60 / Edge 60 Fusion、razr 50 Ultra、razr 60 Ultra。</span></td>
+</tr>
+<tr>
+<td><span>小米</span></td>
+<td><span data-sfc-cp="" data-sfc-root="c" data-complete="true">14 / 15 / 17 系列</span></td>
+</tr>
+<tr>
+<td><span>ASUS</span></td>
+<td><span data-sfc-cp="" data-sfc-root="c" data-complete="true">ASUS Zenfone 11 Ultra / ROG Phone 8 以後機型</span></td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217154750_0_96c6b2.jpg" alt="支援台灣大哥大5G NTCA手機與平板清單" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h3><span>b.可支援台灣大哥大5G SA NR 2CA或NR 3CA手機清單:</span></h3>
+<p><span>手機硬體可以支援5G NRCA，不代表手機已經可以支援台灣大哥大5G+(5G SA)的NRCA功能。<br>
+</span><span>根據「 <a href="https://www.taiwanmobile.com/content/event/5Gplus-sa/index.html" target="_blank">台灣大哥大5G+官網</a></span><span>」公告的支援5G+手機清單，目前可以支援台灣大哥大5G+的機型主要是Apple iPhone 14及後續機型、三星S26及後續旗鑑機型、SONY Xperia 10 VII/Xperia 1 VIII/Xperia 10 VIII/VIVO X500/X500 Pro Max/V80/V80 Lite/Y32 5G、小米12系列及後續機型、紅米Note 13及後續機型、Nothing Phone 2及後續機型…等等。</span></p>
+<table>
+<tbody>
+<tr>
+<td><span>品牌</span></td>
+<td><span>支援台灣大哥大5G SA手機清單</span></td>
+</tr>
+<tr>
+<td>Apple</td>
+<td>iPhone 14、iPhone 14 Plus、iPhone 14 Pro、iPhone 14 Pro Max、iPhone 15、iPhone 15 Plus、iPhone 15 Pro、iPhone 15 Pro Max、iPhone 16e、iPhone 16、iPhone 16 Plus、iPhone 16 Pro、iPhone 16 Pro Max、iPhone 17、iPhone Air、iPhone 17 Pro、iPhone 17 Pro Max、iPhone 17e、iPhone 18 Pro、iPhone 18 Pro Max、iPhone Duo</td>
+</tr>
+<tr>
+<td>Samsung</td>
+<td>S26、S26+、S26 Ultra、Z Flip 8、Z Fold 8、Z Fold 8 Ultra</td>
+</tr>
+<tr>
+<td>SONY</td>
+<td>Xperia 10 VII、Xperia 1 VIII、Xperia 10 VIII</td>
+</tr>
+<tr>
+<td>VIVO</td>
+<td>X500、X500 Pro Max、V80、V80 Lite、Y32 5G</td>
+</tr>
+<tr>
+<td>小米/紅米</td>
+<td>Xiaomi 13T Pro、Xiaomi 13T、Xiaomi 12 Lite、Xiaomi 12 Pro、Xiaomi 12T Pro、Xiaomi 12T、Redmi 15、Xiaomi 14T Pro、Redmi Note 11S、Redmi 17、Redmi Note 17、Redmi Note 17 Pro、Xiaomi 15、Xiaomi 15T、Xiaomi 17、Redmi Note 13、Redmi Note 13 Pro、Redmi Note 13 Pro+、Redmi Note 14、Redmi Note 14 Pro+、Redmi Note 15、Redmi Note 15 Pro、Xiaomi 14T</td>
+</tr>
+<tr>
+<td rowspan="2">Nothing</td>
+<td>Nothing Phone 2、Nothing Phone 2a、Nothing Phone 3a</td>
+</tr>
+<tr>
+<td>即將支援: Nothing Phone 4a Pro、Nothing Phone 4a</td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217163840_0_ba0cfe.jpg" alt="台灣大哥大支援5G+(5G SA)手機清單" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<p><span><span>特別提醒:</span><span>本表依台灣大哥大官方公告及手機廠商支援資訊整理，不代表手機一定能使用台灣大哥大5G+的NR 2CA或NR 3CA功能。實際支援情況仍須以電信業者公告、手機軟體版本及所在地網路配置為準。</span></span></p>
+<h4>&nbsp;</h4>
+<h3><span>c.解封台灣大哥大5G+(5G SA)網速密技是什麼?</span></h3>
+<p><span>網友因使用Google Pixel 9 來測試台灣大哥大5G+，因該手機尚未解封台灣大哥大的5G+ NR 2CA與3CA功能，導致實測數據嚴重輸給遠傳電信。</span><span>雖然是無心之過，但也凸顯5G 3.5GHz連續頻段與佈連續頻段的優劣差異。<br>
+</span><span>解封台灣大哥大5G+(5G SA)網速密技其實就是選購「 <a href="https://www.taiwanmobile.com/content/event/5Gplus-sa/index.html" target="_blank">台灣大哥大5G+官網</a>」所羅列的支援5G+手機，在經過官方測試保證下，就有機會獲得NR 2CA或NR 3CA的網路服務。</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217170013_0_193512.jpg" alt="台灣大哥大5G SA網速解封密技" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h2><span>4. 台灣大哥大5G SA網速慢的原因:</span></h2>
+<p><span>我的手機有在「 <a href="https://www.taiwanmobile.com/content/event/5Gplus-sa/index.html" target="_blank">台灣大哥大5G+官網</a>」手機清單中，也換成台灣大哥大5G+ SUCI卡，為何網速還是飆不快呢?<br>
+</span><span>網速不只取決於基地台及核心網路，使用的頻段、後端有線寬頻、連線網站伺服器容量通常才是決定網速的關鍵。</span><span>5G SA的實際效能會受到頻譜配置、基地台密度、網路建設及終端設備等因素影響。雖然5G SA用戶初期不多，但仍會受到電信業者採仰賴低頻段求覆蓋或是基地台後端的有線寬頻容量部署不足、或是使用者連線網站或影音平台的伺服器容量不足因素影響導致網路不如預期的現象。</span></p>
+<h3><strong>為何手機已經支援5G SA，網速還是跑不快？</strong></h3>
+<p><span>手機支援台灣5G+ NRCA功能只是可以飆速的必要條件之一，手機網速還是跑不快，通常有以下五大原因:</span></p>
+<h4><span><strong>A.手機不支援業者的NRCA組合：</strong> </span></h4>
+<p><span>無法完整使用多載波頻寬。</span></p>
+<div>
+<div>
+<h4><span><strong>B.基地台沒有開放NR 2CA或NR 3CA：</strong></span></h4>
+<p><span> 手機支援不代表所在地基地台也支援。</span></p>
+</div>
+</div>
+<div>
+<div>
+<h4><span><strong>C.所在地訊號品質不佳：</strong> </span></h4>
+<p><span>建築物遮蔽、室內收訊及基地台距離都會影響速度。</span></p>
+</div>
+</div>
+<div>
+<div>
+<h4><span><strong>D.基地台使用人數過多：</strong> </span></h4>
+<p><span>尖峰時段可能出現網路壅塞。</span></p>
+</div>
+</div>
+<div>
+<div>
+<h4><span><strong>E.基地台後端及測速伺服器限制：</strong> </span></h4>
+<p><span>網路傳輸瓶頸不一定發生在無線基地台。</span></p>
+</div>
+</div>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261215134618_0_9bcdda.jpg" alt="影響5G SA網路品質的要素" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h2><span>5. 結論: <span>連續頻寬影響網速表現，但實用性大於表面數字</span></span></h2>
+<p><span>台灣大哥大雖然持有最大(100MHz)的3.5GHz頻段，但頻段不連續就產生網速受到手機機型影響的程度大過使用連續頻段的中華電信與遠傳電信。以目前網友使用台灣大哥大5G+( 5G SA)實測回饋來看，下載網速雖然體感差距有限，但不管在上傳網速或是PING延遲性上都有明顯進步。雖然下載網速在檯面上的數據可能容易輸給其他兩家業者，但整體5G SA網路表現仍會優於5G NSA。以目前多數上網使用樣態下，不管手機是否支援5G+ NRCA，只要能使用，還是優於現況!</span></p>
+<p><span>另一方面，台灣大哥大5G+開台就首創5G中低資費用戶需要收取$300月租費(目前優惠價$199)，或許就是<strong>用心良苦</strong>利用價格門檻來嚇退使用平價手機的中低資費用戶。沒用，沒傷害，就沒什麼可以酸的!</span></p>
+<p><span><br>
+<img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217171516_0_2cb2a6.jpg" alt="台灣大哥大 5G+訴求優勢" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"><br>
+</span></p>
+<h2><span>6.&nbsp; 5G SA常見FAQ:</span></h2>
+<h3><span>Q1:使用5G SA必要條件清單:</span></h3>
+<p><span>用戶要能順利使用5G SA服務，必須具備以下四個必要條件:</span></p>
+<p><span>A.電信業者已啟動5G SA服務。</span></p>
+<p><span>B.符合電信業者5G資費方案資格並已更換5G SA SUCI卡。</span></p>
+<p><span>C.手機支援5G SA功能且已更新至可支援 SA 的作業系統與電信商版本，最好可以支援業者5G NRCA功能。</span></p>
+<p><span>D.所在位置有 5G SA 核心網路與基地台涵蓋。</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217182134_0_9a4148.jpg" alt="使用5G SA服務的四大必要條件" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h3>Q2.中華電信不是已經宣告5G SA開台, 為何還沒啟動5G SA服務? 5G SA網路何時開啟?</h3>
+<p><span>中華電信對外並未說明為何緊急喊卡換卡作業及對外開啟5G SA網路服務原因，外界推測是5G SA系統尚未準備到位及換卡作業未臻理想，為避免客訴所以並未搶先開台。真相為何，已無關緊要，中華用戶要的只是盡速啟用。<br>
+截至12/18上午，最新消息是<strong>中華電信已經在2026/12/18(五)凌晨啟動5G SA網路並將於12/21(一)重啟門市開放用戶換卡</strong>。目前最新消息如下(<span>資訊未經證實, 僅供參考, 以中華電信官方正式公告為準</span>):<br>
+</span></p>
+<h4 dir="auto"><span>A. 名稱:</span></h4>
+<p dir="auto"><span>中華電信 5G SA 正名為「5G A+」。</span></p>
+<h3 dir="auto"><span>B.費用：</span></h3>
+<p dir="auto"><span>a.5G 1399/1799/2699 用户即日起至明年6月30日前申辦合約內免費體驗; </span></p>
+<p dir="auto"><span>b.5G 1199/999/799/599 要用5G A+服務，可申請加價購。2027年3月31日前申辦享優惠價$199 ( 原價: 2日型$125元; 30日型定價$300。)</span></p>
+<h3 dir="auto"><span>C.開放申請日程：</span></h3>
+<div dir="auto"><span>12月21日(一)起門市重新開放用戶申請更換5G SA SUCI 卡片。另外，客服專線123、網路門市及中華電信門市app亦可申辦。</span></div>
+<div dir="auto">
+<h3 dir="auto"><span>D.eSIM：</span></h3>
+<div dir="auto"><span>凡符合5G 1399(含)以上資費用戶，只要用戶手機可以支援5G A+服務，中華系統會自動提供5G A+服務; 若用戶手機不支援或是1399以下資費用戶，系統會自動提供一般eSIM供下載。<br>
+已符合5G A+資格用戶，中華系統源則會自動轉換提供，免申請; 1399以下資費用戶若要申請5G A+加價購服務，須攜帶相關證件前往中華電信門市辦理SUCI eSIM更換後，即可加價購5G SA服務。</span></div>
+</div>
+<div dir="auto">&nbsp;</div>
+<h3>Q3. 如何查詢可以支援台灣大哥大5G+ NRCA手機清單?</h3>
+<p><span>至「 <a href="https://www.taiwanmobile.com/content/event/5Gplus-sa/index.html" target="_blank">台灣大哥大5G+官網</a>」查閱。<br>
+想要查詢確定可以支援台灣大哥大5G SA NRCA手機清單可以至「 <a href="https://www.taiwanmobile.com/content/event/5Gplus-sa/index.html" target="_blank">台灣大哥大5G+官網</a>」查閱。通常已在清單機型只要更新為最新作業系統版本(如iPhone iOS 27.3)，並滿足使用5G SA四大必要條件，就可以順利使用。</span></p>
+<h3>&nbsp;</h3>
+<h3>Q4. 不在電信業者官網支援機型清單,是否代表使用5G SA無望?</h3>
+<p><span>不一定。官網清單只是已確定支援機型，後續仍有手機會陸續公布!<br>
+三大電信官網公告的支援5G SA裝置清單通常只是已經經過電信業者測試確認的名單，由於很多手機本身硬體都有支援5G SA功能，只要手機業者配合更新軟體版本，就有機會可以支援5G SA服務。<br>
+一般而言，在電信通路配合較多的手機品牌會考量與電信業者長期合作默契(不升級, 就被下架)，對於版本升級會比較積極。據了解，明(2027)年3月底是電信業者給配合手機業者舊款手機升級的最後期限。不</span><span>過，仍有許多中低階手機因硬體限制(無法支援5G NRCA功能)或是上市太久沒有投入更新必要，民眾不要抱持任何期待才不會受傷害! 總之， 手機是否可以支援5G SA, 仍以電信業者與台灣手機業者正式公告為準!</span></p>
+<h3>&nbsp;</h3>
+<h3>Q5. iPhone可以升級使用台灣大哥大5G+服務?</h3>
+<p><span>部分機型已經可以了。<br>
+</span><span>台灣大哥大官網已經更新，只要是iPhone 14系列及後續機型，更換5G SUCI卡或是eSIM，並將iOS升級為iOS 27.3版本，並到「<em>設定</em>→ 行動服務→ 選你上網用的門號→ 語音與數據」，開啟「5G 獨立模式」，就可以使用台灣大哥大5G+服務。</span></p>
+<h3>&nbsp;</h3>
+<h3><span>Q6：台灣大哥大5G SA一定比5G NSA快嗎？</span></h3>
+<p><span>不一定，但通常會比較好!<br>
+網速取決於基地台及核心網路使用的頻段、後端有線寬頻、連線網站伺服器容量。手機是不支援台灣5G+ NRCA功能、上網地點不提供NR 2CA或3CA網路服務、n28網路塞車、基地台後段的有線寬頻容量部署不足、或是使用者連線網站或影音平台的伺服器容量不足都會造成5G SA網速(尤其是下載網速)不比5G NSA快的原因。<br>
+</span></p>
+<h3>&nbsp;</h3>
+<h3><span>Q7：如何確認手機目前使用5G SA？</span></h3>
+<p><span>手機是否正在使用5G SA，是不能看手機螢幕狀態列顯示「5G」或打開5G 獨立模式」來當作定論。<br>
+</span><span>要確認手機是否正在使用5G SA，通常必須先關掉 Wi-Fi，再透過系統設定／工程模式（或第三方網路工具），查看目前連線的網路類型，看到「SA」或「5G 獨立組網」才算真正連上 5G SA。</span></p>
+<h4><span>A.Android 系統狀態／工具判讀：</span></h4>
+<p><span>a.部分機型可到「設定 → 關於手機 → 狀態／SIM 卡狀態」查看行動語音與數據網路類型（NSA 常見顯示為 5G_NSA 等標示）。</span></p>
+<p><span>b.可搭配 NetMonster 這類網路資訊 App 輔助判讀目前連線模式（以實際顯示 SA 為準，部分機型或系統權限會限制可讀欄位）。</span></p>
+<h4><span>B.iPhone 工程模式（Field Test）：</span></h4>
+<p><span>撥號鍵盤輸入 *3001#12345#* 並撥出進入 Field Test，查看 RAT／Serving Cell 或 5G 連線相關資訊（不同 iOS 與機型介面略有差異，且部分電信設定會隱藏細節）。</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217202909_0_6c2a6c.jpg" alt="如何確定手機目前使用5G SA? " title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h3>&nbsp;</h3>]]>
+    </description>
+    <content:encoded><![CDATA[<p><a href="https://www.youtube.com/embed/cmsYNJxLzmA" target="_blank"><img src="https://www.youtube.com/embed/cmsYNJxLzmA" /></a></p>
+<p><span>台灣電信三雄日前宣布5G SA正式開台啟用，吸引許多電信科技愛好者競相申請升級體驗「真.5G」的飆速低延遲快感。目前除中華電信5G SA網路尚未開放外(12/18網路已開啟，最快12/21門市將重啟換卡)台灣大哥大與遠傳電信都已經開放用戶體驗。日前有熱心網友發文向粉絲致歉，說明在台北小巨蛋實測台灣大哥大5G SA嚴重輸給遠傳是因為使用手機(Pixel 9)不支援NR 3CA及NR 2CA所致，將會擇日再測，以示公正。由於三大電信持有的5G頻段(n78)並不一樣，若要發揮業者真正網速，需要搭配特定手機才行。<br>
+</span><span>為何我的台灣大哥大5G SA(5G+)網速跑不快? 哪些手機支援台灣大哥大NR 3CA及NR 2CA功能呢? 以下做一整理:</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217185808_0_5277bb.jpg" alt="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<p><span>為何台灣大哥大5G SA網速跑不快？除了基地台頻段與網路涵蓋，手機是否支援NR 2CA、NR 3CA載波聚合也很重要。以下整理台灣電信業者持有5G頻段與配置、台灣大哥大5G+支援手機清單、5G SA網速變慢原因及改善方法，徹底解開手機飆速的封印。</span></p>
+<div data-alt="YouTube video player"></div>
+<h2><span>1.台灣大哥大5G SA網速為何可能比較慢:</span></h2>
+<h3>A.台灣三大電信5G 3.5GHz頻段與頻寬配置:</h3>
+<p><span>經過電信合併後，中華電信3.5GHz的5G頻段取得F13~F21等9個區塊(3420MHz~3510MHz) 90MHz頻寬、遠傳電信取得F5~F12等8個區塊(3340MHz~3420MHz) 80MHz頻寬，台灣大哥大則取得F1~F4等4個區塊(3300MHz~3340MHz)及 F22~F27等6個區塊(3510MHz~3570MHz)合計100MHz頻寬。<br>
+</span><span>雖然台灣大哥大取得100MHz總頻寬大於中華電信(90MHz)及遠傳電信(80MHz)，但因台灣大哥大取得只是台灣開放3.5GHz頻譜的頭尾兩個頻段，手機必須可以支援5G NR 2CA或NR 3CA才有辦法使用100MHz。</span></p>
+<table>
+<tbody>
+<tr>
+<td><span>業者</span></td>
+<td><span>台灣大哥大</span></td>
+<td><span>遠傳電信</span></td>
+<td><span>中華電信</span></td>
+<td><span>台灣大哥大</span></td>
+</tr>
+<tr>
+<td><span>頻寬</span></td>
+<td><span>40 MHz</span></td>
+<td><span>80MHz</span></td>
+<td><span>90MHz</span></td>
+<td><span>60MHz</span></td>
+</tr>
+<tr>
+<td><span>頻段</span></td>
+<td><span>3300 ~ 3340MHz</span></td>
+<td><span>3340 ~ 3420MHz</span></td>
+<td><span>3420 ~ 3510MHz</span></td>
+<td><span>3510 ~ 3570MHz</span></td>
+</tr>
+<tr>
+<td><span>SSB-ARFCN</span></td>
+<td><span>620736</span></td>
+<td><span>623328</span></td>
+<td><span>630912</span></td>
+<td><span>634752</span></td>
+</tr>
+<tr>
+<td><span>GSCN</span></td>
+<td><span>7715</span></td>
+<td><span>7742</span></td>
+<td><span>7821</span></td>
+<td><span>7861</span></td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217145836_0_ea936f.jpg" alt="台灣5G頻段分佈" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h3>B.電信三雄 5G&nbsp; SA頻段配置:</h3>
+<p><span>由於3.5GHz屬於高頻電波，考量訊號涵蓋與室內收訊，電信三雄都有利用頻譜重耕提供5G SA服務，以下是三大電信5G SA使用的頻段。三大電信目前持有的行動寬頻頻段分佈，可參閱「<a href="https://aizhen-93.github.io/Telecom/SpectrumInfo466_v1/spectrum/allocation_diagram.html" target="_blank">台灣各電信業者頻譜核配圖</a>」。</span></p>
+<ul>
+<li>
+<h4><span>中華電信：</span></h4>
+<p><span>以 3.5GHz（n78，連續最大 90MHz） 為主，搭配 2100MHz (n1)與 900MHz(n8) 走高、中、低三頻並進，兼顧容量與室內穿透。</span></p>
+</li>
+</ul>
+<ul>
+<li>
+<h4><span>台灣大哥大：</span></h4>
+<p><span>台灣大「 5G+(5G SA)」以 3.5GHz（n78， 60+40MHz 分段配置） 為主，搭配 700MHz (n28)低頻強化廣覆蓋與室內收訊。</span></p>
+</li>
+<li>
+<h4><span>遠傳電信：</span></h4>
+<p><span>「遠傳超5G(5G SA)」主要以 3.5GHz（n78，連續 80MHz 頻寬）為主力，並搭配 既有頻譜重耕與多頻段資源，包含700MHz（ n28，含 A1–A2 與 A3 區段)有 4G、5G DSS 局部試開台配置，以及 TDD 2600MHz（n38/41，D5–D6）等頻段亦有試開台紀錄，來兼顧容量與覆蓋。</span></p>
+</li>
+</ul>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217152549_0_56e0c0.jpg" alt="電信三雄5G SA頻段配置" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p><div role="region" aria-label="贊助商連結"></div>
+<h2><span>2.什麼是5G NRCA？NR 2CA與NR 3CA差在哪？:</span></h2>
+<h3>A.NR 2CA與NR 3CA是什麼?</h3>
+<p><span>「</span><span>NRCA(New Radio Carrier Aggregation, 5G載波聚合)」係一項次世代的5G通訊技術，能夠讓用戶同時使用多個不同頻段或頻寬，類似於把多條單線道合成一條多線道的高速公路，能讓5G網路的傳輸速度及容量大幅提升。<br>
+</span><span>NR2CA代表載波聚合兩個頻段，NR3CA代表載波聚合三個頻段。以台灣大哥大持有的頻段來看，要能完全發揮5G SA網路的速度與容量，NR 2CA 與 NR 3CA代表連接的頻段如下:</span></p>
+<h4><span>a.NR 2CA:</span></h4>
+<p><span>n78 (3.5GHz)+ n78 (3.5GHz); n78(3.5GHz)+n28(700MHz)</span></p>
+<h4>b.NR 3CA:</h4>
+<p><span>n78 (3.5GHz)+ n78 (3.5GHz)+n28(700MHz)</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217155742_0_c86900.jpg" alt="NRCA是什麼?" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h3><span>B.三大電信NR 2CA 與3CA載波頻段大不同:</span></h3>
+<p><span>由於三大電信業者持有的行動頻寬並不一樣，各業者NR 2CA與3CA組合並不一樣。中華電信NR3CA主要是以n78+n1+n8為主、台灣大哥大NR 3CA則是n78+n78+n28、遠傳電信則是n78+n28+n38，三家NR 3CA的總頻寬都是115MHz~120MHz，但因載波的低中高頻段不一樣，呈現的網速、容量及涵蓋性都會有所不同。</span></p>
+<p><span>以下是台灣三大電信5G SA NRCA 頻段組合表:</span></p>
+<table>
+<tbody>
+<tr>
+<td colspan="4"><strong><span>中華電信</span></strong></td>
+</tr>
+<tr>
+<td><strong><span>載波聚合</span></strong></td>
+<td><strong><span>組合</span></strong></td>
+<td><strong><span>頻段</span></strong></td>
+<td><strong><span>手機支援度</span></strong></td>
+</tr>
+<tr>
+<td rowspan="2">NR 2CA</td>
+<td>n78+n78</td>
+<td>3.5GHz+2100MHz</td>
+<td><span>多數</span></td>
+</tr>
+<tr>
+<td>n78+n8</td>
+<td>3.5GHz+2100MHz</td>
+<td>少數</td>
+</tr>
+<tr>
+<td>NR 3CA</td>
+<td>n78+n8+n1</td>
+<td>3.5GHz+2100MHz</td>
+<td>少數</td>
+</tr>
+<tr>
+<td colspan="4"><span><strong><span>台灣大哥大</span></strong></span></td>
+</tr>
+<tr>
+<td><strong><span>載波聚合</span></strong></td>
+<td><strong><span>組合</span></strong></td>
+<td><strong><span>頻段</span></strong></td>
+<td><strong><span>手機支援度</span></strong></td>
+</tr>
+<tr>
+<td rowspan="2">NR 2CA</td>
+<td>n78+n1</td>
+<td>3.5GHz+3.5GHz</td>
+<td><span>多數</span></td>
+</tr>
+<tr>
+<td>n78+n28</td>
+<td>3.5GHz+700MHz</td>
+<td><span>多數</span></td>
+</tr>
+<tr>
+<td>NR 3CA</td>
+<td>n78+n78+n28</td>
+<td>3.5GHz+3.5GHz+700MHz</td>
+<td>少數</td>
+</tr>
+<tr>
+<td colspan="4"><strong><span>遠傳電信</span></strong></td>
+</tr>
+<tr>
+<td><strong><span>載波聚合</span></strong></td>
+<td><strong><span>組合</span></strong></td>
+<td><strong><span>頻段</span></strong></td>
+<td><strong><span>手機支援度</span></strong></td>
+</tr>
+<tr>
+<td rowspan="3">NR 2CA</td>
+<td>n78+n28</td>
+<td>3.5GHz+2100MHz</td>
+<td><span>多數</span></td>
+</tr>
+<tr>
+<td>n78+n38</td>
+<td>3.5GHz+TD2600MHz</td>
+<td>少數</td>
+</tr>
+<tr>
+<td>n78+n41</td>
+<td>3.5GHz+TD2600MHz</td>
+<td>少數</td>
+</tr>
+<tr>
+<td>NR 3CA</td>
+<td>n78+n38/n41+n28</td>
+<td>3.5GHz+TD 2600+700MHz</td>
+<td>少數</td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261218113047_0_b3e372.jpg" alt="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h3>&nbsp;</h3>
+<h2><span>3.</span><span>哪些手機支援台灣大哥大5G SA及NRCA？</span></h2>
+<h3><span>A.可支援台灣大哥大NRCA手機清單:</span></h3>
+<p><span>根據「&nbsp;<span data-sfc-cp="" data-sfc-root="c" data-complete="true"><span data-sfc-cp="" data-sfc-root="c" data-complete="true" data-sfc-inited="2"><a href="https://www.myfone.com.tw/mfo/estore/cat/37536" target="_blank" data-sfc-cp="" data-sfc-root="c" data-ved="2ahUKEwiE8dzD9tmYAxXAia8BHYqSHKYQy_kOeggIAggBCBkQAA" data-hveid="CAIIAQgZEAA" data-complete="true" aria-label="台灣大哥大 myfone 網路門市 5G NRCA 支援機款專區. 連結預覽。網站：myfone網路門市。標題：5G NRCA支援機款-手機-台灣大哥大 myfone 網路門市。網址：https://www.myfone.com.tw/mfo/estore/cat/37536。">台灣大哥大 myfone 網路門市 5G NRCA 支援機款專區</a></span></span> 」可支援台灣大哥大NRCA手機並不少，如Apple iPhone 13以後機型、三星Galaxy S24 系列及後續旗鑑機型與A56及後續機型、Google 8a/9 及後續機型、vivo 旗艦 X 系列及部分中高階 V 系列機型、小米<span data-sfc-cp="" data-sfc-root="c" data-complete="true">14 / 15 / 17 系列…等等。</span></span></p>
+<table>
+<tbody>
+<tr>
+<td colspan="2"><span>支援台灣大哥大5G NRCA手機與平板清單</span></td>
+</tr>
+<tr>
+<td><span>品牌</span></td>
+<td><span>機型</span></td>
+</tr>
+<tr>
+<td rowspan="2"><span>Apple</span></td>
+<td><span>iPhone 13 全系列、iPhone 14 全系列、iPhone 15 全系列、iPhone 16 系列（含 16e）、iPhone 17 系列、iPhone Air、iPhone 18 系列（含 iPhone Duo）</span></td>
+</tr>
+<tr>
+<td><span>iPad 第 10 代、iPad (A16)、iPad Air (M2 / M3)、iPad mini (A17 Pro)、iPad Pro (M4) 及後續機型。</span></td>
+</tr>
+<tr>
+<td rowspan="2"><span>&nbsp;Samsung</span></td>
+<td><span>Galaxy S24 系列（含 S24 Ultra）、S25 系列（含 S25 Edge / Ultra）、S26 系列；摺疊機 Galaxy Z Flip6 / Fold6、Z Flip7 / Fold7、Z Flip8 / Fold8 / Fold8 Ultra。</span></td>
+</tr>
+<tr>
+<td><span>Galaxy A56 及後續中高階機型。</span></td>
+</tr>
+<tr>
+<td><span>&nbsp;Google</span></td>
+<td><span>Pixel 8a、Pixel 9 系列（含 9 / 9a / 9 Pro Fold）、Pixel 10 系列及後續新機。</span></td>
+</tr>
+<tr>
+<td><span>&nbsp;vivo</span></td>
+<td><span>旗艦 X 系列（如 X100、X200、X300、X500 系列）及部分中高階 V 系列機型</span></td>
+</tr>
+<tr>
+<td><span>Motorola</span></td>
+<td><span data-sfc-cp="" data-sfc-root="c" data-complete="true">Edge 50 Pro、Edge 60 / Edge 60 Fusion、razr 50 Ultra、razr 60 Ultra。</span></td>
+</tr>
+<tr>
+<td><span>小米</span></td>
+<td><span data-sfc-cp="" data-sfc-root="c" data-complete="true">14 / 15 / 17 系列</span></td>
+</tr>
+<tr>
+<td><span>ASUS</span></td>
+<td><span data-sfc-cp="" data-sfc-root="c" data-complete="true">ASUS Zenfone 11 Ultra / ROG Phone 8 以後機型</span></td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217154750_0_96c6b2.jpg" alt="支援台灣大哥大5G NTCA手機與平板清單" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h3><span>b.可支援台灣大哥大5G SA NR 2CA或NR 3CA手機清單:</span></h3>
+<p><span>手機硬體可以支援5G NRCA，不代表手機已經可以支援台灣大哥大5G+(5G SA)的NRCA功能。<br>
+</span><span>根據「 <a href="https://www.taiwanmobile.com/content/event/5Gplus-sa/index.html" target="_blank">台灣大哥大5G+官網</a></span><span>」公告的支援5G+手機清單，目前可以支援台灣大哥大5G+的機型主要是Apple iPhone 14及後續機型、三星S26及後續旗鑑機型、SONY Xperia 10 VII/Xperia 1 VIII/Xperia 10 VIII/VIVO X500/X500 Pro Max/V80/V80 Lite/Y32 5G、小米12系列及後續機型、紅米Note 13及後續機型、Nothing Phone 2及後續機型…等等。</span></p>
+<table>
+<tbody>
+<tr>
+<td><span>品牌</span></td>
+<td><span>支援台灣大哥大5G SA手機清單</span></td>
+</tr>
+<tr>
+<td>Apple</td>
+<td>iPhone 14、iPhone 14 Plus、iPhone 14 Pro、iPhone 14 Pro Max、iPhone 15、iPhone 15 Plus、iPhone 15 Pro、iPhone 15 Pro Max、iPhone 16e、iPhone 16、iPhone 16 Plus、iPhone 16 Pro、iPhone 16 Pro Max、iPhone 17、iPhone Air、iPhone 17 Pro、iPhone 17 Pro Max、iPhone 17e、iPhone 18 Pro、iPhone 18 Pro Max、iPhone Duo</td>
+</tr>
+<tr>
+<td>Samsung</td>
+<td>S26、S26+、S26 Ultra、Z Flip 8、Z Fold 8、Z Fold 8 Ultra</td>
+</tr>
+<tr>
+<td>SONY</td>
+<td>Xperia 10 VII、Xperia 1 VIII、Xperia 10 VIII</td>
+</tr>
+<tr>
+<td>VIVO</td>
+<td>X500、X500 Pro Max、V80、V80 Lite、Y32 5G</td>
+</tr>
+<tr>
+<td>小米/紅米</td>
+<td>Xiaomi 13T Pro、Xiaomi 13T、Xiaomi 12 Lite、Xiaomi 12 Pro、Xiaomi 12T Pro、Xiaomi 12T、Redmi 15、Xiaomi 14T Pro、Redmi Note 11S、Redmi 17、Redmi Note 17、Redmi Note 17 Pro、Xiaomi 15、Xiaomi 15T、Xiaomi 17、Redmi Note 13、Redmi Note 13 Pro、Redmi Note 13 Pro+、Redmi Note 14、Redmi Note 14 Pro+、Redmi Note 15、Redmi Note 15 Pro、Xiaomi 14T</td>
+</tr>
+<tr>
+<td rowspan="2">Nothing</td>
+<td>Nothing Phone 2、Nothing Phone 2a、Nothing Phone 3a</td>
+</tr>
+<tr>
+<td>即將支援: Nothing Phone 4a Pro、Nothing Phone 4a</td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217163840_0_ba0cfe.jpg" alt="台灣大哥大支援5G+(5G SA)手機清單" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<p><span><span>特別提醒:</span><span>本表依台灣大哥大官方公告及手機廠商支援資訊整理，不代表手機一定能使用台灣大哥大5G+的NR 2CA或NR 3CA功能。實際支援情況仍須以電信業者公告、手機軟體版本及所在地網路配置為準。</span></span></p>
+<h4>&nbsp;</h4>
+<h3><span>c.解封台灣大哥大5G+(5G SA)網速密技是什麼?</span></h3>
+<p><span>網友因使用Google Pixel 9 來測試台灣大哥大5G+，因該手機尚未解封台灣大哥大的5G+ NR 2CA與3CA功能，導致實測數據嚴重輸給遠傳電信。</span><span>雖然是無心之過，但也凸顯5G 3.5GHz連續頻段與佈連續頻段的優劣差異。<br>
+</span><span>解封台灣大哥大5G+(5G SA)網速密技其實就是選購「 <a href="https://www.taiwanmobile.com/content/event/5Gplus-sa/index.html" target="_blank">台灣大哥大5G+官網</a>」所羅列的支援5G+手機，在經過官方測試保證下，就有機會獲得NR 2CA或NR 3CA的網路服務。</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217170013_0_193512.jpg" alt="台灣大哥大5G SA網速解封密技" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h2><span>4. 台灣大哥大5G SA網速慢的原因:</span></h2>
+<p><span>我的手機有在「 <a href="https://www.taiwanmobile.com/content/event/5Gplus-sa/index.html" target="_blank">台灣大哥大5G+官網</a>」手機清單中，也換成台灣大哥大5G+ SUCI卡，為何網速還是飆不快呢?<br>
+</span><span>網速不只取決於基地台及核心網路，使用的頻段、後端有線寬頻、連線網站伺服器容量通常才是決定網速的關鍵。</span><span>5G SA的實際效能會受到頻譜配置、基地台密度、網路建設及終端設備等因素影響。雖然5G SA用戶初期不多，但仍會受到電信業者採仰賴低頻段求覆蓋或是基地台後端的有線寬頻容量部署不足、或是使用者連線網站或影音平台的伺服器容量不足因素影響導致網路不如預期的現象。</span></p>
+<h3><strong>為何手機已經支援5G SA，網速還是跑不快？</strong></h3>
+<p><span>手機支援台灣5G+ NRCA功能只是可以飆速的必要條件之一，手機網速還是跑不快，通常有以下五大原因:</span></p>
+<h4><span><strong>A.手機不支援業者的NRCA組合：</strong> </span></h4>
+<p><span>無法完整使用多載波頻寬。</span></p>
+<div>
+<div>
+<h4><span><strong>B.基地台沒有開放NR 2CA或NR 3CA：</strong></span></h4>
+<p><span> 手機支援不代表所在地基地台也支援。</span></p>
+</div>
+</div>
+<div>
+<div>
+<h4><span><strong>C.所在地訊號品質不佳：</strong> </span></h4>
+<p><span>建築物遮蔽、室內收訊及基地台距離都會影響速度。</span></p>
+</div>
+</div>
+<div>
+<div>
+<h4><span><strong>D.基地台使用人數過多：</strong> </span></h4>
+<p><span>尖峰時段可能出現網路壅塞。</span></p>
+</div>
+</div>
+<div>
+<div>
+<h4><span><strong>E.基地台後端及測速伺服器限制：</strong> </span></h4>
+<p><span>網路傳輸瓶頸不一定發生在無線基地台。</span></p>
+</div>
+</div>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261215134618_0_9bcdda.jpg" alt="影響5G SA網路品質的要素" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h2><span>5. 結論: <span>連續頻寬影響網速表現，但實用性大於表面數字</span></span></h2>
+<p><span>台灣大哥大雖然持有最大(100MHz)的3.5GHz頻段，但頻段不連續就產生網速受到手機機型影響的程度大過使用連續頻段的中華電信與遠傳電信。以目前網友使用台灣大哥大5G+( 5G SA)實測回饋來看，下載網速雖然體感差距有限，但不管在上傳網速或是PING延遲性上都有明顯進步。雖然下載網速在檯面上的數據可能容易輸給其他兩家業者，但整體5G SA網路表現仍會優於5G NSA。以目前多數上網使用樣態下，不管手機是否支援5G+ NRCA，只要能使用，還是優於現況!</span></p>
+<p><span>另一方面，台灣大哥大5G+開台就首創5G中低資費用戶需要收取$300月租費(目前優惠價$199)，或許就是<strong>用心良苦</strong>利用價格門檻來嚇退使用平價手機的中低資費用戶。沒用，沒傷害，就沒什麼可以酸的!</span></p>
+<p><span><br>
+<img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217171516_0_2cb2a6.jpg" alt="台灣大哥大 5G+訴求優勢" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"><br>
+</span></p>
+<h2><span>6.&nbsp; 5G SA常見FAQ:</span></h2>
+<h3><span>Q1:使用5G SA必要條件清單:</span></h3>
+<p><span>用戶要能順利使用5G SA服務，必須具備以下四個必要條件:</span></p>
+<p><span>A.電信業者已啟動5G SA服務。</span></p>
+<p><span>B.符合電信業者5G資費方案資格並已更換5G SA SUCI卡。</span></p>
+<p><span>C.手機支援5G SA功能且已更新至可支援 SA 的作業系統與電信商版本，最好可以支援業者5G NRCA功能。</span></p>
+<p><span>D.所在位置有 5G SA 核心網路與基地台涵蓋。</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217182134_0_9a4148.jpg" alt="使用5G SA服務的四大必要條件" title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h3>Q2.中華電信不是已經宣告5G SA開台, 為何還沒啟動5G SA服務? 5G SA網路何時開啟?</h3>
+<p><span>中華電信對外並未說明為何緊急喊卡換卡作業及對外開啟5G SA網路服務原因，外界推測是5G SA系統尚未準備到位及換卡作業未臻理想，為避免客訴所以並未搶先開台。真相為何，已無關緊要，中華用戶要的只是盡速啟用。<br>
+截至12/18上午，最新消息是<strong>中華電信已經在2026/12/18(五)凌晨啟動5G SA網路並將於12/21(一)重啟門市開放用戶換卡</strong>。目前最新消息如下(<span>資訊未經證實, 僅供參考, 以中華電信官方正式公告為準</span>):<br>
+</span></p>
+<h4 dir="auto"><span>A. 名稱:</span></h4>
+<p dir="auto"><span>中華電信 5G SA 正名為「5G A+」。</span></p>
+<h3 dir="auto"><span>B.費用：</span></h3>
+<p dir="auto"><span>a.5G 1399/1799/2699 用户即日起至明年6月30日前申辦合約內免費體驗; </span></p>
+<p dir="auto"><span>b.5G 1199/999/799/599 要用5G A+服務，可申請加價購。2027年3月31日前申辦享優惠價$199 ( 原價: 2日型$125元; 30日型定價$300。)</span></p>
+<h3 dir="auto"><span>C.開放申請日程：</span></h3>
+<div dir="auto"><span>12月21日(一)起門市重新開放用戶申請更換5G SA SUCI 卡片。另外，客服專線123、網路門市及中華電信門市app亦可申辦。</span></div>
+<div dir="auto">
+<h3 dir="auto"><span>D.eSIM：</span></h3>
+<div dir="auto"><span>凡符合5G 1399(含)以上資費用戶，只要用戶手機可以支援5G A+服務，中華系統會自動提供5G A+服務; 若用戶手機不支援或是1399以下資費用戶，系統會自動提供一般eSIM供下載。<br>
+已符合5G A+資格用戶，中華系統源則會自動轉換提供，免申請; 1399以下資費用戶若要申請5G A+加價購服務，須攜帶相關證件前往中華電信門市辦理SUCI eSIM更換後，即可加價購5G SA服務。</span></div>
+</div>
+<div dir="auto">&nbsp;</div>
+<h3>Q3. 如何查詢可以支援台灣大哥大5G+ NRCA手機清單?</h3>
+<p><span>至「 <a href="https://www.taiwanmobile.com/content/event/5Gplus-sa/index.html" target="_blank">台灣大哥大5G+官網</a>」查閱。<br>
+想要查詢確定可以支援台灣大哥大5G SA NRCA手機清單可以至「 <a href="https://www.taiwanmobile.com/content/event/5Gplus-sa/index.html" target="_blank">台灣大哥大5G+官網</a>」查閱。通常已在清單機型只要更新為最新作業系統版本(如iPhone iOS 27.3)，並滿足使用5G SA四大必要條件，就可以順利使用。</span></p>
+<h3>&nbsp;</h3>
+<h3>Q4. 不在電信業者官網支援機型清單,是否代表使用5G SA無望?</h3>
+<p><span>不一定。官網清單只是已確定支援機型，後續仍有手機會陸續公布!<br>
+三大電信官網公告的支援5G SA裝置清單通常只是已經經過電信業者測試確認的名單，由於很多手機本身硬體都有支援5G SA功能，只要手機業者配合更新軟體版本，就有機會可以支援5G SA服務。<br>
+一般而言，在電信通路配合較多的手機品牌會考量與電信業者長期合作默契(不升級, 就被下架)，對於版本升級會比較積極。據了解，明(2027)年3月底是電信業者給配合手機業者舊款手機升級的最後期限。不</span><span>過，仍有許多中低階手機因硬體限制(無法支援5G NRCA功能)或是上市太久沒有投入更新必要，民眾不要抱持任何期待才不會受傷害! 總之， 手機是否可以支援5G SA, 仍以電信業者與台灣手機業者正式公告為準!</span></p>
+<h3>&nbsp;</h3>
+<h3>Q5. iPhone可以升級使用台灣大哥大5G+服務?</h3>
+<p><span>部分機型已經可以了。<br>
+</span><span>台灣大哥大官網已經更新，只要是iPhone 14系列及後續機型，更換5G SUCI卡或是eSIM，並將iOS升級為iOS 27.3版本，並到「<em>設定</em>→ 行動服務→ 選你上網用的門號→ 語音與數據」，開啟「5G 獨立模式」，就可以使用台灣大哥大5G+服務。</span></p>
+<h3>&nbsp;</h3>
+<h3><span>Q6：台灣大哥大5G SA一定比5G NSA快嗎？</span></h3>
+<p><span>不一定，但通常會比較好!<br>
+網速取決於基地台及核心網路使用的頻段、後端有線寬頻、連線網站伺服器容量。手機是不支援台灣5G+ NRCA功能、上網地點不提供NR 2CA或3CA網路服務、n28網路塞車、基地台後段的有線寬頻容量部署不足、或是使用者連線網站或影音平台的伺服器容量不足都會造成5G SA網速(尤其是下載網速)不比5G NSA快的原因。<br>
+</span></p>
+<h3>&nbsp;</h3>
+<h3><span>Q7：如何確認手機目前使用5G SA？</span></h3>
+<p><span>手機是否正在使用5G SA，是不能看手機螢幕狀態列顯示「5G」或打開5G 獨立模式」來當作定論。<br>
+</span><span>要確認手機是否正在使用5G SA，通常必須先關掉 Wi-Fi，再透過系統設定／工程模式（或第三方網路工具），查看目前連線的網路類型，看到「SA」或「5G 獨立組網」才算真正連上 5G SA。</span></p>
+<h4><span>A.Android 系統狀態／工具判讀：</span></h4>
+<p><span>a.部分機型可到「設定 → 關於手機 → 狀態／SIM 卡狀態」查看行動語音與數據網路類型（NSA 常見顯示為 5G_NSA 等標示）。</span></p>
+<p><span>b.可搭配 NetMonster 這類網路資訊 App 輔助判讀目前連線模式（以實際顯示 SA 為準，部分機型或系統權限會限制可讀欄位）。</span></p>
+<h4><span>B.iPhone 工程模式（Field Test）：</span></h4>
+<p><span>撥號鍵盤輸入 *3001#12345#* 並撥出進入 Field Test，查看 RAT／Serving Cell 或 5G 連線相關資訊（不同 iOS 與機型介面略有差異，且部分電信設定會隱藏細節）。</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217202909_0_6c2a6c.jpg" alt="如何確定手機目前使用5G SA? " title="為何台灣大哥大5G SA網速跑不快？NR 2CA、3CA是什麼? - 電腦王阿達"></p>
+<h3>&nbsp;</h3>]]></content:encoded>
+    <itunes:image href="https://www.youtube.com/embed/cmsYNJxLzmA"/>
+          <media:content url="https://www.youtube.com/embed/cmsYNJxLzmA" medium="image"/>
+    <pubDate>Fri, 18 Dec 2026 15:29:47 +0000</pubDate>
+  </item><item>
+    <title><![CDATA[2027行動電源登機規定懶人包]]></title>
+    <link>https://www.kocpc.com.tw/archives/707858</link>
+    <itunes:title><![CDATA[2027行動電源登機規定懶人包]]></itunes:title>
+    <itunes:author><![CDATA[電腦王阿達[RSS+]]]></itunes:author>
+    <itunes:summary>
+      <![CDATA[<p><span>由於近年來行動電源在飛機上發生多起自燃起火意外，各國航空公司已對於行動電源都實施更嚴格的審驗標準及使用規範。2027年起，國際航空運送協會（IATA）向會員公告將於2027年1月1日起實施第 68 版危險物品規則，中國民航局則配合中國大陸即將實施充電寶新國標(GB 47372)，對於搭機攜帶行動電源(充電寶)都有更嚴格的規範。常出國或是前往中國的民眾，若不熟悉新的規範，恐怕攜帶的行動電源都將淪為機場回收箱的垃圾。</span><br>
+<span>2027年行動電源有什麼新的登機規範與安全審驗規範呢? 因應新規，未來選購行動電源有什麼建議呢? 以下做一整理與分析:</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216204347_0_429dfc.jpg" alt="2027行動電源登機規定懶人包" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<h2><span>1.2027年搭機攜帶行動電源規範:</span></h2>
+<h3><span>A.2027行動電源100Wh限制：超過多少mAh不能帶上飛機？</span></h3>
+<p data-pm-slice="1 1 []"><span>依據IATA國際航空運輸協會第68版危險物品規則，自2027年1月1日起，旅客攜帶行動電源搭機，每人最多攜帶2顆，且單顆額定能量不得超過100Wh。</span></p>
+<p data-pm-slice="1 1 []"><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216001151_0_7376a0.jpg" alt="2027年國際航空運送協會（IATA）第 68 版危險物品規則" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<p data-pm-slice="1 1 []"><span>除了超過100Wh的行動電源不得攜帶上機，行動電源必須隨身攜帶，不得放入託運行李，並應遵守航空公司對機上使用及充電的相關限制。以下是因應IATA公告的</span><span>「2027年行動電源登機規定」簡單總整理，各國航空公司可能另有其他規範，以各航空公司公告為準。</span></p>
+<h4 data-pm-slice="1 1 []"><span><strong>「2027年行動電源登機規定」快速總整理:</strong></span></h4>
+<table>
+<tbody>
+<tr>
+<td><strong><span>項目</span></strong></td>
+<td><strong><span>2027年規定</span></strong></td>
+</tr>
+<tr>
+<td><span>單顆容量</span></td>
+<td><span>不得超過100Wh</span></td>
+</tr>
+<tr>
+<td><span>攜帶數量</span></td>
+<td><span>每人最多2顆</span></td>
+</tr>
+<tr>
+<td><span>託運行李</span></td>
+<td><span>禁止放入託運行李</span></td>
+</tr>
+<tr>
+<td><span>機上充電</span></td>
+<td><span>禁止替行動電源充電</span></td>
+</tr>
+<tr>
+<td><span>機上使用</span></td>
+<td><span>依IATA規範及航空公司規定辦理</span></td>
+</tr>
+<tr>
+<td><span>容量標示</span></td>
+<td><span>建議確認機身Wh標示</span></td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217061917_0_989ac5.jpg" alt="2027行動電源登機規定懶人包 - 電腦王阿達" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p><div role="region" aria-label="贊助商連結"></div>
+<p><span>此項規定是由IATA正式向會員公告，目前日本航空（JAL）、Peach、星悅航空、Solaseed Air、富士夢幻航空（FDA）及ZIPAIR等6家日本航空公司已率先對外宣布，2027年元旦起將調整行動電源攜帶規定</span><span>，台灣及中國也將跟進推進相關安規與檢驗管理，預計各國航空公司都會陸續跟進。</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216001239_0_a622f7.jpg" alt="中國與日本航空公司攜帶行動電源登機規範" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<p>圖片來源: <a href="https://www.instagram.com/p/Dg21IAGjJkI/" target="_blank">unwire.hk</a>及網路</p>
+<p><span>100Wh上限代表行動電源電池容量超過27,000mAh(約 99.9Wh)就無法攜帶進入飛機。以下是行動電源電池容量的Wh與mAh簡易換算表:</span></p>
+<table>
+<tbody>
+<tr>
+<td><span>電池容量（以3.7V計算）</span></td>
+<td><span>能量</span></td>
+</tr>
+<tr>
+<td><span>10,000mAh</span></td>
+<td><span>37Wh</span></td>
+</tr>
+<tr>
+<td><span>15,000mAh</span></td>
+<td><span>55.5Wh</span></td>
+</tr>
+<tr>
+<td><span>20,000mAh</span></td>
+<td><span>74Wh</span></td>
+</tr>
+<tr>
+<td><span>25,000mAh</span></td>
+<td><span>92.5Wh</span></td>
+</tr>
+<tr>
+<td><span>27,000mAh</span></td>
+<td><span>99.9Wh</span></td>
+</tr>
+<tr>
+<td><span>30,000mAh</span></td>
+<td><span>111Wh</span></td>
+</tr>
+</tbody>
+</table>
+<h3><span>B. 中國2027行動電源登機新規：CCC認證與GB新國標</span></h3>
+<p><span>中國民航局於2026年12月11日</span><span>發布了一項關於旅客攜帶行動電源乘機規定的<a href="https://www.thepaper.cn/newsDetail_forward_34676638" target="_blank">徵求意見稿</a>，除了依循IATA第 68 版危險物品規則，將行動電源電池容量上限下修至100Wh外，擬新增所有在中國境內購入的行動電源未來必須符合最新推出的GB47372-2026國家標準(徵求意見稿第六條)，且此規範更將適用範圍延伸至由中國出發的國際航班(徵求意見稿第四條)。</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216002328_0_6260f2.jpg" alt="中國民航局攜帶充電寶乘機規定(徵求意見稿)" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<p><span>圖片來源:<a href="https://www.thepaper.cn/newsDetail_forward_34676638" target="_blank">徵求意見稿</a></span></p>
+<p><span>中國民航當局預計將會提供過渡緩衝期，並持續嚴格限制行動電源的容量大小、禁止於飛行途中使用，且一律規定必須隨身攜帶登機而不得託運。 目前最大爭議將是擬要求所有旅客攜帶境內購買的充電寶搭機都須符合新國標。由於中國坊間已販售或是將販售的充電寶多數都尚未通過新國標審驗通過，若民航局規定自2027年x月x日起就要實施強制規定須符合新CCC國標才能登機，恐怕將造成乘客很大麻煩。</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216002836_0_c113f4.jpg" alt="中國民航搭機行動電源規範與新國標整理" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<h2><span>2.中國行動電源新國標對搭機旅客的影響:</span></h2>
+<h3><span>A.中國行動電源GB 47372-2026新國標說明:</span></h3>
+<p><span><span dir="auto">中國<span data-sfc-cp="" data-sfc-root="c" data-processed="true"><strong data-sfc-cp="" data-sfc-root="c" data-processed="true"><span data-subtree="aimfl" data-processed="true">《</span></strong></span><span data-sfc-cp="" data-sfc-root="c" data-processed="true"><span data-sfc-cp="" data-sfc-root="c" data-processed="true" data-sfc-inited="2"><a href="https://js.119.gov.cn/group1/M00/00/10/Ci6RgmnUZqqAKe1kACo1u3df08c432.pdf?attname=GB+47372-2026+%E7%A7%BB%E5%8A%A8%E7%94%B5%E6%BA%90%E5%AE%89%E5%85%A8%E6%8A%80%E6%9C%AF%E8%A7%84%E8%8C%83.pdf" target="_blank" data-sfc-cp="" data-sfc-root="c" data-ved="2ahUKEwjWoveZ8teYAxXvUfUHHU2MK8cQy_kOeggIAggACBAQAA" data-hveid="CAIIAAgQEAA" data-processed="true" aria-label="移動電源安全技術規範. 連結預覽。網站：js.119.gov.cn。標題：中 华人 民共 和 国国 家标 准移动电源安全技术规范。網址：https://js.119.gov.cn/group1/M00/00/10/Ci6RgmnUZqqAKe1kACo1u3df08c432.pdf?attname=GB+47372-2026+%E7%A7%BB%E5%8A%A8%E7%94%B5%E6%BA%90%E5%AE%89%E5%85%A8%E6%8A%80%E6%9C%AF%E8%A7%84%E8%8C%83.pdf。">移動電源安全技術規範</a></span></span><span data-sfc-cp="" data-sfc-root="c" data-processed="true"><strong data-sfc-cp="" data-sfc-root="c" data-processed="true" aria-owns="action-menu-parent-container">》（GB 47372-2026）</strong></span>新國標</span><span dir="auto">是中國國家認證認可監督管理委員會（CNCA，國家認監委)於2026 年4月3日正式發布專門針對「</span><span dir="auto">行動電源及便攜式儲能電源」安全性</span><span dir="auto">的全新國家標準。</span><span dir="auto">由於其測試強度和新增要求極高，在業界被稱為「史上最嚴」行動電源法規。</span></span><span>這項新國標增設了 <strong>五大強制性要求</strong>，涵蓋強化電池本質安全、循環老化檢測、智慧電池管理、一機一碼溯源機制，以及明確標示建議安全使用年限。在 <strong>市場過渡期</strong> 方面，業者享有為期一年的緩衝時間來完成認證切換，確保舊版合格產品能逐步退場。<br>
+</span><span><span dir="auto">依據新國標規定，2027年4月1日之後，未符合該新標準的產品將全面禁止在中國國內生產、銷售和進口。然而坊間過去販售的中國行動電源大都採用液態鋰電池芯，完全不可能符合GB 47372-2026安全規範。若非廠商可以證明2026年3月31日以前生產的行動電源，都有可能違法新國標規定。若是2026年3月31日以後生產的行動電源，必須在2027年4月1日前依新規補充檢測及完成證書轉換。<br>
+</span>有關中國行動電源新國標介紹請參考[<a href="https://tel3c.tw/blog/post/52086" target="_blank">這篇</a>]<span dir="auto">。</span></span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216203430_0_419780.jpg" alt="中國行動電源新國標GB 47372-2026重點解析" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<p><span>符合GB-47372-2026新國標的充電寶(行動電源)須具備以下識別標誌:</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216020155_0_ca4e34.jpg" alt="中國充電寶搭新規自查指南" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<p>圖片來源: Threads網友</p>
+<h4><span><span><strong><span dir="auto">B.中國民航局實施新國標</span></strong></span><span>的爭議:</span></span></h4>
+<p><span><span dir="auto">由於新國標國家被稱為「史上最嚴」行動電源法規，中國坊間廉價的行動電源幾乎不可能通過GB 47372-2026安全規範，市場上與廠商龐大的舊規庫存該如何善後不得而知，只能靜觀其變。<br>
+</span></span><span>中國民航局於 2026年12月11日發布《關於旅客攜帶充電寶乘機的規定（徵求意見稿）》，擬規定2027年某日起，所有旅客攜帶在中國境內購買的行動電源，均須符合 GB 47372-2026 新國標才能登機，且管制範圍擬擴大至中國境內出發的國際及地區航班。 倘落兩項新規都原封不動被執行<span dir="auto">，考量目前符合新國標產品都尚未上市，對於偶爾至中國旅遊或出差的非本國旅客勢必由中國機場返國搭機時可能都會被安檢攔下，面臨持有的行動電源都可能被沒收的難題。過去購買「僅有舊版 3C 認證、但未符合 2026 新國標」的行動電源，搭機是否被安檢攔下並沒收，也將會成為大哉問的爭議!</span></span></p>
+<p><span><span dir="auto">不過，由中國出發的國際航班適用新法幸好目前<a href="https://www.thepaper.cn/newsDetail_forward_34676638" target="_blank">徵求意見稿</a>條文僅限自境內購買，但如何判定乘客攜帶的行動電源是否是境內購買也將是一大難題有待中國民航局徵詢外界意見後定案的結果。<br>
+根據<a href="https://udn.com/news/story/7333/9945651" target="_blank">聯合新聞網</a>報導，中國民航局徵求意見稿消息一出，相關話題登上多個大陸社交平台熱搜榜，新國標行動電源價格衝至人民幣400元（約新台幣1,880元），輿論幾乎一面倒，對於會「被強制更新」行動電源感到不滿。中國民航局強調<strong>實施日期尚未最終確定</strong>，考慮到新國標產品生產周期、認證轉換及市場存量更換節奏等因素，當局會廣泛聽取意見，為廠商和旅客預留合理過渡期，<span><strong>現階段乘機政策維持不變</strong></span>。</span></span></p>
+<p><span><span dir="auto">是故，對於<strong>近期計畫前往中國的民眾，攜帶「僅有舊版中國 CCC 認證、但未符合 2027新國標」行動電源在中國搭機目前並沒有任何問題，</strong>無須杞人憂天!</span></span></p>
+<h2><span>3.結論:</span></h2>
+<p><span>由於兩岸民眾交流頻繁，中國政府針對行動電源實施新國標勢必會對經常往返兩岸的民眾造成影響。不過，中國新國標實施標的主要是在中國境內販售的行動電源，只要中國民航局尚未規範由中國出發的國際航班必須強制規定必須通過<span dir="auto">GB 47372-2026新國標，對於多數台灣民眾其實影響相當有限。真正影響的是，在兩岸聯手加嚴行動電源安規後，行動電源的售價勢必出現大漲，千元以下的中低階行動電源恐加速淡出市場，行動電源選購將從「價格競爭」逐漸轉向「安全技術與品質競爭」。</span></span></p>
+<p><span>對於經常走訪中台兩岸的民眾其實也毋須驚慌，建議2027/4/1以後可以在中國選購一顆合乎新規的知名品牌，成為前往中國大陸專屬使用的行動電源。以前購買的，就留在台灣或是前往非中國以外的地區使用，毋須僅靠一顆行動電源就要走天下。再者，相信台灣業者也會陸續推出符合兩岸新安規雙認證產品，只是要有多花幾張百元大鈔的心裡準備。</span></p>
+<p><span>以下是針對中國即將實施行動電源新國標選購行動電源的建議:</span></p>
+<table>
+<tbody>
+<tr>
+<td><span>使用者類型</span></td>
+<td><span>建議選購方向</span></td>
+</tr>
+<tr>
+<td><span><strong>預算有限</strong></span></td>
+<td><strong>選購符合七大安全原則並在預算內的產品即可</strong></td>
+</tr>
+<tr>
+<td><span><strong>剛買</strong></span></td>
+<td><strong>若無安全疑慮, 就安心使用, 若有特殊需求再添購, 否則等過安全使用期再換購新規產品</strong></td>
+</tr>
+<tr>
+<td><span><strong>預算夠並重視安全</strong></span></td>
+<td><strong>可提前選購採用固態電芯產品或是已經通過新規認證的產品</strong></td>
+</tr>
+<tr>
+<td><span><strong>經常往返兩岸</strong></span></td>
+<td><strong>直接在中國選購一顆新規合格的產品做為中國專屬使用</strong></td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216212623_0_a6c55a.jpg" alt="2027行動電原搭機新規與選購指南" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<h2><span><span>4.</span><b>行動電源登機新規常見問題FAQ:</b></span></h2>
+<h3>Q1:為何現在各國航空公司看行動電源標示是Wh，不是mAh?</h3>
+<p><span>Wh 是代表電池「實際能釋放的總能量」單位，mAh（毫安培小時）則僅代表電池在特定電壓下的容量。由於目前行動電源大都支援PD快充，不再只是5V電壓，不同行動電源的運作電壓（V）不同，單看 mAh （毫安培小時）無法得知它真正的能量多寡。根據國際民航組織（ICAO）針對鋰電池行動電源發布的新規定，手提行李中的鋰電池是以 Wh 作為危險性評估的唯一標準。</span></p>
+<h3>Q2:台灣與中國行動電源新安規差異比較:</h3>
+<p><span>中國部分自2026年4月3日正式公告行動電源全新的強制性國家標準 GB 47372-2026新安全規範，並自2027年4月1日起全面實施，特別強化電池熱濫用、針刺等安全測試，並納入 CCC 強制性認證; 台灣則</span><span>自2026年11月17日公告行動電源 BSMI 新檢驗規定，調整電池安全、電氣安全及電磁相容性等要求，新制預計2028年7月1日起正式全面實施。</span><br>
+<span>兩岸針對行動電池的電池安全與電器安全規範大同小異，主要都是新增穿刺或強制內部短路測試，將強制行動電源業者放棄採用傳統液態鋰電池改用更安全的新款式電池(如固態/半固態電池…)。</span><br>
+<span>台灣針對自帶插頭的行動電源，需加測 CNS 15767-1 第 26.3 節，檢測其可旋轉、摺疊或伸縮插頭刃片強度; 中國則強制納入產品CCC 認證追溯的QR Code並要求標示產品建議使用壽命，加強CCC認證後的監督管理。</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216024351_0_6c4be8.jpg" alt="台灣與中國行動電源新安規比較表" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<h3>&nbsp;</h3>
+<h3>Q3:行動電源搭機兩顆上限是如何計算的?</h3>
+<p><span>兩顆數量限制係按「人頭」算，不是按Wh數、行李箱或家庭總數。<br>
+搭機行動電源「2 顆上限限制」是以每位旅客可隨身攜帶的行動電源總顆數為核心計算，搭機行動電源「2 顆限制」是以每位旅客可隨身攜帶的行動電源總顆數為核心計算。同行者不能合併灌水，限制按「人頭」算，不是按行李箱或家庭總數，也不能把第 3 顆塞進託運行李(行動電源只能放隨身行李、不能託運）。更不是把兩顆 Wh 相加後再用「100Wh 除以單顆 Wh」硬算，以總數不超過100Wh(如帶兩顆10000mAh+一顆5000mAh)硬拗沒超量!</span></p>
+<h3>&nbsp;</h3>
+<h3>Q4:各國航空公司針對攜帶行動電源搭機的規範是一致的嗎 ?</h3>
+<p>基<span>本規範一樣，但各國航空公司會有屬定的額外規定。<br>
+</span><span>基於航空保費緣故，全球航空公司都會參考國際航空運送協會（IATA）公告危險物品規則作為「行動電源登機基本規範」。不過，各國航空公司會因當地法令或是因地制宜考量制定額外的規範。例如，中國規定搭乘國內航班必須攜帶具中國CCC認證的行動電源，近期中國民航局更研議明年起須通過新國標認證方能登機且擴及由中國出發的國際航班; 南韓航空公司則要求行動電源必須單獨每顆分開裝進透明夾鏈袋或獨立保護袋，並用絕緣膠帶（電工膠布）貼住 USB/充電孔或蓋上保護蓋。出國前，建議事先查閱搭乘航空公司對於攜帶行動電源搭機的相關規範。</span></p>
+<h3><strong>Q5：常見3C產品登機規範:</strong></h3>
+<p><span>各國航空公司基於飛航安全，搭機時，凡是<strong data-sfc-cp="" data-sfc-root="c" data-complete="true">具備供電功能、內含備用鋰電池、無法完全關機或含有危險電池</strong>的 3C 產品，通常會被禁止託運。另外，各國航空公司都會參照國際航空運送協會（IATA）危險物品規則制定規範，並參考各國法規與民情，個別制定哪些產品不能攜帶上機、只能託運不能隨身攜帶、只能隨身攜帶不能託運..等等規範。</span><br>
+<span>以下是「2027年常見 3C 產品手提與託運一覽表」. 詳細說明詳見[<a href="https://tel3c.tw/blog/post/52114" target="_blank">這篇</a>]:</span></p>
+<h3><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217080939_0_b92c11.jpg" alt="2027行動電源登機規定懶人包 - 電腦王阿達" title="2027行動電源登機規定懶人包 - 電腦王阿達"></h3>]]>
+    </itunes:summary>
+    <description>
+      <![CDATA[<p><span>由於近年來行動電源在飛機上發生多起自燃起火意外，各國航空公司已對於行動電源都實施更嚴格的審驗標準及使用規範。2027年起，國際航空運送協會（IATA）向會員公告將於2027年1月1日起實施第 68 版危險物品規則，中國民航局則配合中國大陸即將實施充電寶新國標(GB 47372)，對於搭機攜帶行動電源(充電寶)都有更嚴格的規範。常出國或是前往中國的民眾，若不熟悉新的規範，恐怕攜帶的行動電源都將淪為機場回收箱的垃圾。</span><br>
+<span>2027年行動電源有什麼新的登機規範與安全審驗規範呢? 因應新規，未來選購行動電源有什麼建議呢? 以下做一整理與分析:</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216204347_0_429dfc.jpg" alt="2027行動電源登機規定懶人包" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<h2><span>1.2027年搭機攜帶行動電源規範:</span></h2>
+<h3><span>A.2027行動電源100Wh限制：超過多少mAh不能帶上飛機？</span></h3>
+<p data-pm-slice="1 1 []"><span>依據IATA國際航空運輸協會第68版危險物品規則，自2027年1月1日起，旅客攜帶行動電源搭機，每人最多攜帶2顆，且單顆額定能量不得超過100Wh。</span></p>
+<p data-pm-slice="1 1 []"><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216001151_0_7376a0.jpg" alt="2027年國際航空運送協會（IATA）第 68 版危險物品規則" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<p data-pm-slice="1 1 []"><span>除了超過100Wh的行動電源不得攜帶上機，行動電源必須隨身攜帶，不得放入託運行李，並應遵守航空公司對機上使用及充電的相關限制。以下是因應IATA公告的</span><span>「2027年行動電源登機規定」簡單總整理，各國航空公司可能另有其他規範，以各航空公司公告為準。</span></p>
+<h4 data-pm-slice="1 1 []"><span><strong>「2027年行動電源登機規定」快速總整理:</strong></span></h4>
+<table>
+<tbody>
+<tr>
+<td><strong><span>項目</span></strong></td>
+<td><strong><span>2027年規定</span></strong></td>
+</tr>
+<tr>
+<td><span>單顆容量</span></td>
+<td><span>不得超過100Wh</span></td>
+</tr>
+<tr>
+<td><span>攜帶數量</span></td>
+<td><span>每人最多2顆</span></td>
+</tr>
+<tr>
+<td><span>託運行李</span></td>
+<td><span>禁止放入託運行李</span></td>
+</tr>
+<tr>
+<td><span>機上充電</span></td>
+<td><span>禁止替行動電源充電</span></td>
+</tr>
+<tr>
+<td><span>機上使用</span></td>
+<td><span>依IATA規範及航空公司規定辦理</span></td>
+</tr>
+<tr>
+<td><span>容量標示</span></td>
+<td><span>建議確認機身Wh標示</span></td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217061917_0_989ac5.jpg" alt="2027行動電源登機規定懶人包 - 電腦王阿達" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p><div role="region" aria-label="贊助商連結"></div>
+<p><span>此項規定是由IATA正式向會員公告，目前日本航空（JAL）、Peach、星悅航空、Solaseed Air、富士夢幻航空（FDA）及ZIPAIR等6家日本航空公司已率先對外宣布，2027年元旦起將調整行動電源攜帶規定</span><span>，台灣及中國也將跟進推進相關安規與檢驗管理，預計各國航空公司都會陸續跟進。</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216001239_0_a622f7.jpg" alt="中國與日本航空公司攜帶行動電源登機規範" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<p>圖片來源: <a href="https://www.instagram.com/p/Dg21IAGjJkI/" target="_blank">unwire.hk</a>及網路</p>
+<p><span>100Wh上限代表行動電源電池容量超過27,000mAh(約 99.9Wh)就無法攜帶進入飛機。以下是行動電源電池容量的Wh與mAh簡易換算表:</span></p>
+<table>
+<tbody>
+<tr>
+<td><span>電池容量（以3.7V計算）</span></td>
+<td><span>能量</span></td>
+</tr>
+<tr>
+<td><span>10,000mAh</span></td>
+<td><span>37Wh</span></td>
+</tr>
+<tr>
+<td><span>15,000mAh</span></td>
+<td><span>55.5Wh</span></td>
+</tr>
+<tr>
+<td><span>20,000mAh</span></td>
+<td><span>74Wh</span></td>
+</tr>
+<tr>
+<td><span>25,000mAh</span></td>
+<td><span>92.5Wh</span></td>
+</tr>
+<tr>
+<td><span>27,000mAh</span></td>
+<td><span>99.9Wh</span></td>
+</tr>
+<tr>
+<td><span>30,000mAh</span></td>
+<td><span>111Wh</span></td>
+</tr>
+</tbody>
+</table>
+<h3><span>B. 中國2027行動電源登機新規：CCC認證與GB新國標</span></h3>
+<p><span>中國民航局於2026年12月11日</span><span>發布了一項關於旅客攜帶行動電源乘機規定的<a href="https://www.thepaper.cn/newsDetail_forward_34676638" target="_blank">徵求意見稿</a>，除了依循IATA第 68 版危險物品規則，將行動電源電池容量上限下修至100Wh外，擬新增所有在中國境內購入的行動電源未來必須符合最新推出的GB47372-2026國家標準(徵求意見稿第六條)，且此規範更將適用範圍延伸至由中國出發的國際航班(徵求意見稿第四條)。</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216002328_0_6260f2.jpg" alt="中國民航局攜帶充電寶乘機規定(徵求意見稿)" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<p><span>圖片來源:<a href="https://www.thepaper.cn/newsDetail_forward_34676638" target="_blank">徵求意見稿</a></span></p>
+<p><span>中國民航當局預計將會提供過渡緩衝期，並持續嚴格限制行動電源的容量大小、禁止於飛行途中使用，且一律規定必須隨身攜帶登機而不得託運。 目前最大爭議將是擬要求所有旅客攜帶境內購買的充電寶搭機都須符合新國標。由於中國坊間已販售或是將販售的充電寶多數都尚未通過新國標審驗通過，若民航局規定自2027年x月x日起就要實施強制規定須符合新CCC國標才能登機，恐怕將造成乘客很大麻煩。</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216002836_0_c113f4.jpg" alt="中國民航搭機行動電源規範與新國標整理" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<h2><span>2.中國行動電源新國標對搭機旅客的影響:</span></h2>
+<h3><span>A.中國行動電源GB 47372-2026新國標說明:</span></h3>
+<p><span><span dir="auto">中國<span data-sfc-cp="" data-sfc-root="c" data-processed="true"><strong data-sfc-cp="" data-sfc-root="c" data-processed="true"><span data-subtree="aimfl" data-processed="true">《</span></strong></span><span data-sfc-cp="" data-sfc-root="c" data-processed="true"><span data-sfc-cp="" data-sfc-root="c" data-processed="true" data-sfc-inited="2"><a href="https://js.119.gov.cn/group1/M00/00/10/Ci6RgmnUZqqAKe1kACo1u3df08c432.pdf?attname=GB+47372-2026+%E7%A7%BB%E5%8A%A8%E7%94%B5%E6%BA%90%E5%AE%89%E5%85%A8%E6%8A%80%E6%9C%AF%E8%A7%84%E8%8C%83.pdf" target="_blank" data-sfc-cp="" data-sfc-root="c" data-ved="2ahUKEwjWoveZ8teYAxXvUfUHHU2MK8cQy_kOeggIAggACBAQAA" data-hveid="CAIIAAgQEAA" data-processed="true" aria-label="移動電源安全技術規範. 連結預覽。網站：js.119.gov.cn。標題：中 华人 民共 和 国国 家标 准移动电源安全技术规范。網址：https://js.119.gov.cn/group1/M00/00/10/Ci6RgmnUZqqAKe1kACo1u3df08c432.pdf?attname=GB+47372-2026+%E7%A7%BB%E5%8A%A8%E7%94%B5%E6%BA%90%E5%AE%89%E5%85%A8%E6%8A%80%E6%9C%AF%E8%A7%84%E8%8C%83.pdf。">移動電源安全技術規範</a></span></span><span data-sfc-cp="" data-sfc-root="c" data-processed="true"><strong data-sfc-cp="" data-sfc-root="c" data-processed="true" aria-owns="action-menu-parent-container">》（GB 47372-2026）</strong></span>新國標</span><span dir="auto">是中國國家認證認可監督管理委員會（CNCA，國家認監委)於2026 年4月3日正式發布專門針對「</span><span dir="auto">行動電源及便攜式儲能電源」安全性</span><span dir="auto">的全新國家標準。</span><span dir="auto">由於其測試強度和新增要求極高，在業界被稱為「史上最嚴」行動電源法規。</span></span><span>這項新國標增設了 <strong>五大強制性要求</strong>，涵蓋強化電池本質安全、循環老化檢測、智慧電池管理、一機一碼溯源機制，以及明確標示建議安全使用年限。在 <strong>市場過渡期</strong> 方面，業者享有為期一年的緩衝時間來完成認證切換，確保舊版合格產品能逐步退場。<br>
+</span><span><span dir="auto">依據新國標規定，2027年4月1日之後，未符合該新標準的產品將全面禁止在中國國內生產、銷售和進口。然而坊間過去販售的中國行動電源大都採用液態鋰電池芯，完全不可能符合GB 47372-2026安全規範。若非廠商可以證明2026年3月31日以前生產的行動電源，都有可能違法新國標規定。若是2026年3月31日以後生產的行動電源，必須在2027年4月1日前依新規補充檢測及完成證書轉換。<br>
+</span>有關中國行動電源新國標介紹請參考[<a href="https://tel3c.tw/blog/post/52086" target="_blank">這篇</a>]<span dir="auto">。</span></span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216203430_0_419780.jpg" alt="中國行動電源新國標GB 47372-2026重點解析" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<p><span>符合GB-47372-2026新國標的充電寶(行動電源)須具備以下識別標誌:</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216020155_0_ca4e34.jpg" alt="中國充電寶搭新規自查指南" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<p>圖片來源: Threads網友</p>
+<h4><span><span><strong><span dir="auto">B.中國民航局實施新國標</span></strong></span><span>的爭議:</span></span></h4>
+<p><span><span dir="auto">由於新國標國家被稱為「史上最嚴」行動電源法規，中國坊間廉價的行動電源幾乎不可能通過GB 47372-2026安全規範，市場上與廠商龐大的舊規庫存該如何善後不得而知，只能靜觀其變。<br>
+</span></span><span>中國民航局於 2026年12月11日發布《關於旅客攜帶充電寶乘機的規定（徵求意見稿）》，擬規定2027年某日起，所有旅客攜帶在中國境內購買的行動電源，均須符合 GB 47372-2026 新國標才能登機，且管制範圍擬擴大至中國境內出發的國際及地區航班。 倘落兩項新規都原封不動被執行<span dir="auto">，考量目前符合新國標產品都尚未上市，對於偶爾至中國旅遊或出差的非本國旅客勢必由中國機場返國搭機時可能都會被安檢攔下，面臨持有的行動電源都可能被沒收的難題。過去購買「僅有舊版 3C 認證、但未符合 2026 新國標」的行動電源，搭機是否被安檢攔下並沒收，也將會成為大哉問的爭議!</span></span></p>
+<p><span><span dir="auto">不過，由中國出發的國際航班適用新法幸好目前<a href="https://www.thepaper.cn/newsDetail_forward_34676638" target="_blank">徵求意見稿</a>條文僅限自境內購買，但如何判定乘客攜帶的行動電源是否是境內購買也將是一大難題有待中國民航局徵詢外界意見後定案的結果。<br>
+根據<a href="https://udn.com/news/story/7333/9945651" target="_blank">聯合新聞網</a>報導，中國民航局徵求意見稿消息一出，相關話題登上多個大陸社交平台熱搜榜，新國標行動電源價格衝至人民幣400元（約新台幣1,880元），輿論幾乎一面倒，對於會「被強制更新」行動電源感到不滿。中國民航局強調<strong>實施日期尚未最終確定</strong>，考慮到新國標產品生產周期、認證轉換及市場存量更換節奏等因素，當局會廣泛聽取意見，為廠商和旅客預留合理過渡期，<span><strong>現階段乘機政策維持不變</strong></span>。</span></span></p>
+<p><span><span dir="auto">是故，對於<strong>近期計畫前往中國的民眾，攜帶「僅有舊版中國 CCC 認證、但未符合 2027新國標」行動電源在中國搭機目前並沒有任何問題，</strong>無須杞人憂天!</span></span></p>
+<h2><span>3.結論:</span></h2>
+<p><span>由於兩岸民眾交流頻繁，中國政府針對行動電源實施新國標勢必會對經常往返兩岸的民眾造成影響。不過，中國新國標實施標的主要是在中國境內販售的行動電源，只要中國民航局尚未規範由中國出發的國際航班必須強制規定必須通過<span dir="auto">GB 47372-2026新國標，對於多數台灣民眾其實影響相當有限。真正影響的是，在兩岸聯手加嚴行動電源安規後，行動電源的售價勢必出現大漲，千元以下的中低階行動電源恐加速淡出市場，行動電源選購將從「價格競爭」逐漸轉向「安全技術與品質競爭」。</span></span></p>
+<p><span>對於經常走訪中台兩岸的民眾其實也毋須驚慌，建議2027/4/1以後可以在中國選購一顆合乎新規的知名品牌，成為前往中國大陸專屬使用的行動電源。以前購買的，就留在台灣或是前往非中國以外的地區使用，毋須僅靠一顆行動電源就要走天下。再者，相信台灣業者也會陸續推出符合兩岸新安規雙認證產品，只是要有多花幾張百元大鈔的心裡準備。</span></p>
+<p><span>以下是針對中國即將實施行動電源新國標選購行動電源的建議:</span></p>
+<table>
+<tbody>
+<tr>
+<td><span>使用者類型</span></td>
+<td><span>建議選購方向</span></td>
+</tr>
+<tr>
+<td><span><strong>預算有限</strong></span></td>
+<td><strong>選購符合七大安全原則並在預算內的產品即可</strong></td>
+</tr>
+<tr>
+<td><span><strong>剛買</strong></span></td>
+<td><strong>若無安全疑慮, 就安心使用, 若有特殊需求再添購, 否則等過安全使用期再換購新規產品</strong></td>
+</tr>
+<tr>
+<td><span><strong>預算夠並重視安全</strong></span></td>
+<td><strong>可提前選購採用固態電芯產品或是已經通過新規認證的產品</strong></td>
+</tr>
+<tr>
+<td><span><strong>經常往返兩岸</strong></span></td>
+<td><strong>直接在中國選購一顆新規合格的產品做為中國專屬使用</strong></td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216212623_0_a6c55a.jpg" alt="2027行動電原搭機新規與選購指南" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<h2><span><span>4.</span><b>行動電源登機新規常見問題FAQ:</b></span></h2>
+<h3>Q1:為何現在各國航空公司看行動電源標示是Wh，不是mAh?</h3>
+<p><span>Wh 是代表電池「實際能釋放的總能量」單位，mAh（毫安培小時）則僅代表電池在特定電壓下的容量。由於目前行動電源大都支援PD快充，不再只是5V電壓，不同行動電源的運作電壓（V）不同，單看 mAh （毫安培小時）無法得知它真正的能量多寡。根據國際民航組織（ICAO）針對鋰電池行動電源發布的新規定，手提行李中的鋰電池是以 Wh 作為危險性評估的唯一標準。</span></p>
+<h3>Q2:台灣與中國行動電源新安規差異比較:</h3>
+<p><span>中國部分自2026年4月3日正式公告行動電源全新的強制性國家標準 GB 47372-2026新安全規範，並自2027年4月1日起全面實施，特別強化電池熱濫用、針刺等安全測試，並納入 CCC 強制性認證; 台灣則</span><span>自2026年11月17日公告行動電源 BSMI 新檢驗規定，調整電池安全、電氣安全及電磁相容性等要求，新制預計2028年7月1日起正式全面實施。</span><br>
+<span>兩岸針對行動電池的電池安全與電器安全規範大同小異，主要都是新增穿刺或強制內部短路測試，將強制行動電源業者放棄採用傳統液態鋰電池改用更安全的新款式電池(如固態/半固態電池…)。</span><br>
+<span>台灣針對自帶插頭的行動電源，需加測 CNS 15767-1 第 26.3 節，檢測其可旋轉、摺疊或伸縮插頭刃片強度; 中國則強制納入產品CCC 認證追溯的QR Code並要求標示產品建議使用壽命，加強CCC認證後的監督管理。</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216024351_0_6c4be8.jpg" alt="台灣與中國行動電源新安規比較表" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<h3>&nbsp;</h3>
+<h3>Q3:行動電源搭機兩顆上限是如何計算的?</h3>
+<p><span>兩顆數量限制係按「人頭」算，不是按Wh數、行李箱或家庭總數。<br>
+搭機行動電源「2 顆上限限制」是以每位旅客可隨身攜帶的行動電源總顆數為核心計算，搭機行動電源「2 顆限制」是以每位旅客可隨身攜帶的行動電源總顆數為核心計算。同行者不能合併灌水，限制按「人頭」算，不是按行李箱或家庭總數，也不能把第 3 顆塞進託運行李(行動電源只能放隨身行李、不能託運）。更不是把兩顆 Wh 相加後再用「100Wh 除以單顆 Wh」硬算，以總數不超過100Wh(如帶兩顆10000mAh+一顆5000mAh)硬拗沒超量!</span></p>
+<h3>&nbsp;</h3>
+<h3>Q4:各國航空公司針對攜帶行動電源搭機的規範是一致的嗎 ?</h3>
+<p>基<span>本規範一樣，但各國航空公司會有屬定的額外規定。<br>
+</span><span>基於航空保費緣故，全球航空公司都會參考國際航空運送協會（IATA）公告危險物品規則作為「行動電源登機基本規範」。不過，各國航空公司會因當地法令或是因地制宜考量制定額外的規範。例如，中國規定搭乘國內航班必須攜帶具中國CCC認證的行動電源，近期中國民航局更研議明年起須通過新國標認證方能登機且擴及由中國出發的國際航班; 南韓航空公司則要求行動電源必須單獨每顆分開裝進透明夾鏈袋或獨立保護袋，並用絕緣膠帶（電工膠布）貼住 USB/充電孔或蓋上保護蓋。出國前，建議事先查閱搭乘航空公司對於攜帶行動電源搭機的相關規範。</span></p>
+<h3><strong>Q5：常見3C產品登機規範:</strong></h3>
+<p><span>各國航空公司基於飛航安全，搭機時，凡是<strong data-sfc-cp="" data-sfc-root="c" data-complete="true">具備供電功能、內含備用鋰電池、無法完全關機或含有危險電池</strong>的 3C 產品，通常會被禁止託運。另外，各國航空公司都會參照國際航空運送協會（IATA）危險物品規則制定規範，並參考各國法規與民情，個別制定哪些產品不能攜帶上機、只能託運不能隨身攜帶、只能隨身攜帶不能託運..等等規範。</span><br>
+<span>以下是「2027年常見 3C 產品手提與託運一覽表」. 詳細說明詳見[<a href="https://tel3c.tw/blog/post/52114" target="_blank">這篇</a>]:</span></p>
+<h3><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217080939_0_b92c11.jpg" alt="2027行動電源登機規定懶人包 - 電腦王阿達" title="2027行動電源登機規定懶人包 - 電腦王阿達"></h3>]]>
+    </description>
+    <content:encoded><![CDATA[<p><span>由於近年來行動電源在飛機上發生多起自燃起火意外，各國航空公司已對於行動電源都實施更嚴格的審驗標準及使用規範。2027年起，國際航空運送協會（IATA）向會員公告將於2027年1月1日起實施第 68 版危險物品規則，中國民航局則配合中國大陸即將實施充電寶新國標(GB 47372)，對於搭機攜帶行動電源(充電寶)都有更嚴格的規範。常出國或是前往中國的民眾，若不熟悉新的規範，恐怕攜帶的行動電源都將淪為機場回收箱的垃圾。</span><br>
+<span>2027年行動電源有什麼新的登機規範與安全審驗規範呢? 因應新規，未來選購行動電源有什麼建議呢? 以下做一整理與分析:</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216204347_0_429dfc.jpg" alt="2027行動電源登機規定懶人包" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<h2><span>1.2027年搭機攜帶行動電源規範:</span></h2>
+<h3><span>A.2027行動電源100Wh限制：超過多少mAh不能帶上飛機？</span></h3>
+<p data-pm-slice="1 1 []"><span>依據IATA國際航空運輸協會第68版危險物品規則，自2027年1月1日起，旅客攜帶行動電源搭機，每人最多攜帶2顆，且單顆額定能量不得超過100Wh。</span></p>
+<p data-pm-slice="1 1 []"><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216001151_0_7376a0.jpg" alt="2027年國際航空運送協會（IATA）第 68 版危險物品規則" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<p data-pm-slice="1 1 []"><span>除了超過100Wh的行動電源不得攜帶上機，行動電源必須隨身攜帶，不得放入託運行李，並應遵守航空公司對機上使用及充電的相關限制。以下是因應IATA公告的</span><span>「2027年行動電源登機規定」簡單總整理，各國航空公司可能另有其他規範，以各航空公司公告為準。</span></p>
+<h4 data-pm-slice="1 1 []"><span><strong>「2027年行動電源登機規定」快速總整理:</strong></span></h4>
+<table>
+<tbody>
+<tr>
+<td><strong><span>項目</span></strong></td>
+<td><strong><span>2027年規定</span></strong></td>
+</tr>
+<tr>
+<td><span>單顆容量</span></td>
+<td><span>不得超過100Wh</span></td>
+</tr>
+<tr>
+<td><span>攜帶數量</span></td>
+<td><span>每人最多2顆</span></td>
+</tr>
+<tr>
+<td><span>託運行李</span></td>
+<td><span>禁止放入託運行李</span></td>
+</tr>
+<tr>
+<td><span>機上充電</span></td>
+<td><span>禁止替行動電源充電</span></td>
+</tr>
+<tr>
+<td><span>機上使用</span></td>
+<td><span>依IATA規範及航空公司規定辦理</span></td>
+</tr>
+<tr>
+<td><span>容量標示</span></td>
+<td><span>建議確認機身Wh標示</span></td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217061917_0_989ac5.jpg" alt="2027行動電源登機規定懶人包 - 電腦王阿達" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p><div role="region" aria-label="贊助商連結"></div>
+<p><span>此項規定是由IATA正式向會員公告，目前日本航空（JAL）、Peach、星悅航空、Solaseed Air、富士夢幻航空（FDA）及ZIPAIR等6家日本航空公司已率先對外宣布，2027年元旦起將調整行動電源攜帶規定</span><span>，台灣及中國也將跟進推進相關安規與檢驗管理，預計各國航空公司都會陸續跟進。</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216001239_0_a622f7.jpg" alt="中國與日本航空公司攜帶行動電源登機規範" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<p>圖片來源: <a href="https://www.instagram.com/p/Dg21IAGjJkI/" target="_blank">unwire.hk</a>及網路</p>
+<p><span>100Wh上限代表行動電源電池容量超過27,000mAh(約 99.9Wh)就無法攜帶進入飛機。以下是行動電源電池容量的Wh與mAh簡易換算表:</span></p>
+<table>
+<tbody>
+<tr>
+<td><span>電池容量（以3.7V計算）</span></td>
+<td><span>能量</span></td>
+</tr>
+<tr>
+<td><span>10,000mAh</span></td>
+<td><span>37Wh</span></td>
+</tr>
+<tr>
+<td><span>15,000mAh</span></td>
+<td><span>55.5Wh</span></td>
+</tr>
+<tr>
+<td><span>20,000mAh</span></td>
+<td><span>74Wh</span></td>
+</tr>
+<tr>
+<td><span>25,000mAh</span></td>
+<td><span>92.5Wh</span></td>
+</tr>
+<tr>
+<td><span>27,000mAh</span></td>
+<td><span>99.9Wh</span></td>
+</tr>
+<tr>
+<td><span>30,000mAh</span></td>
+<td><span>111Wh</span></td>
+</tr>
+</tbody>
+</table>
+<h3><span>B. 中國2027行動電源登機新規：CCC認證與GB新國標</span></h3>
+<p><span>中國民航局於2026年12月11日</span><span>發布了一項關於旅客攜帶行動電源乘機規定的<a href="https://www.thepaper.cn/newsDetail_forward_34676638" target="_blank">徵求意見稿</a>，除了依循IATA第 68 版危險物品規則，將行動電源電池容量上限下修至100Wh外，擬新增所有在中國境內購入的行動電源未來必須符合最新推出的GB47372-2026國家標準(徵求意見稿第六條)，且此規範更將適用範圍延伸至由中國出發的國際航班(徵求意見稿第四條)。</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216002328_0_6260f2.jpg" alt="中國民航局攜帶充電寶乘機規定(徵求意見稿)" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<p><span>圖片來源:<a href="https://www.thepaper.cn/newsDetail_forward_34676638" target="_blank">徵求意見稿</a></span></p>
+<p><span>中國民航當局預計將會提供過渡緩衝期，並持續嚴格限制行動電源的容量大小、禁止於飛行途中使用，且一律規定必須隨身攜帶登機而不得託運。 目前最大爭議將是擬要求所有旅客攜帶境內購買的充電寶搭機都須符合新國標。由於中國坊間已販售或是將販售的充電寶多數都尚未通過新國標審驗通過，若民航局規定自2027年x月x日起就要實施強制規定須符合新CCC國標才能登機，恐怕將造成乘客很大麻煩。</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216002836_0_c113f4.jpg" alt="中國民航搭機行動電源規範與新國標整理" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<h2><span>2.中國行動電源新國標對搭機旅客的影響:</span></h2>
+<h3><span>A.中國行動電源GB 47372-2026新國標說明:</span></h3>
+<p><span><span dir="auto">中國<span data-sfc-cp="" data-sfc-root="c" data-processed="true"><strong data-sfc-cp="" data-sfc-root="c" data-processed="true"><span data-subtree="aimfl" data-processed="true">《</span></strong></span><span data-sfc-cp="" data-sfc-root="c" data-processed="true"><span data-sfc-cp="" data-sfc-root="c" data-processed="true" data-sfc-inited="2"><a href="https://js.119.gov.cn/group1/M00/00/10/Ci6RgmnUZqqAKe1kACo1u3df08c432.pdf?attname=GB+47372-2026+%E7%A7%BB%E5%8A%A8%E7%94%B5%E6%BA%90%E5%AE%89%E5%85%A8%E6%8A%80%E6%9C%AF%E8%A7%84%E8%8C%83.pdf" target="_blank" data-sfc-cp="" data-sfc-root="c" data-ved="2ahUKEwjWoveZ8teYAxXvUfUHHU2MK8cQy_kOeggIAggACBAQAA" data-hveid="CAIIAAgQEAA" data-processed="true" aria-label="移動電源安全技術規範. 連結預覽。網站：js.119.gov.cn。標題：中 华人 民共 和 国国 家标 准移动电源安全技术规范。網址：https://js.119.gov.cn/group1/M00/00/10/Ci6RgmnUZqqAKe1kACo1u3df08c432.pdf?attname=GB+47372-2026+%E7%A7%BB%E5%8A%A8%E7%94%B5%E6%BA%90%E5%AE%89%E5%85%A8%E6%8A%80%E6%9C%AF%E8%A7%84%E8%8C%83.pdf。">移動電源安全技術規範</a></span></span><span data-sfc-cp="" data-sfc-root="c" data-processed="true"><strong data-sfc-cp="" data-sfc-root="c" data-processed="true" aria-owns="action-menu-parent-container">》（GB 47372-2026）</strong></span>新國標</span><span dir="auto">是中國國家認證認可監督管理委員會（CNCA，國家認監委)於2026 年4月3日正式發布專門針對「</span><span dir="auto">行動電源及便攜式儲能電源」安全性</span><span dir="auto">的全新國家標準。</span><span dir="auto">由於其測試強度和新增要求極高，在業界被稱為「史上最嚴」行動電源法規。</span></span><span>這項新國標增設了 <strong>五大強制性要求</strong>，涵蓋強化電池本質安全、循環老化檢測、智慧電池管理、一機一碼溯源機制，以及明確標示建議安全使用年限。在 <strong>市場過渡期</strong> 方面，業者享有為期一年的緩衝時間來完成認證切換，確保舊版合格產品能逐步退場。<br>
+</span><span><span dir="auto">依據新國標規定，2027年4月1日之後，未符合該新標準的產品將全面禁止在中國國內生產、銷售和進口。然而坊間過去販售的中國行動電源大都採用液態鋰電池芯，完全不可能符合GB 47372-2026安全規範。若非廠商可以證明2026年3月31日以前生產的行動電源，都有可能違法新國標規定。若是2026年3月31日以後生產的行動電源，必須在2027年4月1日前依新規補充檢測及完成證書轉換。<br>
+</span>有關中國行動電源新國標介紹請參考[<a href="https://tel3c.tw/blog/post/52086" target="_blank">這篇</a>]<span dir="auto">。</span></span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216203430_0_419780.jpg" alt="中國行動電源新國標GB 47372-2026重點解析" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<p><span>符合GB-47372-2026新國標的充電寶(行動電源)須具備以下識別標誌:</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216020155_0_ca4e34.jpg" alt="中國充電寶搭新規自查指南" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<p>圖片來源: Threads網友</p>
+<h4><span><span><strong><span dir="auto">B.中國民航局實施新國標</span></strong></span><span>的爭議:</span></span></h4>
+<p><span><span dir="auto">由於新國標國家被稱為「史上最嚴」行動電源法規，中國坊間廉價的行動電源幾乎不可能通過GB 47372-2026安全規範，市場上與廠商龐大的舊規庫存該如何善後不得而知，只能靜觀其變。<br>
+</span></span><span>中國民航局於 2026年12月11日發布《關於旅客攜帶充電寶乘機的規定（徵求意見稿）》，擬規定2027年某日起，所有旅客攜帶在中國境內購買的行動電源，均須符合 GB 47372-2026 新國標才能登機，且管制範圍擬擴大至中國境內出發的國際及地區航班。 倘落兩項新規都原封不動被執行<span dir="auto">，考量目前符合新國標產品都尚未上市，對於偶爾至中國旅遊或出差的非本國旅客勢必由中國機場返國搭機時可能都會被安檢攔下，面臨持有的行動電源都可能被沒收的難題。過去購買「僅有舊版 3C 認證、但未符合 2026 新國標」的行動電源，搭機是否被安檢攔下並沒收，也將會成為大哉問的爭議!</span></span></p>
+<p><span><span dir="auto">不過，由中國出發的國際航班適用新法幸好目前<a href="https://www.thepaper.cn/newsDetail_forward_34676638" target="_blank">徵求意見稿</a>條文僅限自境內購買，但如何判定乘客攜帶的行動電源是否是境內購買也將是一大難題有待中國民航局徵詢外界意見後定案的結果。<br>
+根據<a href="https://udn.com/news/story/7333/9945651" target="_blank">聯合新聞網</a>報導，中國民航局徵求意見稿消息一出，相關話題登上多個大陸社交平台熱搜榜，新國標行動電源價格衝至人民幣400元（約新台幣1,880元），輿論幾乎一面倒，對於會「被強制更新」行動電源感到不滿。中國民航局強調<strong>實施日期尚未最終確定</strong>，考慮到新國標產品生產周期、認證轉換及市場存量更換節奏等因素，當局會廣泛聽取意見，為廠商和旅客預留合理過渡期，<span><strong>現階段乘機政策維持不變</strong></span>。</span></span></p>
+<p><span><span dir="auto">是故，對於<strong>近期計畫前往中國的民眾，攜帶「僅有舊版中國 CCC 認證、但未符合 2027新國標」行動電源在中國搭機目前並沒有任何問題，</strong>無須杞人憂天!</span></span></p>
+<h2><span>3.結論:</span></h2>
+<p><span>由於兩岸民眾交流頻繁，中國政府針對行動電源實施新國標勢必會對經常往返兩岸的民眾造成影響。不過，中國新國標實施標的主要是在中國境內販售的行動電源，只要中國民航局尚未規範由中國出發的國際航班必須強制規定必須通過<span dir="auto">GB 47372-2026新國標，對於多數台灣民眾其實影響相當有限。真正影響的是，在兩岸聯手加嚴行動電源安規後，行動電源的售價勢必出現大漲，千元以下的中低階行動電源恐加速淡出市場，行動電源選購將從「價格競爭」逐漸轉向「安全技術與品質競爭」。</span></span></p>
+<p><span>對於經常走訪中台兩岸的民眾其實也毋須驚慌，建議2027/4/1以後可以在中國選購一顆合乎新規的知名品牌，成為前往中國大陸專屬使用的行動電源。以前購買的，就留在台灣或是前往非中國以外的地區使用，毋須僅靠一顆行動電源就要走天下。再者，相信台灣業者也會陸續推出符合兩岸新安規雙認證產品，只是要有多花幾張百元大鈔的心裡準備。</span></p>
+<p><span>以下是針對中國即將實施行動電源新國標選購行動電源的建議:</span></p>
+<table>
+<tbody>
+<tr>
+<td><span>使用者類型</span></td>
+<td><span>建議選購方向</span></td>
+</tr>
+<tr>
+<td><span><strong>預算有限</strong></span></td>
+<td><strong>選購符合七大安全原則並在預算內的產品即可</strong></td>
+</tr>
+<tr>
+<td><span><strong>剛買</strong></span></td>
+<td><strong>若無安全疑慮, 就安心使用, 若有特殊需求再添購, 否則等過安全使用期再換購新規產品</strong></td>
+</tr>
+<tr>
+<td><span><strong>預算夠並重視安全</strong></span></td>
+<td><strong>可提前選購採用固態電芯產品或是已經通過新規認證的產品</strong></td>
+</tr>
+<tr>
+<td><span><strong>經常往返兩岸</strong></span></td>
+<td><strong>直接在中國選購一顆新規合格的產品做為中國專屬使用</strong></td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216212623_0_a6c55a.jpg" alt="2027行動電原搭機新規與選購指南" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<h2><span><span>4.</span><b>行動電源登機新規常見問題FAQ:</b></span></h2>
+<h3>Q1:為何現在各國航空公司看行動電源標示是Wh，不是mAh?</h3>
+<p><span>Wh 是代表電池「實際能釋放的總能量」單位，mAh（毫安培小時）則僅代表電池在特定電壓下的容量。由於目前行動電源大都支援PD快充，不再只是5V電壓，不同行動電源的運作電壓（V）不同，單看 mAh （毫安培小時）無法得知它真正的能量多寡。根據國際民航組織（ICAO）針對鋰電池行動電源發布的新規定，手提行李中的鋰電池是以 Wh 作為危險性評估的唯一標準。</span></p>
+<h3>Q2:台灣與中國行動電源新安規差異比較:</h3>
+<p><span>中國部分自2026年4月3日正式公告行動電源全新的強制性國家標準 GB 47372-2026新安全規範，並自2027年4月1日起全面實施，特別強化電池熱濫用、針刺等安全測試，並納入 CCC 強制性認證; 台灣則</span><span>自2026年11月17日公告行動電源 BSMI 新檢驗規定，調整電池安全、電氣安全及電磁相容性等要求，新制預計2028年7月1日起正式全面實施。</span><br>
+<span>兩岸針對行動電池的電池安全與電器安全規範大同小異，主要都是新增穿刺或強制內部短路測試，將強制行動電源業者放棄採用傳統液態鋰電池改用更安全的新款式電池(如固態/半固態電池…)。</span><br>
+<span>台灣針對自帶插頭的行動電源，需加測 CNS 15767-1 第 26.3 節，檢測其可旋轉、摺疊或伸縮插頭刃片強度; 中國則強制納入產品CCC 認證追溯的QR Code並要求標示產品建議使用壽命，加強CCC認證後的監督管理。</span></p>
+<p><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261216024351_0_6c4be8.jpg" alt="台灣與中國行動電源新安規比較表" title="2027行動電源登機規定懶人包 - 電腦王阿達"></p>
+<h3>&nbsp;</h3>
+<h3>Q3:行動電源搭機兩顆上限是如何計算的?</h3>
+<p><span>兩顆數量限制係按「人頭」算，不是按Wh數、行李箱或家庭總數。<br>
+搭機行動電源「2 顆上限限制」是以每位旅客可隨身攜帶的行動電源總顆數為核心計算，搭機行動電源「2 顆限制」是以每位旅客可隨身攜帶的行動電源總顆數為核心計算。同行者不能合併灌水，限制按「人頭」算，不是按行李箱或家庭總數，也不能把第 3 顆塞進託運行李(行動電源只能放隨身行李、不能託運）。更不是把兩顆 Wh 相加後再用「100Wh 除以單顆 Wh」硬算，以總數不超過100Wh(如帶兩顆10000mAh+一顆5000mAh)硬拗沒超量!</span></p>
+<h3>&nbsp;</h3>
+<h3>Q4:各國航空公司針對攜帶行動電源搭機的規範是一致的嗎 ?</h3>
+<p>基<span>本規範一樣，但各國航空公司會有屬定的額外規定。<br>
+</span><span>基於航空保費緣故，全球航空公司都會參考國際航空運送協會（IATA）公告危險物品規則作為「行動電源登機基本規範」。不過，各國航空公司會因當地法令或是因地制宜考量制定額外的規範。例如，中國規定搭乘國內航班必須攜帶具中國CCC認證的行動電源，近期中國民航局更研議明年起須通過新國標認證方能登機且擴及由中國出發的國際航班; 南韓航空公司則要求行動電源必須單獨每顆分開裝進透明夾鏈袋或獨立保護袋，並用絕緣膠帶（電工膠布）貼住 USB/充電孔或蓋上保護蓋。出國前，建議事先查閱搭乘航空公司對於攜帶行動電源搭機的相關規範。</span></p>
+<h3><strong>Q5：常見3C產品登機規範:</strong></h3>
+<p><span>各國航空公司基於飛航安全，搭機時，凡是<strong data-sfc-cp="" data-sfc-root="c" data-complete="true">具備供電功能、內含備用鋰電池、無法完全關機或含有危險電池</strong>的 3C 產品，通常會被禁止託運。另外，各國航空公司都會參照國際航空運送協會（IATA）危險物品規則制定規範，並參考各國法規與民情，個別制定哪些產品不能攜帶上機、只能託運不能隨身攜帶、只能隨身攜帶不能託運..等等規範。</span><br>
+<span>以下是「2027年常見 3C 產品手提與託運一覽表」. 詳細說明詳見[<a href="https://tel3c.tw/blog/post/52114" target="_blank">這篇</a>]:</span></p>
+<h3><img src="https://tel3c.tw/wp-content/uploads/2026/12/20261217080939_0_b92c11.jpg" alt="2027行動電源登機規定懶人包 - 電腦王阿達" title="2027行動電源登機規定懶人包 - 電腦王阿達"></h3>]]></content:encoded>
+    <itunes:image href="https://tel3c.tw/wp-content/uploads/2026/12/20261216204347_0_429dfc.jpg"/>
+          <media:content url="https://tel3c.tw/wp-content/uploads/2026/12/20261216204347_0_429dfc.jpg" medium="image"/>
+    <pubDate>Fri, 18 Dec 2026 14:59:51 +0000</pubDate>
+  </item><item>
     <title><![CDATA[2027年3C產品登機規定懶人包]]></title>
     <link>https://www.kocpc.com.tw/archives/707855</link>
     <itunes:title><![CDATA[2027年3C產品登機規定懶人包]]></itunes:title>
@@ -1424,314 +3023,5 @@
     <itunes:image href="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261218094626_0_037390.png"/>
           <media:content url="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261218094626_0_037390.png" medium="image"/>
     <pubDate>Fri, 18 Dec 2026 01:48:02 +0000</pubDate>
-  </item><item>
-    <title><![CDATA[防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分]]></title>
-    <link>https://www.kocpc.com.tw/archives/707781</link>
-    <itunes:title><![CDATA[防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分]]></itunes:title>
-    <itunes:author><![CDATA[電腦王阿達[RSS+]]]></itunes:author>
-    <itunes:summary>
-      <![CDATA[<p>對多數一般用戶而言，Google 搜尋結果的第二頁彷彿是網路世界裡的「百慕達三角」，鮮少有人會點擊造訪。然而，對於需要深度檢索的專業人士與數位行銷產業來說，第三頁之後的內容卻是關鍵所在。</p>
-<p>自 12 月 16 日起，Google 悄悄調整了搜尋機制：未登入帳號的用戶，如今最多只能瀏覽前三頁（約前 30 筆）的搜尋結果。一旦試圖點擊進入第四頁，系統便會彈出提示，要求「登入以驗證您是真人並查看更多結果」。更微妙的是，這項改動恰逢 Google 於 12 月 2 日啟動的「2026 年 12 月核心演算法更新」推送期間，讓本就波動的搜尋生態更加撲朔迷離。</p>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261218085728_0_cd18fc.jpg" alt="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達" title="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達"><figcaption>圖片來源：Image by <a href="https://pixabay.com/users/juanmarcelfrancia-2986425/?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=5032167" target="_blank">Juan Francia</a> from <a href="https://pixabay.com//?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=5032167" target="_blank">Pixabay</a></figcaption>
-<h2>防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分</h2>
-<p>這道突如其來的「登入高牆」，對依賴自動化程式、長期以未登入狀態抓取數據的 SEO 排名追蹤工具造成重創。AccuRanker 指出，目前第 31 至 100 名的數據仍停留在上次完整檢查的紀錄，意味著這些排名資料每天都在「老化」失真。Keyword.com 也坦承，排名在第 30 名之後的結果目前僅能保留最後一次的已知狀態，短期內尚無解決方案。</p>
-<p>對於使用這些工具的網站經營者而言，若想掌握 30 名以外的真實表現，現階段只能轉而依賴官方的 Google Search Console 查看網站平均排名，作為替代的觀察指標。</p>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261218085816_0_6b8ba4.jpg" alt="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達" title="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達" data-lazy-sizes="(max-width: 1000px) 100vw, 1000px"><figcaption>圖片來源：Image by <a href="https://pixabay.com/users/freestocks-photos-7014431/?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=2941163" target="_blank">freestocks-photos</a> from <a href="https://pixabay.com//?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=2941163" target="_blank">Pixabay</a></figcaption>
-<p>如果你習慣在未登入狀態，或使用 Chrome 無痕視窗進行搜尋以保護隱私，現在仍可自由瀏覽前三頁的內容。但若你想進一步挖掘更深層的資訊，就必須妥協登入，這意味著你的搜尋足跡將正式與 Google 帳號綁定。為了獲得完整的搜尋深度，重視隱私的用戶勢必得付出一定的代價。</p>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261218085857_0_e5ce9c.jpg" alt="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達" title="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達" data-lazy-sizes="(max-width: 1000px) 100vw, 1000px"><figcaption>圖片來源：Image by <a href="https://pixabay.com/users/compzone08-630451/?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=3154222" target="_blank">Compzone 08</a> from <a href="https://pixabay.com//?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=3154222" target="_blank">Pixabay</a></figcaption><div role="region" aria-label="贊助商連結"></div>
-<p>究竟 Google 為何要在此刻祭出登入限制？率先報導此變化的資深編輯巴里·施瓦茨（Barry Schwartz）推測，這極可能是為了防堵大規模抓取搜尋結果的 AI 機器人。事實上，Google 近年對資料爬蟲的打擊動作頻頻。就在 2025 年 12 月，Google 才針對數據抓取公司 SerpApi 提起訴訟，儘管該案已在今年 7 月遭聯邦法官駁回，但顯然並未動搖 Google 捍衛搜尋數據的決心。</p>
-<p>不過，Google 官方目前尚未證實此舉是否與反制機器人有關。外界也擔憂，自動化的機器人偵測機制難免出現誤判（過去便曾發生 Google 誤封開發者帳號的案例）。</p>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261218085937_0_7de895.jpg" alt="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達" title="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達" data-lazy-sizes="(max-width: 1000px) 100vw, 1000px"><figcaption>圖片來源：Image by <a href="https://pixabay.com/users/pexels-2286921/?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=1868708" target="_blank">Pexels</a> from <a href="https://pixabay.com//?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=1868708" target="_blank">Pixabay</a></figcaption>
-<p>隨著搜尋體驗不斷演進，從導入 Search Live 視覺回饋，到桌面版首頁整合 AI 模式聊天功能，Google 的護城河策略也正隨之調整。未來 Google 是否會出面說明這項登入限制，抑或等 SEO 工具找到應對之道後再悄悄撤除，全球的數位行銷人與開發者都在屏息以待。</p>]]>
-    </itunes:summary>
-    <description>
-      <![CDATA[<p>對多數一般用戶而言，Google 搜尋結果的第二頁彷彿是網路世界裡的「百慕達三角」，鮮少有人會點擊造訪。然而，對於需要深度檢索的專業人士與數位行銷產業來說，第三頁之後的內容卻是關鍵所在。</p>
-<p>自 12 月 16 日起，Google 悄悄調整了搜尋機制：未登入帳號的用戶，如今最多只能瀏覽前三頁（約前 30 筆）的搜尋結果。一旦試圖點擊進入第四頁，系統便會彈出提示，要求「登入以驗證您是真人並查看更多結果」。更微妙的是，這項改動恰逢 Google 於 12 月 2 日啟動的「2026 年 12 月核心演算法更新」推送期間，讓本就波動的搜尋生態更加撲朔迷離。</p>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261218085728_0_cd18fc.jpg" alt="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達" title="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達"><figcaption>圖片來源：Image by <a href="https://pixabay.com/users/juanmarcelfrancia-2986425/?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=5032167" target="_blank">Juan Francia</a> from <a href="https://pixabay.com//?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=5032167" target="_blank">Pixabay</a></figcaption>
-<h2>防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分</h2>
-<p>這道突如其來的「登入高牆」，對依賴自動化程式、長期以未登入狀態抓取數據的 SEO 排名追蹤工具造成重創。AccuRanker 指出，目前第 31 至 100 名的數據仍停留在上次完整檢查的紀錄，意味著這些排名資料每天都在「老化」失真。Keyword.com 也坦承，排名在第 30 名之後的結果目前僅能保留最後一次的已知狀態，短期內尚無解決方案。</p>
-<p>對於使用這些工具的網站經營者而言，若想掌握 30 名以外的真實表現，現階段只能轉而依賴官方的 Google Search Console 查看網站平均排名，作為替代的觀察指標。</p>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261218085816_0_6b8ba4.jpg" alt="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達" title="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達" data-lazy-sizes="(max-width: 1000px) 100vw, 1000px"><figcaption>圖片來源：Image by <a href="https://pixabay.com/users/freestocks-photos-7014431/?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=2941163" target="_blank">freestocks-photos</a> from <a href="https://pixabay.com//?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=2941163" target="_blank">Pixabay</a></figcaption>
-<p>如果你習慣在未登入狀態，或使用 Chrome 無痕視窗進行搜尋以保護隱私，現在仍可自由瀏覽前三頁的內容。但若你想進一步挖掘更深層的資訊，就必須妥協登入，這意味著你的搜尋足跡將正式與 Google 帳號綁定。為了獲得完整的搜尋深度，重視隱私的用戶勢必得付出一定的代價。</p>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261218085857_0_e5ce9c.jpg" alt="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達" title="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達" data-lazy-sizes="(max-width: 1000px) 100vw, 1000px"><figcaption>圖片來源：Image by <a href="https://pixabay.com/users/compzone08-630451/?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=3154222" target="_blank">Compzone 08</a> from <a href="https://pixabay.com//?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=3154222" target="_blank">Pixabay</a></figcaption><div role="region" aria-label="贊助商連結"></div>
-<p>究竟 Google 為何要在此刻祭出登入限制？率先報導此變化的資深編輯巴里·施瓦茨（Barry Schwartz）推測，這極可能是為了防堵大規模抓取搜尋結果的 AI 機器人。事實上，Google 近年對資料爬蟲的打擊動作頻頻。就在 2025 年 12 月，Google 才針對數據抓取公司 SerpApi 提起訴訟，儘管該案已在今年 7 月遭聯邦法官駁回，但顯然並未動搖 Google 捍衛搜尋數據的決心。</p>
-<p>不過，Google 官方目前尚未證實此舉是否與反制機器人有關。外界也擔憂，自動化的機器人偵測機制難免出現誤判（過去便曾發生 Google 誤封開發者帳號的案例）。</p>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261218085937_0_7de895.jpg" alt="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達" title="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達" data-lazy-sizes="(max-width: 1000px) 100vw, 1000px"><figcaption>圖片來源：Image by <a href="https://pixabay.com/users/pexels-2286921/?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=1868708" target="_blank">Pexels</a> from <a href="https://pixabay.com//?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=1868708" target="_blank">Pixabay</a></figcaption>
-<p>隨著搜尋體驗不斷演進，從導入 Search Live 視覺回饋，到桌面版首頁整合 AI 模式聊天功能，Google 的護城河策略也正隨之調整。未來 Google 是否會出面說明這項登入限制，抑或等 SEO 工具找到應對之道後再悄悄撤除，全球的數位行銷人與開發者都在屏息以待。</p>]]>
-    </description>
-    <content:encoded><![CDATA[<p>對多數一般用戶而言，Google 搜尋結果的第二頁彷彿是網路世界裡的「百慕達三角」，鮮少有人會點擊造訪。然而，對於需要深度檢索的專業人士與數位行銷產業來說，第三頁之後的內容卻是關鍵所在。</p>
-<p>自 12 月 16 日起，Google 悄悄調整了搜尋機制：未登入帳號的用戶，如今最多只能瀏覽前三頁（約前 30 筆）的搜尋結果。一旦試圖點擊進入第四頁，系統便會彈出提示，要求「登入以驗證您是真人並查看更多結果」。更微妙的是，這項改動恰逢 Google 於 12 月 2 日啟動的「2026 年 12 月核心演算法更新」推送期間，讓本就波動的搜尋生態更加撲朔迷離。</p>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261218085728_0_cd18fc.jpg" alt="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達" title="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達"><figcaption>圖片來源：Image by <a href="https://pixabay.com/users/juanmarcelfrancia-2986425/?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=5032167" target="_blank">Juan Francia</a> from <a href="https://pixabay.com//?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=5032167" target="_blank">Pixabay</a></figcaption>
-<h2>防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分</h2>
-<p>這道突如其來的「登入高牆」，對依賴自動化程式、長期以未登入狀態抓取數據的 SEO 排名追蹤工具造成重創。AccuRanker 指出，目前第 31 至 100 名的數據仍停留在上次完整檢查的紀錄，意味著這些排名資料每天都在「老化」失真。Keyword.com 也坦承，排名在第 30 名之後的結果目前僅能保留最後一次的已知狀態，短期內尚無解決方案。</p>
-<p>對於使用這些工具的網站經營者而言，若想掌握 30 名以外的真實表現，現階段只能轉而依賴官方的 Google Search Console 查看網站平均排名，作為替代的觀察指標。</p>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261218085816_0_6b8ba4.jpg" alt="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達" title="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達" data-lazy-sizes="(max-width: 1000px) 100vw, 1000px"><figcaption>圖片來源：Image by <a href="https://pixabay.com/users/freestocks-photos-7014431/?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=2941163" target="_blank">freestocks-photos</a> from <a href="https://pixabay.com//?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=2941163" target="_blank">Pixabay</a></figcaption>
-<p>如果你習慣在未登入狀態，或使用 Chrome 無痕視窗進行搜尋以保護隱私，現在仍可自由瀏覽前三頁的內容。但若你想進一步挖掘更深層的資訊，就必須妥協登入，這意味著你的搜尋足跡將正式與 Google 帳號綁定。為了獲得完整的搜尋深度，重視隱私的用戶勢必得付出一定的代價。</p>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261218085857_0_e5ce9c.jpg" alt="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達" title="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達" data-lazy-sizes="(max-width: 1000px) 100vw, 1000px"><figcaption>圖片來源：Image by <a href="https://pixabay.com/users/compzone08-630451/?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=3154222" target="_blank">Compzone 08</a> from <a href="https://pixabay.com//?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=3154222" target="_blank">Pixabay</a></figcaption><div role="region" aria-label="贊助商連結"></div>
-<p>究竟 Google 為何要在此刻祭出登入限制？率先報導此變化的資深編輯巴里·施瓦茨（Barry Schwartz）推測，這極可能是為了防堵大規模抓取搜尋結果的 AI 機器人。事實上，Google 近年對資料爬蟲的打擊動作頻頻。就在 2025 年 12 月，Google 才針對數據抓取公司 SerpApi 提起訴訟，儘管該案已在今年 7 月遭聯邦法官駁回，但顯然並未動搖 Google 捍衛搜尋數據的決心。</p>
-<p>不過，Google 官方目前尚未證實此舉是否與反制機器人有關。外界也擔憂，自動化的機器人偵測機制難免出現誤判（過去便曾發生 Google 誤封開發者帳號的案例）。</p>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261218085937_0_7de895.jpg" alt="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達" title="防堵 AI 爬蟲新招？Google 搜尋結果第 4 頁起強制要求登入驗證身分 - 電腦王阿達" data-lazy-sizes="(max-width: 1000px) 100vw, 1000px"><figcaption>圖片來源：Image by <a href="https://pixabay.com/users/pexels-2286921/?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=1868708" target="_blank">Pexels</a> from <a href="https://pixabay.com//?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=1868708" target="_blank">Pixabay</a></figcaption>
-<p>隨著搜尋體驗不斷演進，從導入 Search Live 視覺回饋，到桌面版首頁整合 AI 模式聊天功能，Google 的護城河策略也正隨之調整。未來 Google 是否會出面說明這項登入限制，抑或等 SEO 工具找到應對之道後再悄悄撤除，全球的數位行銷人與開發者都在屏息以待。</p>]]></content:encoded>
-    <itunes:image href="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261218085728_0_cd18fc.jpg"/>
-          <media:content url="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261218085728_0_cd18fc.jpg" medium="image"/>
-    <pubDate>Fri, 18 Dec 2026 01:00:40 +0000</pubDate>
-  </item><item>
-    <title><![CDATA[用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理]]></title>
-    <link>https://www.kocpc.com.tw/archives/707759</link>
-    <itunes:title><![CDATA[用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理]]></itunes:title>
-    <itunes:author><![CDATA[電腦王阿達[RSS+]]]></itunes:author>
-    <itunes:summary>
-      <![CDATA[<p><a href="https://www.youtube.com/embed/8olBU_vS62c" target="_blank"><img src="https://www.youtube.com/embed/8olBU_vS62c" /></a></p>
-<p>前日 Google 正式推出的 <a href="https://www.kocpc.com.tw/archives/707271" target="_blank">Gemini Agent 常駐型 AI 助理</a>，相信很多人都想嘗試，跟 Meta Muse 一樣能免費用。只不過首波國家沒有台灣，因此台灣用戶暫時還無法體驗，事實上是有解決辦法的！我實測只需要透過 VPN，就能輕鬆解鎖 Gemini Agent 功能，如果你手邊也有 VPN，下面就來教你怎麼做到。網頁版、桌面版我測試都成功。</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217155834_0_af88af.jpg" alt="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" title="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" data-lazy-sizes="(max-width: 1617px) 100vw, 1617px"></p>
-<h2>利用 VPN，現在就能體驗 Gemini Agent AI 助理</h2>
-<p>Gemini Agent 首波開放國家有美國、加拿大、澳洲、南韓，照道理說應該 VPN 到這四個國家都可以，不過這我不確定，我只有測試美國。無論是 VPN 應用程式，還是 VPN Chrome 擴充功能都可以（僅限使用 Gemini 網頁版）。</p>
-<p>我使用的 VPN 是 <a href="https://go.nordvpn.net/aff_c?offer_id=252&amp;aff_id=36558&amp;url_id=1020" target="_blank">NordVPN</a>（只有付費版），首先可以看到，下圖是我還沒連上 VPN 之前的截圖，左側沒有 Gemini Agent 選項：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217155626_0_ae393d.jpg" alt="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" title="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" data-lazy-sizes="(max-width: 1808px) 100vw, 1808px"></p>
-<p>接著我連上 NordVPN 的美國伺服器後，新推出的 Gemini Agent 就跑出來了：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217155627_0_2852e0.jpg" alt="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" title="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" data-lazy-sizes="(max-width: 1805px) 100vw, 1805px"></p><div role="region" aria-label="贊助商連結"></div>
-<p>接著就能開始跟它聊天，交辦各種任務：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217155722_0_41d2ee.jpg" alt="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" title="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" data-lazy-sizes="(max-width: 1604px) 100vw, 1604px"></p>
-<p>執行部份任務時，它會使用雲端虛擬電腦：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217155802_0_9eac8f.jpg" alt="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" title="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" data-lazy-sizes="(max-width: 1676px) 100vw, 1676px"></p>
-<p>桌面版也有出現，而且是中文的「代理」：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217155832_0_3bf3bf.jpg" alt="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" title="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" data-lazy-sizes="(max-width: 1591px) 100vw, 1591px"></p>
-<p>另外要注意的是，使用 Gemini Agent 的過程中 VPN 必須保持連線，如果你關掉，Gemini Agent 也會立即消息，即便你視窗留著也一樣，發訊息不會有任何反應。</p>
-<p>如果你還不知道 Gemini Agnet 是什麼，這邊也簡單介紹。</p>
-<p>Gemini Agent 是 Google 推出的一款個人 AI 代理助理，就跟競爭對手 Dots、Grok bot、Muse、Claude Duet 一樣，它不僅能回答問題，還能主動發現你需要處理的事情、提供提醒，以及在背景協助完成各種任務。</p>
-<p>簡單來說，就像是擁有一位隨時待命的私人助理，即使沒有主動詢問，也能在適當的時機提供協助。</p>
-<div><div data-alt="Everything You Need to Know About the New Gemini Agent"></div></div>
-<p>Gemini Agent 採用持續性的對話設計，所有日常問題、待辦事項、工作任務都能集中在同一個對話串中，不需要每次開啟新的聊天室或重新交代背景資訊。即便同時交付多項任務，也不需要等待上一項工作完成，你可以繼續提出新的要求。</p>
-<p>主動提醒也是 Gemini Agent 的一大特色。在取得 Gmail 和 Google 日曆的存取授權後，每天早上會提供個人化摘要，包括重要電子郵件、當天行程、待辦事項，以及可能發生衝突的安排。如果發現有尚未繳費的帳單、需要緊急回覆的信件，或是即將出發旅行卻還沒安排租車等情況，也會主動提醒使用者。</p>
-<p>得益於 Google 本身龐大的服務生態系，Gemini Agent 能跨服務執行各種任務，像是整理電子郵件、撰寫回覆草稿、建立日曆行程、搜尋網路資訊、比較商品價格及追蹤優惠等。部分地區甚至支援代替使用者打電話給商家，詢問商品庫存、預約服務，美國用戶還能透過 Google Pay 完成購物付款。</p>
-<p>Gemini Agent 主要特色：</p>
-<ul>
-<li>免費使用的個人 AI 代理助理</li>
-<li>所有日常任務集中於同一個對話串</li>
-<li>主動提供提醒及每日個人化摘要</li>
-<li>支援多項背景任務同時執行</li>
-<li>整合 Gmail、Google 日曆等 Google 服務</li>
-<li>支援語音互動及螢幕分享</li>
-<li>商品比價、優惠追蹤及購物付款</li>
-<li>可即時查看任務進度及接管操作</li>
-</ul>]]>
-    </itunes:summary>
-    <description>
-      <![CDATA[<p><a href="https://www.youtube.com/embed/8olBU_vS62c" target="_blank"><img src="https://www.youtube.com/embed/8olBU_vS62c" /></a></p>
-<p>前日 Google 正式推出的 <a href="https://www.kocpc.com.tw/archives/707271" target="_blank">Gemini Agent 常駐型 AI 助理</a>，相信很多人都想嘗試，跟 Meta Muse 一樣能免費用。只不過首波國家沒有台灣，因此台灣用戶暫時還無法體驗，事實上是有解決辦法的！我實測只需要透過 VPN，就能輕鬆解鎖 Gemini Agent 功能，如果你手邊也有 VPN，下面就來教你怎麼做到。網頁版、桌面版我測試都成功。</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217155834_0_af88af.jpg" alt="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" title="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" data-lazy-sizes="(max-width: 1617px) 100vw, 1617px"></p>
-<h2>利用 VPN，現在就能體驗 Gemini Agent AI 助理</h2>
-<p>Gemini Agent 首波開放國家有美國、加拿大、澳洲、南韓，照道理說應該 VPN 到這四個國家都可以，不過這我不確定，我只有測試美國。無論是 VPN 應用程式，還是 VPN Chrome 擴充功能都可以（僅限使用 Gemini 網頁版）。</p>
-<p>我使用的 VPN 是 <a href="https://go.nordvpn.net/aff_c?offer_id=252&amp;aff_id=36558&amp;url_id=1020" target="_blank">NordVPN</a>（只有付費版），首先可以看到，下圖是我還沒連上 VPN 之前的截圖，左側沒有 Gemini Agent 選項：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217155626_0_ae393d.jpg" alt="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" title="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" data-lazy-sizes="(max-width: 1808px) 100vw, 1808px"></p>
-<p>接著我連上 NordVPN 的美國伺服器後，新推出的 Gemini Agent 就跑出來了：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217155627_0_2852e0.jpg" alt="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" title="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" data-lazy-sizes="(max-width: 1805px) 100vw, 1805px"></p><div role="region" aria-label="贊助商連結"></div>
-<p>接著就能開始跟它聊天，交辦各種任務：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217155722_0_41d2ee.jpg" alt="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" title="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" data-lazy-sizes="(max-width: 1604px) 100vw, 1604px"></p>
-<p>執行部份任務時，它會使用雲端虛擬電腦：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217155802_0_9eac8f.jpg" alt="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" title="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" data-lazy-sizes="(max-width: 1676px) 100vw, 1676px"></p>
-<p>桌面版也有出現，而且是中文的「代理」：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217155832_0_3bf3bf.jpg" alt="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" title="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" data-lazy-sizes="(max-width: 1591px) 100vw, 1591px"></p>
-<p>另外要注意的是，使用 Gemini Agent 的過程中 VPN 必須保持連線，如果你關掉，Gemini Agent 也會立即消息，即便你視窗留著也一樣，發訊息不會有任何反應。</p>
-<p>如果你還不知道 Gemini Agnet 是什麼，這邊也簡單介紹。</p>
-<p>Gemini Agent 是 Google 推出的一款個人 AI 代理助理，就跟競爭對手 Dots、Grok bot、Muse、Claude Duet 一樣，它不僅能回答問題，還能主動發現你需要處理的事情、提供提醒，以及在背景協助完成各種任務。</p>
-<p>簡單來說，就像是擁有一位隨時待命的私人助理，即使沒有主動詢問，也能在適當的時機提供協助。</p>
-<div><div data-alt="Everything You Need to Know About the New Gemini Agent"></div></div>
-<p>Gemini Agent 採用持續性的對話設計，所有日常問題、待辦事項、工作任務都能集中在同一個對話串中，不需要每次開啟新的聊天室或重新交代背景資訊。即便同時交付多項任務，也不需要等待上一項工作完成，你可以繼續提出新的要求。</p>
-<p>主動提醒也是 Gemini Agent 的一大特色。在取得 Gmail 和 Google 日曆的存取授權後，每天早上會提供個人化摘要，包括重要電子郵件、當天行程、待辦事項，以及可能發生衝突的安排。如果發現有尚未繳費的帳單、需要緊急回覆的信件，或是即將出發旅行卻還沒安排租車等情況，也會主動提醒使用者。</p>
-<p>得益於 Google 本身龐大的服務生態系，Gemini Agent 能跨服務執行各種任務，像是整理電子郵件、撰寫回覆草稿、建立日曆行程、搜尋網路資訊、比較商品價格及追蹤優惠等。部分地區甚至支援代替使用者打電話給商家，詢問商品庫存、預約服務，美國用戶還能透過 Google Pay 完成購物付款。</p>
-<p>Gemini Agent 主要特色：</p>
-<ul>
-<li>免費使用的個人 AI 代理助理</li>
-<li>所有日常任務集中於同一個對話串</li>
-<li>主動提供提醒及每日個人化摘要</li>
-<li>支援多項背景任務同時執行</li>
-<li>整合 Gmail、Google 日曆等 Google 服務</li>
-<li>支援語音互動及螢幕分享</li>
-<li>商品比價、優惠追蹤及購物付款</li>
-<li>可即時查看任務進度及接管操作</li>
-</ul>]]>
-    </description>
-    <content:encoded><![CDATA[<p><a href="https://www.youtube.com/embed/8olBU_vS62c" target="_blank"><img src="https://www.youtube.com/embed/8olBU_vS62c" /></a></p>
-<p>前日 Google 正式推出的 <a href="https://www.kocpc.com.tw/archives/707271" target="_blank">Gemini Agent 常駐型 AI 助理</a>，相信很多人都想嘗試，跟 Meta Muse 一樣能免費用。只不過首波國家沒有台灣，因此台灣用戶暫時還無法體驗，事實上是有解決辦法的！我實測只需要透過 VPN，就能輕鬆解鎖 Gemini Agent 功能，如果你手邊也有 VPN，下面就來教你怎麼做到。網頁版、桌面版我測試都成功。</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217155834_0_af88af.jpg" alt="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" title="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" data-lazy-sizes="(max-width: 1617px) 100vw, 1617px"></p>
-<h2>利用 VPN，現在就能體驗 Gemini Agent AI 助理</h2>
-<p>Gemini Agent 首波開放國家有美國、加拿大、澳洲、南韓，照道理說應該 VPN 到這四個國家都可以，不過這我不確定，我只有測試美國。無論是 VPN 應用程式，還是 VPN Chrome 擴充功能都可以（僅限使用 Gemini 網頁版）。</p>
-<p>我使用的 VPN 是 <a href="https://go.nordvpn.net/aff_c?offer_id=252&amp;aff_id=36558&amp;url_id=1020" target="_blank">NordVPN</a>（只有付費版），首先可以看到，下圖是我還沒連上 VPN 之前的截圖，左側沒有 Gemini Agent 選項：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217155626_0_ae393d.jpg" alt="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" title="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" data-lazy-sizes="(max-width: 1808px) 100vw, 1808px"></p>
-<p>接著我連上 NordVPN 的美國伺服器後，新推出的 Gemini Agent 就跑出來了：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217155627_0_2852e0.jpg" alt="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" title="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" data-lazy-sizes="(max-width: 1805px) 100vw, 1805px"></p><div role="region" aria-label="贊助商連結"></div>
-<p>接著就能開始跟它聊天，交辦各種任務：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217155722_0_41d2ee.jpg" alt="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" title="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" data-lazy-sizes="(max-width: 1604px) 100vw, 1604px"></p>
-<p>執行部份任務時，它會使用雲端虛擬電腦：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217155802_0_9eac8f.jpg" alt="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" title="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" data-lazy-sizes="(max-width: 1676px) 100vw, 1676px"></p>
-<p>桌面版也有出現，而且是中文的「代理」：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217155832_0_3bf3bf.jpg" alt="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" title="用這方法，就能搶先體驗 Google 最新 Gemini Agent 免費常駐型 AI 助理 - 電腦王阿達" data-lazy-sizes="(max-width: 1591px) 100vw, 1591px"></p>
-<p>另外要注意的是，使用 Gemini Agent 的過程中 VPN 必須保持連線，如果你關掉，Gemini Agent 也會立即消息，即便你視窗留著也一樣，發訊息不會有任何反應。</p>
-<p>如果你還不知道 Gemini Agnet 是什麼，這邊也簡單介紹。</p>
-<p>Gemini Agent 是 Google 推出的一款個人 AI 代理助理，就跟競爭對手 Dots、Grok bot、Muse、Claude Duet 一樣，它不僅能回答問題，還能主動發現你需要處理的事情、提供提醒，以及在背景協助完成各種任務。</p>
-<p>簡單來說，就像是擁有一位隨時待命的私人助理，即使沒有主動詢問，也能在適當的時機提供協助。</p>
-<div><div data-alt="Everything You Need to Know About the New Gemini Agent"></div></div>
-<p>Gemini Agent 採用持續性的對話設計，所有日常問題、待辦事項、工作任務都能集中在同一個對話串中，不需要每次開啟新的聊天室或重新交代背景資訊。即便同時交付多項任務，也不需要等待上一項工作完成，你可以繼續提出新的要求。</p>
-<p>主動提醒也是 Gemini Agent 的一大特色。在取得 Gmail 和 Google 日曆的存取授權後，每天早上會提供個人化摘要，包括重要電子郵件、當天行程、待辦事項，以及可能發生衝突的安排。如果發現有尚未繳費的帳單、需要緊急回覆的信件，或是即將出發旅行卻還沒安排租車等情況，也會主動提醒使用者。</p>
-<p>得益於 Google 本身龐大的服務生態系，Gemini Agent 能跨服務執行各種任務，像是整理電子郵件、撰寫回覆草稿、建立日曆行程、搜尋網路資訊、比較商品價格及追蹤優惠等。部分地區甚至支援代替使用者打電話給商家，詢問商品庫存、預約服務，美國用戶還能透過 Google Pay 完成購物付款。</p>
-<p>Gemini Agent 主要特色：</p>
-<ul>
-<li>免費使用的個人 AI 代理助理</li>
-<li>所有日常任務集中於同一個對話串</li>
-<li>主動提供提醒及每日個人化摘要</li>
-<li>支援多項背景任務同時執行</li>
-<li>整合 Gmail、Google 日曆等 Google 服務</li>
-<li>支援語音互動及螢幕分享</li>
-<li>商品比價、優惠追蹤及購物付款</li>
-<li>可即時查看任務進度及接管操作</li>
-</ul>]]></content:encoded>
-    <itunes:image href="https://www.youtube.com/embed/8olBU_vS62c"/>
-          <media:content url="https://www.youtube.com/embed/8olBU_vS62c" medium="image"/>
-    <pubDate>Thu, 17 Dec 2026 08:05:13 +0000</pubDate>
-  </item><item>
-    <title><![CDATA[80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱]]></title>
-    <link>https://www.kocpc.com.tw/archives/707725</link>
-    <itunes:title><![CDATA[80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱]]></itunes:title>
-    <itunes:author><![CDATA[電腦王阿達[RSS+]]]></itunes:author>
-    <itunes:summary>
-      <![CDATA[<p>平常在電腦上工作或寫報告，我們常會臨時需要一些小功能。例如幫朋友或店裡生一張一掃就連上的 Wi-Fi QR Code、檢查兩份合約文字到底改了哪裡、產生一組高強度亂數密碼，或是算一下文章字數。雖然 Google 一搜就有一堆免費網站，但點進去往往是滿版廣告、操作介面雜亂，而且你貼進去的文字或密碼，也不知道會不會被網站偷偷記錄下來。<br>
-今天要介紹的開源專案 <strong>IT-Tools</strong>，雖然名字看起來像專為工程師設計的工具箱，但其實裡頭藏了不少完全不用懂程式、一般上班族與創作者每天都用得到的實用功能！ 它把 80 多種大小工具全部整合在一個極簡、零廣告的網頁介面裡，而且所有運算都在你的瀏覽器本機端完成，不用註冊、不用上傳資料到伺服器，甚至連開發者都能透過 Docker 自行架設。就算你完全不會寫程式，這套免費又乾淨的「全能工具箱」非常值得收進書籤！<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217145723_0_e6cbe4.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h2>IT-Tools 介紹</h2>
-<ul>
-<li><a href="https://it-tools.tech/" target="_blank">IT-Tools 網址</a></li>
-</ul>
-<p>點擊上方網址就能進入 IT-Tools 的頁面。如果你是透過 Google 搜尋搜到 ittools.cc，那個版本有其他廣告跟連結，不確定是否為原版，所以不建議你用那個：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217135911_0_8bf37f.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<p>網站本身有支援中文，不過是簡體字。你也可以透過網頁翻譯的功能，將其文字改成繁體中文：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217140704_0_a5e1ef.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p><div role="region" aria-label="贊助商連結"></div>
-<p>除了在網頁上使用外，你也可以透過安裝應用程式的方式，將 IT-Tools 安裝在電腦上：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217140828_0_976e48.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<p>這樣就能隨時在電腦使用了。IT-Tools 本身具有 80 種小工具，支援 PWA 離線快取，就連網頁本身也是漸進式網頁應用程式。而且所有功能都是純瀏覽器本機運算、沒有後端伺服器。只要你連網打開過一次或把它變成桌面小程式，之後就算斷網也能離線運作。如果會自架的話更完全免外網，可用 Docker 自架在自己的電腦或公司區網／NAS 裡：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217140920_0_f27433.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>密碼產生器</h3>
-<p>因為功能很多，加上大多的功能都是會寫程式的人在用的，所以這邊就挑出幾個，一般人也會常使用的功能。首先是密碼產生器，怕註冊新網站密碼會重複不安全，可以直接用它設定長度、勾選要不要大小寫英文、數字與特殊符號，一秒生出高強度亂數密碼。重點是純本機瀏覽器生成，密碼不會經過別人伺服器，用起來更安心。只不過隨機弄密碼就要有忘記的心理準備，雖然現在手機跟網站會記憶帳號密碼，但自己還是要牢記一分才會比較安心：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217142009_0_96113d.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>密碼強度分析器</h3>
-<p>這個工具可以檢測出你的密碼如果用暴力破解，會需要多久的時間：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217142339_0_036a1a.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<p>如果是像剛剛那種隨機密碼，要暴力破解根本不可能，所以生成密碼時記得不要太過於簡單啊：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217142426_0_152534.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>Wi-Fi QR Code 產生器</h3>
-<p>這是一般人最有感的功能！只要輸入 Wi-Fi 名稱與密碼，就能直接生成一張專屬 QR Code，這時家中的客人或來店的顧客只要拿起手機一掃就能連網，不用再一直問密碼。而一般的網址 QR Code 也不會有某些免費網站掃了跳廣告或幾天後連結失效的問題：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217142616_0_77a0a9.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>QR Code 產生器</h3>
-<p>顧名思義就是能將網址變為 QR Code，而且還能改顏色：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217142821_0_d262ea.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>表情符號</h3>
-<p>有時候寫文會用到表情符號，每次還要打開網頁被煩人的廣告干擾，不如用這個方便的多：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217144438_0_b44819.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>顏色轉換器</h3>
-<p>做簡報、排網頁或用 Canva 修圖時，有時拿到 #FF5733 這種色碼，但軟體卻要你輸入 RGB 數值，貼進來就能直接互轉並即時預覽顏色：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217144556_0_f584fd.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>字數統計</h3>
-<p>身為寫文章的人，這個功能超直覺。雖然阿達的網站就已經有字數統計的功能，但如果想快速統計字數，用這功能就不需要在電腦另開 word、文字檔去統計，貼上草稿就能立刻算出字數、字元數：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217144641_0_6e0776.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>計時器</h3>
-<p>如果要用來測續航或是跑執行時間，這項功能就用的到：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217144838_0_32d5e7.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h2>總結</h2>
-<p>IT-Tools 的其餘功能都是寫程式的人會用到的，因為我沒有很專精，所以就不多做介紹。不過就算把那些進階的開發工具先擺一邊，光是目前介紹的密碼產生器、密碼強度檢測、Wi-Fi QR Code、字數統計與色碼轉換，就已經足夠應付日常辦公與寫作九成以上的需求了。 最重要的是，它完全免費、沒有任何惱人廣告，所有運算都在瀏覽器本機端完成，還支援 PWA 安裝成電腦小程式，甚至沒網路也能繼續用。與其每次要找小工具就得在 Google 裡踩雷、忍受滿版廣告，不如直接把 it-tools.tech 收進書籤或裝進電腦裡；如果你身邊剛好有寫程式的朋友，這套神級工具箱也絕對值得推薦給他！<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217145008_0_48bde8.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>]]>
-    </itunes:summary>
-    <description>
-      <![CDATA[<p>平常在電腦上工作或寫報告，我們常會臨時需要一些小功能。例如幫朋友或店裡生一張一掃就連上的 Wi-Fi QR Code、檢查兩份合約文字到底改了哪裡、產生一組高強度亂數密碼，或是算一下文章字數。雖然 Google 一搜就有一堆免費網站，但點進去往往是滿版廣告、操作介面雜亂，而且你貼進去的文字或密碼，也不知道會不會被網站偷偷記錄下來。<br>
-今天要介紹的開源專案 <strong>IT-Tools</strong>，雖然名字看起來像專為工程師設計的工具箱，但其實裡頭藏了不少完全不用懂程式、一般上班族與創作者每天都用得到的實用功能！ 它把 80 多種大小工具全部整合在一個極簡、零廣告的網頁介面裡，而且所有運算都在你的瀏覽器本機端完成，不用註冊、不用上傳資料到伺服器，甚至連開發者都能透過 Docker 自行架設。就算你完全不會寫程式，這套免費又乾淨的「全能工具箱」非常值得收進書籤！<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217145723_0_e6cbe4.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h2>IT-Tools 介紹</h2>
-<ul>
-<li><a href="https://it-tools.tech/" target="_blank">IT-Tools 網址</a></li>
-</ul>
-<p>點擊上方網址就能進入 IT-Tools 的頁面。如果你是透過 Google 搜尋搜到 ittools.cc，那個版本有其他廣告跟連結，不確定是否為原版，所以不建議你用那個：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217135911_0_8bf37f.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<p>網站本身有支援中文，不過是簡體字。你也可以透過網頁翻譯的功能，將其文字改成繁體中文：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217140704_0_a5e1ef.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p><div role="region" aria-label="贊助商連結"></div>
-<p>除了在網頁上使用外，你也可以透過安裝應用程式的方式，將 IT-Tools 安裝在電腦上：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217140828_0_976e48.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<p>這樣就能隨時在電腦使用了。IT-Tools 本身具有 80 種小工具，支援 PWA 離線快取，就連網頁本身也是漸進式網頁應用程式。而且所有功能都是純瀏覽器本機運算、沒有後端伺服器。只要你連網打開過一次或把它變成桌面小程式，之後就算斷網也能離線運作。如果會自架的話更完全免外網，可用 Docker 自架在自己的電腦或公司區網／NAS 裡：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217140920_0_f27433.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>密碼產生器</h3>
-<p>因為功能很多，加上大多的功能都是會寫程式的人在用的，所以這邊就挑出幾個，一般人也會常使用的功能。首先是密碼產生器，怕註冊新網站密碼會重複不安全，可以直接用它設定長度、勾選要不要大小寫英文、數字與特殊符號，一秒生出高強度亂數密碼。重點是純本機瀏覽器生成，密碼不會經過別人伺服器，用起來更安心。只不過隨機弄密碼就要有忘記的心理準備，雖然現在手機跟網站會記憶帳號密碼，但自己還是要牢記一分才會比較安心：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217142009_0_96113d.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>密碼強度分析器</h3>
-<p>這個工具可以檢測出你的密碼如果用暴力破解，會需要多久的時間：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217142339_0_036a1a.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<p>如果是像剛剛那種隨機密碼，要暴力破解根本不可能，所以生成密碼時記得不要太過於簡單啊：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217142426_0_152534.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>Wi-Fi QR Code 產生器</h3>
-<p>這是一般人最有感的功能！只要輸入 Wi-Fi 名稱與密碼，就能直接生成一張專屬 QR Code，這時家中的客人或來店的顧客只要拿起手機一掃就能連網，不用再一直問密碼。而一般的網址 QR Code 也不會有某些免費網站掃了跳廣告或幾天後連結失效的問題：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217142616_0_77a0a9.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>QR Code 產生器</h3>
-<p>顧名思義就是能將網址變為 QR Code，而且還能改顏色：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217142821_0_d262ea.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>表情符號</h3>
-<p>有時候寫文會用到表情符號，每次還要打開網頁被煩人的廣告干擾，不如用這個方便的多：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217144438_0_b44819.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>顏色轉換器</h3>
-<p>做簡報、排網頁或用 Canva 修圖時，有時拿到 #FF5733 這種色碼，但軟體卻要你輸入 RGB 數值，貼進來就能直接互轉並即時預覽顏色：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217144556_0_f584fd.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>字數統計</h3>
-<p>身為寫文章的人，這個功能超直覺。雖然阿達的網站就已經有字數統計的功能，但如果想快速統計字數，用這功能就不需要在電腦另開 word、文字檔去統計，貼上草稿就能立刻算出字數、字元數：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217144641_0_6e0776.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>計時器</h3>
-<p>如果要用來測續航或是跑執行時間，這項功能就用的到：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217144838_0_32d5e7.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h2>總結</h2>
-<p>IT-Tools 的其餘功能都是寫程式的人會用到的，因為我沒有很專精，所以就不多做介紹。不過就算把那些進階的開發工具先擺一邊，光是目前介紹的密碼產生器、密碼強度檢測、Wi-Fi QR Code、字數統計與色碼轉換，就已經足夠應付日常辦公與寫作九成以上的需求了。 最重要的是，它完全免費、沒有任何惱人廣告，所有運算都在瀏覽器本機端完成，還支援 PWA 安裝成電腦小程式，甚至沒網路也能繼續用。與其每次要找小工具就得在 Google 裡踩雷、忍受滿版廣告，不如直接把 it-tools.tech 收進書籤或裝進電腦裡；如果你身邊剛好有寫程式的朋友，這套神級工具箱也絕對值得推薦給他！<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217145008_0_48bde8.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>]]>
-    </description>
-    <content:encoded><![CDATA[<p>平常在電腦上工作或寫報告，我們常會臨時需要一些小功能。例如幫朋友或店裡生一張一掃就連上的 Wi-Fi QR Code、檢查兩份合約文字到底改了哪裡、產生一組高強度亂數密碼，或是算一下文章字數。雖然 Google 一搜就有一堆免費網站，但點進去往往是滿版廣告、操作介面雜亂，而且你貼進去的文字或密碼，也不知道會不會被網站偷偷記錄下來。<br>
-今天要介紹的開源專案 <strong>IT-Tools</strong>，雖然名字看起來像專為工程師設計的工具箱，但其實裡頭藏了不少完全不用懂程式、一般上班族與創作者每天都用得到的實用功能！ 它把 80 多種大小工具全部整合在一個極簡、零廣告的網頁介面裡，而且所有運算都在你的瀏覽器本機端完成，不用註冊、不用上傳資料到伺服器，甚至連開發者都能透過 Docker 自行架設。就算你完全不會寫程式，這套免費又乾淨的「全能工具箱」非常值得收進書籤！<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217145723_0_e6cbe4.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h2>IT-Tools 介紹</h2>
-<ul>
-<li><a href="https://it-tools.tech/" target="_blank">IT-Tools 網址</a></li>
-</ul>
-<p>點擊上方網址就能進入 IT-Tools 的頁面。如果你是透過 Google 搜尋搜到 ittools.cc，那個版本有其他廣告跟連結，不確定是否為原版，所以不建議你用那個：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217135911_0_8bf37f.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<p>網站本身有支援中文，不過是簡體字。你也可以透過網頁翻譯的功能，將其文字改成繁體中文：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217140704_0_a5e1ef.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p><div role="region" aria-label="贊助商連結"></div>
-<p>除了在網頁上使用外，你也可以透過安裝應用程式的方式，將 IT-Tools 安裝在電腦上：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217140828_0_976e48.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<p>這樣就能隨時在電腦使用了。IT-Tools 本身具有 80 種小工具，支援 PWA 離線快取，就連網頁本身也是漸進式網頁應用程式。而且所有功能都是純瀏覽器本機運算、沒有後端伺服器。只要你連網打開過一次或把它變成桌面小程式，之後就算斷網也能離線運作。如果會自架的話更完全免外網，可用 Docker 自架在自己的電腦或公司區網／NAS 裡：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217140920_0_f27433.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>密碼產生器</h3>
-<p>因為功能很多，加上大多的功能都是會寫程式的人在用的，所以這邊就挑出幾個，一般人也會常使用的功能。首先是密碼產生器，怕註冊新網站密碼會重複不安全，可以直接用它設定長度、勾選要不要大小寫英文、數字與特殊符號，一秒生出高強度亂數密碼。重點是純本機瀏覽器生成，密碼不會經過別人伺服器，用起來更安心。只不過隨機弄密碼就要有忘記的心理準備，雖然現在手機跟網站會記憶帳號密碼，但自己還是要牢記一分才會比較安心：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217142009_0_96113d.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>密碼強度分析器</h3>
-<p>這個工具可以檢測出你的密碼如果用暴力破解，會需要多久的時間：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217142339_0_036a1a.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<p>如果是像剛剛那種隨機密碼，要暴力破解根本不可能，所以生成密碼時記得不要太過於簡單啊：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217142426_0_152534.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>Wi-Fi QR Code 產生器</h3>
-<p>這是一般人最有感的功能！只要輸入 Wi-Fi 名稱與密碼，就能直接生成一張專屬 QR Code，這時家中的客人或來店的顧客只要拿起手機一掃就能連網，不用再一直問密碼。而一般的網址 QR Code 也不會有某些免費網站掃了跳廣告或幾天後連結失效的問題：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217142616_0_77a0a9.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>QR Code 產生器</h3>
-<p>顧名思義就是能將網址變為 QR Code，而且還能改顏色：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217142821_0_d262ea.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>表情符號</h3>
-<p>有時候寫文會用到表情符號，每次還要打開網頁被煩人的廣告干擾，不如用這個方便的多：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217144438_0_b44819.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>顏色轉換器</h3>
-<p>做簡報、排網頁或用 Canva 修圖時，有時拿到 #FF5733 這種色碼，但軟體卻要你輸入 RGB 數值，貼進來就能直接互轉並即時預覽顏色：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217144556_0_f584fd.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>字數統計</h3>
-<p>身為寫文章的人，這個功能超直覺。雖然阿達的網站就已經有字數統計的功能，但如果想快速統計字數，用這功能就不需要在電腦另開 word、文字檔去統計，貼上草稿就能立刻算出字數、字元數：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217144641_0_6e0776.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h3>計時器</h3>
-<p>如果要用來測續航或是跑執行時間，這項功能就用的到：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217144838_0_32d5e7.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>
-<h2>總結</h2>
-<p>IT-Tools 的其餘功能都是寫程式的人會用到的，因為我沒有很專精，所以就不多做介紹。不過就算把那些進階的開發工具先擺一邊，光是目前介紹的密碼產生器、密碼強度檢測、Wi-Fi QR Code、字數統計與色碼轉換，就已經足夠應付日常辦公與寫作九成以上的需求了。 最重要的是，它完全免費、沒有任何惱人廣告，所有運算都在瀏覽器本機端完成，還支援 PWA 安裝成電腦小程式，甚至沒網路也能繼續用。與其每次要找小工具就得在 Google 裡踩雷、忍受滿版廣告，不如直接把 it-tools.tech 收進書籤或裝進電腦裡；如果你身邊剛好有寫程式的朋友，這套神級工具箱也絕對值得推薦給他！<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217145008_0_48bde8.jpg" alt="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" title="80 多種小工具免費任你用！開源神站「IT-Tools」實測：免連網、無廣告，工程師必備的萬用百寶箱 - 電腦王阿達" data-lazy-sizes="(max-width: 1200px) 100vw, 1200px"></p>]]></content:encoded>
-    <itunes:image href="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217145723_0_e6cbe4.jpg"/>
-          <media:content url="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261217145723_0_e6cbe4.jpg" medium="image"/>
-    <pubDate>Thu, 17 Dec 2026 06:57:42 +0000</pubDate>
   </item></channel>
 </rss>
