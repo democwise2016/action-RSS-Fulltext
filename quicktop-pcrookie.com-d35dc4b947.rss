@@ -30,6 +30,954 @@
     </itunes:owner>
     <itunes:image href="https://pcrookie.com/wp-content/uploads/2019/11/blog-LOGO-2.png"/>
 <item>
+    <title><![CDATA[Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器]]></title>
+    <link>https://pcrookie.com/open-live-writer-evolution-rust/</link>
+    <itunes:title><![CDATA[Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器]]></itunes:title>
+    <itunes:author><![CDATA[軟體玩家[RSS+]]]></itunes:author>
+    <itunes:summary>
+      <![CDATA[<div>
+<div aria-label="廣告">
+<div>廣告</div>
+</div></div>
+<img fifu-featured="1" post-id="8807" alt="Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器" title="Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器" src="https://image.pcrookie.com/2026/12/open-live-writer-evolution-rust/open-live-writer-evolution-rust-cover.png">
+<p>2026 年 6 月，阿正老師分享了自己的第一個 GitHub 公開專案 <a href="https://pcrookie.com/open-live-writer-evolution/" target="_blank">Open Live Writer Evolution</a>，延續多年未在 GitHub 推出正式版的部落格寫作軟體 Open Live Writer，改善 WordPress 版型的顯示。那一版的做法是在原本的 C# 程式上「修」，把內建的 IE 引擎切到較新的相容模式。</p>
+<p>C# 版預設仍用 IE 相容模式顯示文章。阿正老師這次用 Rust 從頭寫了一套新的編輯器，叫做 <strong>Writer Rust</strong>（完整名稱 Open Live Writer Evolution Rust），2026 年 12 月首次在 GitHub 公開測試。</p>
+<p>這篇就來介紹 Rust 重寫版跟原本的 C# 版差在哪、有哪些功能、三種下載檔怎麼選，以及測試階段要注意的事。目前提供公開測試版，下載時請以 GitHub 發布頁的標示為準。</p>
+<p>Writer Rust 是阿正老師自己開發的程式，本文原有的操作方式與畫面來自阿正老師實際使用。這次補充的功能與限制依官方文件整理。</p>
+<hr>
+<div>
+<p>📋 文章目錄</p>
+<ol>
+<li><a href="#what">Writer Rust 是什麼？跟原本的 C# 版是什麼關係</a></li>
+<li><a href="#features">Rust 重寫版有哪些功能（白話版）</a></li>
+<li><a href="#download">下載與安裝：三種檔案怎麼選</a></li>
+<li><a href="#publish">第一次發文到 WordPress</a></li>
+<li><a href="#notes">公開測試版注意事項</a></li>
+<li><a href="#compare">C# 版和 Rust 版比一比</a></li>
+<li><a href="#alternatives">Writer Rust 和同類寫作、發文工具比一比</a></li>
+<li><a href="#summary">阿正老師的總結</a></li>
+</ol>
+</div>
+<hr>
+<h2>一、Writer Rust 是什麼？跟原本的 C# 版是什麼關係</h2>
+<p>Writer Rust 是 Open Live Writer Evolution 專案裡一套<strong>獨立的新程式</strong>，不是 C# 版的更新檔。它保留「離線寫好、一鍵發到 WordPress」的使用方式，但程式整個重寫：後端用 Rust，介面用 Tauri 加上 React 打造，編輯區用 Tiptap（視覺編輯）與 CodeMirror（HTML 原始碼）。</p>
+<p>對一般使用者來說，最有感的差別在「用什麼顯示文章」。C# 版預設還是用 Windows 內建的舊 IE 引擎（MSHTML），WebView2 是實驗性選項。Rust 版直接用 Microsoft Edge WebView2，以和 Edge 同系的 Chromium 引擎顯示文章。</p>
+<p>兩個版本是分開的：Rust 版不會沿用 C# 版的帳號和設定，只有在你指定時才會讀取 C# 版的 .wpost 草稿，而且是匯入成一篇新草稿。如果還要沿用原本的發文帳號或舊外掛，可以保留 C# 版。</p>
+<p><img alt="一、Writer Rust 是什麼？跟原本的 C# 版是什麼關係－Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器" title="Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器 2" src="https://image.pcrookie.com/2026/12/writer-rust-open-live-writer-evolution-rust-wordpress-20261225-01.png"></p>
+<table>
+<tbody><tr>
+<td>官方網站</td>
+<td><a href="https://github.com/quicktop/OpenLiveWriterEvolution" target="_blank">github.com/quicktop/OpenLiveWriterEvolution</a></td>
+</tr>
+<tr>
+<td>最新版本</td>
+<td>公開測試版（下載檔以 <a href="https://github.com/quicktop/OpenLiveWriterEvolution/releases" target="_blank">GitHub Releases</a> 標示為準）</td>
+</tr>
+<tr>
+<td>支援系統</td>
+<td>Windows（x64），需要 Microsoft Edge WebView2 Runtime</td>
+</tr>
+<tr>
+<td>費用</td>
+<td>免費下載，原始碼公開在 GitHub</td>
+</tr>
+<tr>
+<td>繁體中文介面</td>
+<td>✅ 支援（「設定 → 一般」可切換繁體中文／English）</td>
+</tr>
+<tr>
+<td>支援部落格</td>
+<td>WordPress（網站需開放標準的 REST API）</td>
+</tr>
+<tr>
+<td>使用手冊</td>
+<td><a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/FEATURES.md" target="_blank">繁體中文版</a>／<a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/FEATURES.en.md" target="_blank">English</a>（GitHub 上的功能介紹與完整功能列表）</td>
+</tr>
+<tr>
+<td>軟體下載</td>
+<td>[<a href="https://github.com/quicktop/OpenLiveWriterEvolution/releases" target="_blank">GitHub 下載</a>]（選檔名開頭為 WriterRust 的公開測試版）</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>二、Rust 重寫版有哪些功能（白話版）</h2>
+<p>Writer Rust 在 GitHub 上附了一份<a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/FEATURES.md" target="_blank">繁體中文使用手冊</a>（另有 <a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/FEATURES.en.md" target="_blank">English 版</a>），裡面有完整功能列表和使用限制。下面挑八項，從怎麼編輯、貼圖講到發文與備份。</p>
+<p><img alt="二、Rust 重寫版有哪些功能（白話版）－Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器" title="Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器 3" src="https://image.pcrookie.com/2026/12/writer-rust-open-live-writer-evolution-rust-wordpress-20261225-02.png"></p>
+<p><strong>1. 四種編輯模式。</strong>平常用「編輯」直接排版，要改 HTML 就切到「原始碼」，也能單看「預覽」，或用「並排」同時看 HTML 和預覽。切換時會保留閱讀位置。很長的單行 HTML 可以分行顯示，顯示用的縮排不會寫進草稿。想確認文章裡的連結，在編輯區對連結按右鍵，選「開啟超連結」就會用預設瀏覽器打開。「原始碼工具」另外提供語法檢查、重新縮排、可用正規表示式的尋找取代，以及 HTML 與 Markdown 的轉換預覽。</p>
+<p><strong>2. 可編輯舊文章的版面區塊。</strong>沒有動到的 HTML 和 Gutenberg 區塊會盡量保留原樣。程式無法安全轉換的部分會變成「保留區塊」，雙擊就能改那一段 HTML，旁邊有不執行指令碼、不連網的隔離預覽。DIV、Grid、Flex 這類版面區塊裡的文字可以直接編輯，相容的舊表格和 WordPress 表格也能直接改。各列欄數不同的舊表格，以及表格裡再放表格的巢狀表格，現在也能在視覺編輯器修改。內層表格要直接放在儲存格內，最多支援 8 層。儲存格互相重疊的表格、超出支援範圍的巢狀表格和部分複雜 HTML，仍要改原始碼。</p>
+<p>如果文章是用 WordPress 區塊編輯器寫的，裡面的一般清單、引言和圖片可以直接修改。含有編輯器不認識設定的區塊仍會受保護，要改就得編輯那一段 HTML。在這類文章新增清單、引言、程式碼、分隔線、圖片或表格，存檔時會寫成 WordPress 的對應區塊。沒有對應區塊的內容會存成「自訂 HTML」，例如設定了欄寬或儲存格底色的新表格。清單或引言內含表格或受保護的區塊時，重新開啟後只能改 HTML。清單內含嵌入影片時，存檔仍會缺少清單的區塊標記。</p>
+<p><strong>3. 圖片工具直接內建。</strong>可插入 PNG、JPEG、GIF、WebP 圖片（單張 12 MB 以下），在內文按 Ctrl+V 就能貼上剪貼簿圖片，程式會把圖片存成附件檔案，原始碼只放相對路徑。內建螢幕擷取，可抓整個畫面、選取範圍或指定視窗。雙擊圖片會開啟圖片編輯器，可以裁切、自動裁白邊、旋轉、調亮度對比，也能加箭頭、方框、編號、馬賽克、放大鏡等標註，以及文字或標誌浮水印。批次處理最多 30 張，每張須在 5 MB 以下。工具也能做長圖，拼圖最多放 12 張。圖片可輸出成 PNG、JPEG、WebP 或 AVIF。</p>
+<p><strong>4. 用 WordPress REST API 發文。</strong>登入方式是 WordPress 的「應用程式密碼」，網址必須是 HTTPS。圖片可以上傳到 WordPress 媒體庫，或用 FTP、FTPS、SFTP 傳到自己的圖床。除了文章，也能發布頁面和支援 REST 的自訂內容類型；分類、標籤、排程、精選圖片都能在程式裡設定。發布視窗有搜尋結果預覽和「發布前檢查」。要參考網站上的排版，可以手動讀取網站的公開樣式，再用「主題預覽」比較不同裝置寬度。Rank Math、Yoast 這類 SEO 欄位，要網站有開放 REST 寫入才能改。</p>
+<p><strong>5. 文章中心可以離線找舊文。</strong>使用已記住密碼的帳號手動同步後，網站上的文章會存成本機快取，可以離線全文搜尋，也能依狀態、分類、標籤與日期篩選。同步可選最近修改的 20、50、100 或 200 篇，文章也能做「完整同步」，最多抓 100 頁，每頁 100 篇。點一下選取文章，再按「預覽」就能查看。連線時可雙擊開啟編輯，改完再更新原文。離線時雙擊只會開啟預覽。只想改標題、摘要、代稱或日期，可以用「快速編輯」，確認後會直接更新網站。管理好幾個網站的人，還有「多站文章庫」可以跨站瀏覽、用行事曆調整排程。草稿很多時，可以用「文章整理器」離線跨站搜尋、加星號和標籤。<a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/CHANGELOG.md" target="_blank">官方更新紀錄</a>列出的開發端測試以 5,000 篇草稿進行，開啟時間由約 0.8 秒降到 0.3 秒，搜尋由約 1.5 秒降到 0.4 秒。</p>
+<p><strong>6. 草稿有自動儲存、版本歷史和備份。</strong>草稿存在本機的 SQLite 資料庫，停止打字後自動存檔（間隔可在設定調整），也能按 Ctrl+S 手動存。改壞了可以從版本歷史還原，程式異常關閉後可嘗試復原未儲存的內容，大型圖文可能超出復原空間。手動備份可以用 AES-256 加密，排程備份以未加密方式儲存。備份會還原到新資料夾，不會蓋掉目前的文章。換電腦可用「移轉精靈」搬資料，密碼和金鑰要另外重新設定。</p>
+<p><strong>7. 表格和寫作範本。</strong>表格可以拖曳調整欄寬列高、合併分割儲存格、設定框線和斑馬紋，貼上 Excel 的定位字元分隔資料時，表格會按需要增加儲存格，也能設定手機上要橫向捲動或縮到符合寬度。把整張舊表格複製到另一篇文章時，框線、底色和欄寬等設定會一起保留。另外內建提示、警告、優缺點、雙欄、下載、摘要六種區塊範本，以及軟體評測、教學等文章範本，自訂範本也能匯出分享。</p>
+<p><strong>8. 匯入舊稿、匯出成其他格式。</strong>舊版 Open Live Writer 的 .wpost 檔可以匯入成新草稿，原檔不會被改動。寫好的文章可以匯出成 HTML 或 Markdown（有本機圖片時會打包成 ZIP），也能透過列印視窗另存 PDF。</p>
+<p><img alt="二、Rust 重寫版有哪些功能（白話版）－Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器（圖 2）" title="Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器 4" src="https://image.pcrookie.com/2026/12/writer-rust-open-live-writer-evolution-rust-wordpress-20261225-03.png"></p>
+<div>
+<div>
+<p>✅ 優點</p>
+<ul>
+<li>以 WebView2 顯示文章，不再依賴舊 IE 引擎</li>
+<li>視覺編輯與 HTML 原始碼可以並排</li>
+<li>貼圖、裁切、浮水印、批次縮放不用另開軟體</li>
+<li>預設存成網站草稿，公開發布要再勾選確認</li>
+<li>有繁體中文介面和使用手冊，也有免安裝的可攜版</li>
+</ul></div>
+<div>
+<p>⚠️ 缺點</p>
+<ul>
+<li>公開測試版的介面和功能可能調整</li>
+<li>目前只有 Windows x64 版，只支援 WordPress</li>
+<li>程式尚未數位簽章</li>
+<li>不沿用 C# 版的帳號與設定，要重新設定</li>
+<li>草稿、版本歷史與網站網址沒有加密</li>
+</ul></div>
+</div>
+<div>
+💡 <strong>阿正老師點評：</strong>C# 版是「把老工具修到還能用」，Rust 版則是「照著老工具的寫作習慣重新蓋一套」。如果你常在編輯器裡被現代版型卡住，或想把貼圖、浮水印、發文都收在同一個程式裡，Rust 版值得先用測試網站試試看。
+</div>
+<hr>
+<h2>三、下載與安裝：三種檔案怎麼選</h2>
+<p>到 <a href="https://github.com/quicktop/OpenLiveWriterEvolution/releases" target="_blank">GitHub Releases</a> 找標題寫著「Writer Rust」、並標示為公開測試版（Pre-release）的那一筆，就是 Rust 版。同一個專案也會發布 C# 版，檔名開頭是 OpenLiveWriterEvolution-Portable，不要拿錯了。這次的公開測試版附上三種程式檔和一份校驗清單。</p>
+<div>
+<table>
+<thead>
+<tr>
+<th>檔名結尾</th>
+<th>是什麼</th>
+<th>適合誰</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>-setup.exe</td>
+<td>安裝版，裝在目前 Windows 使用者帳戶的 %LOCALAPPDATA%\Programs\WriterRust 底下，不會建立開始功能表捷徑</td>
+<td>只在自己這台電腦、目前的帳號使用</td>
+</tr>
+<tr>
+<td>-win-x64.zip</td>
+<td>一般 ZIP，解壓後執行 WriterRust.exe，資料存在預設位置</td>
+<td>不想跑安裝程式，但資料仍放在本機</td>
+</tr>
+<tr>
+<td>-portable.zip</td>
+<td>可攜版，資料存在程式旁邊的 Data 資料夾</td>
+<td>想放在隨身碟或固定資料夾，整包帶著走</td>
+</tr>
+<tr>
+<td>SHA256SUMS.txt</td>
+<td>校驗清單，用來核對下載檔是否完整</td>
+<td>每個人都建議核對一次</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>安裝前請先確認幾件事：</p>
+<ol>
+<li><strong>WebView2 Runtime</strong>：Rust 版需要 Microsoft Edge WebView2 Runtime。Windows 11 已內建。電腦缺少它時，程式會顯示中英文說明，並可直接開啟 Microsoft 下載頁。你也可以自行到<a href="https://developer.microsoft.com/microsoft-edge/webview2/" target="_blank">微軟 WebView2 官方頁面</a>下載。Writer Rust 的安裝程式不會幫你裝 WebView2。</li>
+<li><strong>安裝版另需 .NET Framework。</strong>準備執行 <code>-setup.exe</code> 的話，請先看<a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/FEATURES.md#下載與系統需求" target="_blank">手冊的系統需求</a>。兩種 ZIP 版解壓後可直接執行 <code>WriterRust.exe</code>。</li>
+<li><strong>核對雜湊值</strong>：在下載資料夾開啟 PowerShell，輸入 <code>Get-FileHash 檔名 -Algorithm SHA256</code>，把結果跟 SHA256SUMS.txt 裡同一個檔案的那一行比對。結果相符代表檔案和同一版本的官方校驗清單一致。發行者身分需要另外驗證。</li>
+<li><strong>可攜版要放在能寫入的資料夾</strong>：解壓到獨立、可寫入的資料夾，保留裡面的 portable.flag 檔案，不要直接在壓縮檔裡執行，也不要放在唯讀位置。要搬到別的地方，先關閉程式再複製整個資料夾。放在隨身碟使用時，請先關閉程式再拔除。如果不小心先拔掉，狀態列會請你接回原磁碟，接回後會自動儲存未存的內容。</li>
+<li><strong>程式還沒有數位簽章</strong>：執行從網路下載的未簽章程式時，Windows 可能會跳出安全性提醒。請從上面的 GitHub 專案頁下載，並核對雜湊值。</li>
+</ol>
+<p>打開程式後，到「設定 → 一般」就能切換成繁體中文介面。</p>
+<hr>
+<h2>四、第一次發文到 WordPress</h2>
+<p>Rust 版透過 WordPress 的 REST API 發文，使用「應用程式密碼」連線。如果網站已啟用這個功能，可到後台「使用者 → 個人資料」為 Writer Rust 建立專用密碼，日後可單獨撤銷。操作方式可參考 <a href="https://developer.wordpress.org/advanced-administration/security/application-passwords/" target="_blank">WordPress 官方說明</a>。</p>
+<p><img alt="四、第一次發文到 WordPress－Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器" title="Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器 5" src="https://image.pcrookie.com/2026/12/writer-rust-open-live-writer-evolution-rust-wordpress-20261225-04.png"></p>
+<ol>
+<li>開啟「設定… → 網站帳號」新增站台，輸入 WordPress 的安裝網址（必須是 HTTPS，例如 https://example.org/blog/）、使用者名稱和應用程式密碼，再按「測試連線」。測試只確認能不能連上，不會發文或上傳圖片。如果是網站主機或防火牆擋下連線（HTTP 403），程式會直接說明，不會當成密碼錯誤。</li>
+<li>按「新增文章」寫好標題和內文，按 Ctrl+S 儲存。在標題下方的文章屬性列選好網站、分類、標籤和排程，這一步只存在本機，還不會發布。</li>
+<li>按「發布…」，確認各欄位和圖片上傳的估算。</li>
+<li>圖片可傳到 WordPress 媒體庫。若要傳到自己的圖床，可選 FTP、FTPS 或 SFTP。一般 FTP 會以明文傳送帳密和圖片，建議改用 SFTP 或顯式 FTPS；用 SFTP 時要先比對並釘選主機指紋。請填好既有的上傳目錄，以及對應的 HTTPS 圖片網址。</li>
+<li>預設會存成網站上的<strong>草稿</strong>。要公開的話，選「公開發布」並勾選確認才會送出。</li>
+<li>本機草稿保有和網站文章的連結時，再按發布會更新原文章。請保留整個 Drafts 資料夾，讓程式保留這項連結。如果網站上的版本已經被改過，程式會先比對，讓你逐段選擇保留本機、網站或兩邊的內容。</li>
+</ol>
+<div>
+📢 勾選「記住密碼」後，密碼會用 Windows 的 DPAPI 加密保存。如果直接把可攜版資料夾搬到另一台電腦，可能要重新輸入密碼。
+</div>
+<hr>
+<h2>五、公開測試版注意事項</h2>
+<p>Rust 版目前還在公開測試，官方發布頁和說明文件寫了好幾條提醒。阿正老師把跟一般使用者最相關的整理在這裡，正式拿來寫重要文章前，請先看過一遍：</p>
+<div>
+⚠️ <strong>先備份、先用草稿測試</strong>
+<ul>
+<li>升級前先關閉所有 Rust 版視窗，備份整個草稿資料夾（一般版預設在 <code>%LOCALAPPDATA%\org.openlivewriter.evolution.rust\Drafts</code>，可攜版在程式旁的 <code>Data\Drafts</code>）。有自訂位置時，可從「設定 → 資料儲存位置」開啟目前的資料夾。</li>
+<li>如果從早期測試版升級，後續修改會寫入 SQLite 草稿資料庫。較早的程式可能無法讀取升級後的資料，請避免交替使用新舊版本。</li>
+<li>先發到網站草稿，確認排版和圖片都正常，再更新公開文章。</li>
+<li>就算只是存成網站草稿，已經上傳的圖片仍可能是公開的；文章發布失敗時，圖片也會留在伺服器上。</li>
+<li>送出後如果斷線、不確定有沒有成功，先用「核對發布結果（唯讀）」或到網站後台查看，再決定是否重送，避免多出一篇重複文章。如果上傳到 WordPress 媒體庫的結果不明，程式會暫停重送。若在媒體庫找到那張圖，可把它的公開 HTTPS 網址貼到「預先上傳圖片」，驗證後接回。</li>
+<li>在既有的 WordPress 表格區塊設定欄寬、儲存格底色，或在儲存格內再插入表格後，網站仍可正常顯示，但 WordPress 編輯器可能提示區塊含有未預期的內容。這類修改請先用文章副本測試。</li>
+<li>啟用「連結至原始圖片」時會一併上傳原圖，原圖可能含 EXIF 定位資訊。用馬賽克遮掉個資的截圖，本機保留的原圖仍是遮蔽前的樣子，分享前請確認輸出的檔案。</li>
+<li>草稿、版本歷史、帳號名稱和網址、網站快取和排程備份都沒有加密，共用電腦時要注意。</li>
+<li>程式預設關閉版本檢查。想知道有沒有更新，可以在程式裡手動檢查，或開啟自動檢查。</li>
+</ul>
+</div>
+<p>依 2026-12-24 的發布說明，開發端已在真實的 WordPress 測試站完成發布、更新與復原測試。專案公開的<a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/tests/live-wordpress/run.mjs" target="_blank">實站測試腳本</a>包含公開、私密與排程發布、網站版本被改過時的阻擋與合併、發布回應遺失後的核對與接回、避免圖片重複上傳，以及 WordPress 區塊文章的匯入與更新。這組測試沒有涵蓋 FTP、FTPS 和 SFTP 上傳。要把圖片傳到自己的圖床，請先在測試網站確認。</p>
+<p>另外，目前只有 Windows x64 版。官方文件提到 macOS 版可以共用編輯器、資料庫、圖片處理和 WordPress 相關的程式，但帳密保存、螢幕擷取等 Windows 專屬部分還要另外改寫，也還需要測試輸入法、貼圖和列印，目前沒有公布時程。</p>
+<hr>
+<h2>六、C# 版和 Rust 版比一比</h2>
+<p>兩個版本目前會同時存在。阿正老師把主要差異整理成下表，方便大家決定要用哪一個。想看逐項功能對照，可以參考專案的<a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/docs/Writer-Rust-vs-Classic.zh-TW.md" target="_blank">新舊版詳細功能比較</a>。該表以 2026-12-17 的公開測試版為準，舊表格編輯的更新請看本文第二節。</p>
+<div>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>C# 版（Open Live Writer Evolution）</th>
+<th>Rust 版（Writer Rust）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>程式來源</td>
+<td>修改原本的 Open Live Writer</td>
+<td>用 Rust 從頭重寫</td>
+</tr>
+<tr>
+<td>顯示文章的引擎</td>
+<td>預設使用 IE 模式（MSHTML），WebView2 為實驗性選項</td>
+<td>WebView2</td>
+</tr>
+<tr>
+<td>發布狀態</td>
+<td>GitHub 上標為 Latest 的發行版</td>
+<td>公開測試版</td>
+</tr>
+<tr>
+<td>下載形式</td>
+<td>免安裝版（x86，分繁中、英文兩包）</td>
+<td>安裝版、一般 ZIP、可攜版（x64，同一包可切換語言）</td>
+</tr>
+<tr>
+<td>發文方式</td>
+<td>可繼續使用 XML-RPC 帳號，也可新增 WordPress REST 帳號</td>
+<td>WordPress REST API（應用程式密碼）</td>
+</tr>
+<tr>
+<td>帳號與設定</td>
+<td>部落格帳號設定存在 Windows 登錄檔</td>
+<td>獨立管理，不沿用 C# 版；可匯入 .wpost 成新草稿</td>
+</tr>
+<tr>
+<td>適合誰</td>
+<td>習慣原本 Open Live Writer 操作、想沿用原本的部落格帳號設定</td>
+<td>想用 WebView2 做日常編輯、願意先在測試網站試用</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+<h2>七、Writer Rust 和同類寫作、發文工具比一比</h2>
+<p>專案在 GitHub 上整理了一份<a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/docs/Writer-Rust-vs-Alternatives.zh-TW.md" target="_blank">同類產品與費用比較</a>。下表列出六套工具的平台、費用和 WordPress 發文方式。手機上可以左右滑動看完整表格。</p>
+<div>
+<table>
+<thead>
+<tr>
+<th>產品</th>
+<th>適用平台</th>
+<th>費用（美元）</th>
+<th>WordPress 發文</th>
+<th>主要差異</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Writer Rust</strong></td>
+<td>Windows x64</td>
+<td>免費，開放原始碼</td>
+<td>REST API，可從文章中心開啟舊文、更新原文</td>
+<td>內建圖片標註與浮水印、多站管理；公開測試版，程式未簽章</td>
+</tr>
+<tr>
+<td><strong>Open Live Writer Evolution（C# 版）</strong></td>
+<td>Windows（x86 程式）</td>
+<td>免費，開放原始碼</td>
+<td>可沿用 XML-RPC，也能新增 REST 帳號管理網站舊文</td>
+<td>可直接開存 .wpost，延續傳統外掛流程</td>
+</tr>
+<tr>
+<td><strong>MarsEdit</strong></td>
+<td>macOS 10.15.4 以上</td>
+<td>單人授權 $59.95，家庭版 $89.95（同戶最多 5 人），可試用</td>
+<td>可直接發文，能下載網站舊文再修改發布</td>
+<td>也支援 Micro.blog、Tumblr、Movable Type 等部落格</td>
+</tr>
+<tr>
+<td><strong>Ulysses</strong></td>
+<td>Mac、iPad、iPhone</td>
+<td>訂閱制，$39.99／年或 $5.99／月</td>
+<td>可送草稿或公開發布，能更新由 Ulysses 發布過的文章</td>
+<td>可匯出 DOCX、EPUB、PDF，也可發到 Ghost 或 Micro.blog。Medium 須使用既有權杖</td>
+</tr>
+<tr>
+<td><strong>iA Writer</strong></td>
+<td>Windows 10 以上、Mac、iPhone、iPad</td>
+<td>分平台買斷：Windows $39.99、Mac $49.99、iPhone／iPad 共用 $19.99（美國 App Store）</td>
+<td>Mac、iPhone、iPad 可送出新草稿。Windows 版可複製 HTML，再貼到網站後台</td>
+<td>以 Markdown 檔案寫作為主</td>
+</tr>
+<tr>
+<td><strong>BlogJet</strong></td>
+<td>Windows</td>
+<td>官方訂購頁目前暫停，查不到現價</td>
+<td>官網列有 WordPress 發布</td>
+<td>官網列有舊文快取與搜尋功能，與目前的 WordPress 網站是否相容仍待確認</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>※ 費用為各家官方頁面列出的美元價格，2026-12-17 查價，不含稅金、升級費和教育優惠。地區商店價格可能不同，購買前請以結帳頁為準。功能差異依專案比較文件與各家官方說明整理。</p>
+<p>如果你用 Windows，想直接從桌面程式開啟 WordPress 舊文，這六套裡可先用 Writer Rust 在測試站試編一篇。已經在用 XML-RPC、舊外掛或需要回存 .wpost 的話，可以繼續用 C# 版。手上有 BlogJet 的讀者，可以先確認它還能否連上自己的網站。</p>
+<hr>
+<h2>八、阿正老師的總結</h2>
+<p>如果你常要一邊改 HTML、一邊看文章版面，可以先用 Writer Rust 的「並排」模式試編一篇舊文副本，再存成網站草稿檢查圖片和排版。</p>
+<div>
+<p>🔖 要沿用原本的發文帳號、舊外掛或 .wpost 草稿</p>
+<p>→ <strong>C# 版 Open Live Writer Evolution</strong>。可以沿用原來的流程，也能直接開啟和儲存 .wpost。</p>
+</div>
+<div>
+<p>🔖 版型常在編輯器裡跑掉，或想把圖片處理也交給同一個程式</p>
+<p>→ <strong>Writer Rust</strong>。先下載可攜版，搭配測試網站或網站草稿試用。</p>
+</div>
+<div>
+<p>🔖 遇到問題或有功能建議</p>
+<p>→ 到 <a href="https://github.com/quicktop/OpenLiveWriterEvolution/issues" target="_blank">GitHub 回報頁面</a>開 Issue，附上重現問題的操作步驟和畫面。</p>
+</div>
+<div>
+<p>📌 Writer Rust 公開測試中，歡迎一起來試</p>
+<p>使用 Writer Rust 公開測試版編輯舊文時，先備份，再存成網站草稿確認排版。想了解這個專案一開始為什麼要做，可以回頭看 <a href="https://pcrookie.com/open-live-writer-evolution/" target="_blank">Open Live Writer Evolution 的介紹</a>；想直接動手，就到 <a href="https://github.com/quicktop/OpenLiveWriterEvolution/releases" target="_blank">GitHub Releases</a> 下載公開測試版。功能細節可以查 <a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/FEATURES.md" target="_blank">Writer Rust 使用手冊</a>，遇到問題可以到 <a href="https://github.com/quicktop/OpenLiveWriterEvolution/issues" target="_blank">GitHub 回報問題</a>。</p>
+<p>你最希望 Rust 版接下來加上什麼功能呢？歡迎在下面留言跟阿正老師分享！😊</p>
+</div>]]>
+    </itunes:summary>
+    <description>
+      <![CDATA[<div>
+<div aria-label="廣告">
+<div>廣告</div>
+</div></div>
+<img fifu-featured="1" post-id="8807" alt="Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器" title="Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器" src="https://image.pcrookie.com/2026/12/open-live-writer-evolution-rust/open-live-writer-evolution-rust-cover.png">
+<p>2026 年 6 月，阿正老師分享了自己的第一個 GitHub 公開專案 <a href="https://pcrookie.com/open-live-writer-evolution/" target="_blank">Open Live Writer Evolution</a>，延續多年未在 GitHub 推出正式版的部落格寫作軟體 Open Live Writer，改善 WordPress 版型的顯示。那一版的做法是在原本的 C# 程式上「修」，把內建的 IE 引擎切到較新的相容模式。</p>
+<p>C# 版預設仍用 IE 相容模式顯示文章。阿正老師這次用 Rust 從頭寫了一套新的編輯器，叫做 <strong>Writer Rust</strong>（完整名稱 Open Live Writer Evolution Rust），2026 年 12 月首次在 GitHub 公開測試。</p>
+<p>這篇就來介紹 Rust 重寫版跟原本的 C# 版差在哪、有哪些功能、三種下載檔怎麼選，以及測試階段要注意的事。目前提供公開測試版，下載時請以 GitHub 發布頁的標示為準。</p>
+<p>Writer Rust 是阿正老師自己開發的程式，本文原有的操作方式與畫面來自阿正老師實際使用。這次補充的功能與限制依官方文件整理。</p>
+<hr>
+<div>
+<p>📋 文章目錄</p>
+<ol>
+<li><a href="#what">Writer Rust 是什麼？跟原本的 C# 版是什麼關係</a></li>
+<li><a href="#features">Rust 重寫版有哪些功能（白話版）</a></li>
+<li><a href="#download">下載與安裝：三種檔案怎麼選</a></li>
+<li><a href="#publish">第一次發文到 WordPress</a></li>
+<li><a href="#notes">公開測試版注意事項</a></li>
+<li><a href="#compare">C# 版和 Rust 版比一比</a></li>
+<li><a href="#alternatives">Writer Rust 和同類寫作、發文工具比一比</a></li>
+<li><a href="#summary">阿正老師的總結</a></li>
+</ol>
+</div>
+<hr>
+<h2>一、Writer Rust 是什麼？跟原本的 C# 版是什麼關係</h2>
+<p>Writer Rust 是 Open Live Writer Evolution 專案裡一套<strong>獨立的新程式</strong>，不是 C# 版的更新檔。它保留「離線寫好、一鍵發到 WordPress」的使用方式，但程式整個重寫：後端用 Rust，介面用 Tauri 加上 React 打造，編輯區用 Tiptap（視覺編輯）與 CodeMirror（HTML 原始碼）。</p>
+<p>對一般使用者來說，最有感的差別在「用什麼顯示文章」。C# 版預設還是用 Windows 內建的舊 IE 引擎（MSHTML），WebView2 是實驗性選項。Rust 版直接用 Microsoft Edge WebView2，以和 Edge 同系的 Chromium 引擎顯示文章。</p>
+<p>兩個版本是分開的：Rust 版不會沿用 C# 版的帳號和設定，只有在你指定時才會讀取 C# 版的 .wpost 草稿，而且是匯入成一篇新草稿。如果還要沿用原本的發文帳號或舊外掛，可以保留 C# 版。</p>
+<p><img alt="一、Writer Rust 是什麼？跟原本的 C# 版是什麼關係－Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器" title="Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器 2" src="https://image.pcrookie.com/2026/12/writer-rust-open-live-writer-evolution-rust-wordpress-20261225-01.png"></p>
+<table>
+<tbody><tr>
+<td>官方網站</td>
+<td><a href="https://github.com/quicktop/OpenLiveWriterEvolution" target="_blank">github.com/quicktop/OpenLiveWriterEvolution</a></td>
+</tr>
+<tr>
+<td>最新版本</td>
+<td>公開測試版（下載檔以 <a href="https://github.com/quicktop/OpenLiveWriterEvolution/releases" target="_blank">GitHub Releases</a> 標示為準）</td>
+</tr>
+<tr>
+<td>支援系統</td>
+<td>Windows（x64），需要 Microsoft Edge WebView2 Runtime</td>
+</tr>
+<tr>
+<td>費用</td>
+<td>免費下載，原始碼公開在 GitHub</td>
+</tr>
+<tr>
+<td>繁體中文介面</td>
+<td>✅ 支援（「設定 → 一般」可切換繁體中文／English）</td>
+</tr>
+<tr>
+<td>支援部落格</td>
+<td>WordPress（網站需開放標準的 REST API）</td>
+</tr>
+<tr>
+<td>使用手冊</td>
+<td><a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/FEATURES.md" target="_blank">繁體中文版</a>／<a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/FEATURES.en.md" target="_blank">English</a>（GitHub 上的功能介紹與完整功能列表）</td>
+</tr>
+<tr>
+<td>軟體下載</td>
+<td>[<a href="https://github.com/quicktop/OpenLiveWriterEvolution/releases" target="_blank">GitHub 下載</a>]（選檔名開頭為 WriterRust 的公開測試版）</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>二、Rust 重寫版有哪些功能（白話版）</h2>
+<p>Writer Rust 在 GitHub 上附了一份<a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/FEATURES.md" target="_blank">繁體中文使用手冊</a>（另有 <a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/FEATURES.en.md" target="_blank">English 版</a>），裡面有完整功能列表和使用限制。下面挑八項，從怎麼編輯、貼圖講到發文與備份。</p>
+<p><img alt="二、Rust 重寫版有哪些功能（白話版）－Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器" title="Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器 3" src="https://image.pcrookie.com/2026/12/writer-rust-open-live-writer-evolution-rust-wordpress-20261225-02.png"></p>
+<p><strong>1. 四種編輯模式。</strong>平常用「編輯」直接排版，要改 HTML 就切到「原始碼」，也能單看「預覽」，或用「並排」同時看 HTML 和預覽。切換時會保留閱讀位置。很長的單行 HTML 可以分行顯示，顯示用的縮排不會寫進草稿。想確認文章裡的連結，在編輯區對連結按右鍵，選「開啟超連結」就會用預設瀏覽器打開。「原始碼工具」另外提供語法檢查、重新縮排、可用正規表示式的尋找取代，以及 HTML 與 Markdown 的轉換預覽。</p>
+<p><strong>2. 可編輯舊文章的版面區塊。</strong>沒有動到的 HTML 和 Gutenberg 區塊會盡量保留原樣。程式無法安全轉換的部分會變成「保留區塊」，雙擊就能改那一段 HTML，旁邊有不執行指令碼、不連網的隔離預覽。DIV、Grid、Flex 這類版面區塊裡的文字可以直接編輯，相容的舊表格和 WordPress 表格也能直接改。各列欄數不同的舊表格，以及表格裡再放表格的巢狀表格，現在也能在視覺編輯器修改。內層表格要直接放在儲存格內，最多支援 8 層。儲存格互相重疊的表格、超出支援範圍的巢狀表格和部分複雜 HTML，仍要改原始碼。</p>
+<p>如果文章是用 WordPress 區塊編輯器寫的，裡面的一般清單、引言和圖片可以直接修改。含有編輯器不認識設定的區塊仍會受保護，要改就得編輯那一段 HTML。在這類文章新增清單、引言、程式碼、分隔線、圖片或表格，存檔時會寫成 WordPress 的對應區塊。沒有對應區塊的內容會存成「自訂 HTML」，例如設定了欄寬或儲存格底色的新表格。清單或引言內含表格或受保護的區塊時，重新開啟後只能改 HTML。清單內含嵌入影片時，存檔仍會缺少清單的區塊標記。</p>
+<p><strong>3. 圖片工具直接內建。</strong>可插入 PNG、JPEG、GIF、WebP 圖片（單張 12 MB 以下），在內文按 Ctrl+V 就能貼上剪貼簿圖片，程式會把圖片存成附件檔案，原始碼只放相對路徑。內建螢幕擷取，可抓整個畫面、選取範圍或指定視窗。雙擊圖片會開啟圖片編輯器，可以裁切、自動裁白邊、旋轉、調亮度對比，也能加箭頭、方框、編號、馬賽克、放大鏡等標註，以及文字或標誌浮水印。批次處理最多 30 張，每張須在 5 MB 以下。工具也能做長圖，拼圖最多放 12 張。圖片可輸出成 PNG、JPEG、WebP 或 AVIF。</p>
+<p><strong>4. 用 WordPress REST API 發文。</strong>登入方式是 WordPress 的「應用程式密碼」，網址必須是 HTTPS。圖片可以上傳到 WordPress 媒體庫，或用 FTP、FTPS、SFTP 傳到自己的圖床。除了文章，也能發布頁面和支援 REST 的自訂內容類型；分類、標籤、排程、精選圖片都能在程式裡設定。發布視窗有搜尋結果預覽和「發布前檢查」。要參考網站上的排版，可以手動讀取網站的公開樣式，再用「主題預覽」比較不同裝置寬度。Rank Math、Yoast 這類 SEO 欄位，要網站有開放 REST 寫入才能改。</p>
+<p><strong>5. 文章中心可以離線找舊文。</strong>使用已記住密碼的帳號手動同步後，網站上的文章會存成本機快取，可以離線全文搜尋，也能依狀態、分類、標籤與日期篩選。同步可選最近修改的 20、50、100 或 200 篇，文章也能做「完整同步」，最多抓 100 頁，每頁 100 篇。點一下選取文章，再按「預覽」就能查看。連線時可雙擊開啟編輯，改完再更新原文。離線時雙擊只會開啟預覽。只想改標題、摘要、代稱或日期，可以用「快速編輯」，確認後會直接更新網站。管理好幾個網站的人，還有「多站文章庫」可以跨站瀏覽、用行事曆調整排程。草稿很多時，可以用「文章整理器」離線跨站搜尋、加星號和標籤。<a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/CHANGELOG.md" target="_blank">官方更新紀錄</a>列出的開發端測試以 5,000 篇草稿進行，開啟時間由約 0.8 秒降到 0.3 秒，搜尋由約 1.5 秒降到 0.4 秒。</p>
+<p><strong>6. 草稿有自動儲存、版本歷史和備份。</strong>草稿存在本機的 SQLite 資料庫，停止打字後自動存檔（間隔可在設定調整），也能按 Ctrl+S 手動存。改壞了可以從版本歷史還原，程式異常關閉後可嘗試復原未儲存的內容，大型圖文可能超出復原空間。手動備份可以用 AES-256 加密，排程備份以未加密方式儲存。備份會還原到新資料夾，不會蓋掉目前的文章。換電腦可用「移轉精靈」搬資料，密碼和金鑰要另外重新設定。</p>
+<p><strong>7. 表格和寫作範本。</strong>表格可以拖曳調整欄寬列高、合併分割儲存格、設定框線和斑馬紋，貼上 Excel 的定位字元分隔資料時，表格會按需要增加儲存格，也能設定手機上要橫向捲動或縮到符合寬度。把整張舊表格複製到另一篇文章時，框線、底色和欄寬等設定會一起保留。另外內建提示、警告、優缺點、雙欄、下載、摘要六種區塊範本，以及軟體評測、教學等文章範本，自訂範本也能匯出分享。</p>
+<p><strong>8. 匯入舊稿、匯出成其他格式。</strong>舊版 Open Live Writer 的 .wpost 檔可以匯入成新草稿，原檔不會被改動。寫好的文章可以匯出成 HTML 或 Markdown（有本機圖片時會打包成 ZIP），也能透過列印視窗另存 PDF。</p>
+<p><img alt="二、Rust 重寫版有哪些功能（白話版）－Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器（圖 2）" title="Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器 4" src="https://image.pcrookie.com/2026/12/writer-rust-open-live-writer-evolution-rust-wordpress-20261225-03.png"></p>
+<div>
+<div>
+<p>✅ 優點</p>
+<ul>
+<li>以 WebView2 顯示文章，不再依賴舊 IE 引擎</li>
+<li>視覺編輯與 HTML 原始碼可以並排</li>
+<li>貼圖、裁切、浮水印、批次縮放不用另開軟體</li>
+<li>預設存成網站草稿，公開發布要再勾選確認</li>
+<li>有繁體中文介面和使用手冊，也有免安裝的可攜版</li>
+</ul></div>
+<div>
+<p>⚠️ 缺點</p>
+<ul>
+<li>公開測試版的介面和功能可能調整</li>
+<li>目前只有 Windows x64 版，只支援 WordPress</li>
+<li>程式尚未數位簽章</li>
+<li>不沿用 C# 版的帳號與設定，要重新設定</li>
+<li>草稿、版本歷史與網站網址沒有加密</li>
+</ul></div>
+</div>
+<div>
+💡 <strong>阿正老師點評：</strong>C# 版是「把老工具修到還能用」，Rust 版則是「照著老工具的寫作習慣重新蓋一套」。如果你常在編輯器裡被現代版型卡住，或想把貼圖、浮水印、發文都收在同一個程式裡，Rust 版值得先用測試網站試試看。
+</div>
+<hr>
+<h2>三、下載與安裝：三種檔案怎麼選</h2>
+<p>到 <a href="https://github.com/quicktop/OpenLiveWriterEvolution/releases" target="_blank">GitHub Releases</a> 找標題寫著「Writer Rust」、並標示為公開測試版（Pre-release）的那一筆，就是 Rust 版。同一個專案也會發布 C# 版，檔名開頭是 OpenLiveWriterEvolution-Portable，不要拿錯了。這次的公開測試版附上三種程式檔和一份校驗清單。</p>
+<div>
+<table>
+<thead>
+<tr>
+<th>檔名結尾</th>
+<th>是什麼</th>
+<th>適合誰</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>-setup.exe</td>
+<td>安裝版，裝在目前 Windows 使用者帳戶的 %LOCALAPPDATA%\Programs\WriterRust 底下，不會建立開始功能表捷徑</td>
+<td>只在自己這台電腦、目前的帳號使用</td>
+</tr>
+<tr>
+<td>-win-x64.zip</td>
+<td>一般 ZIP，解壓後執行 WriterRust.exe，資料存在預設位置</td>
+<td>不想跑安裝程式，但資料仍放在本機</td>
+</tr>
+<tr>
+<td>-portable.zip</td>
+<td>可攜版，資料存在程式旁邊的 Data 資料夾</td>
+<td>想放在隨身碟或固定資料夾，整包帶著走</td>
+</tr>
+<tr>
+<td>SHA256SUMS.txt</td>
+<td>校驗清單，用來核對下載檔是否完整</td>
+<td>每個人都建議核對一次</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>安裝前請先確認幾件事：</p>
+<ol>
+<li><strong>WebView2 Runtime</strong>：Rust 版需要 Microsoft Edge WebView2 Runtime。Windows 11 已內建。電腦缺少它時，程式會顯示中英文說明，並可直接開啟 Microsoft 下載頁。你也可以自行到<a href="https://developer.microsoft.com/microsoft-edge/webview2/" target="_blank">微軟 WebView2 官方頁面</a>下載。Writer Rust 的安裝程式不會幫你裝 WebView2。</li>
+<li><strong>安裝版另需 .NET Framework。</strong>準備執行 <code>-setup.exe</code> 的話，請先看<a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/FEATURES.md#下載與系統需求" target="_blank">手冊的系統需求</a>。兩種 ZIP 版解壓後可直接執行 <code>WriterRust.exe</code>。</li>
+<li><strong>核對雜湊值</strong>：在下載資料夾開啟 PowerShell，輸入 <code>Get-FileHash 檔名 -Algorithm SHA256</code>，把結果跟 SHA256SUMS.txt 裡同一個檔案的那一行比對。結果相符代表檔案和同一版本的官方校驗清單一致。發行者身分需要另外驗證。</li>
+<li><strong>可攜版要放在能寫入的資料夾</strong>：解壓到獨立、可寫入的資料夾，保留裡面的 portable.flag 檔案，不要直接在壓縮檔裡執行，也不要放在唯讀位置。要搬到別的地方，先關閉程式再複製整個資料夾。放在隨身碟使用時，請先關閉程式再拔除。如果不小心先拔掉，狀態列會請你接回原磁碟，接回後會自動儲存未存的內容。</li>
+<li><strong>程式還沒有數位簽章</strong>：執行從網路下載的未簽章程式時，Windows 可能會跳出安全性提醒。請從上面的 GitHub 專案頁下載，並核對雜湊值。</li>
+</ol>
+<p>打開程式後，到「設定 → 一般」就能切換成繁體中文介面。</p>
+<hr>
+<h2>四、第一次發文到 WordPress</h2>
+<p>Rust 版透過 WordPress 的 REST API 發文，使用「應用程式密碼」連線。如果網站已啟用這個功能，可到後台「使用者 → 個人資料」為 Writer Rust 建立專用密碼，日後可單獨撤銷。操作方式可參考 <a href="https://developer.wordpress.org/advanced-administration/security/application-passwords/" target="_blank">WordPress 官方說明</a>。</p>
+<p><img alt="四、第一次發文到 WordPress－Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器" title="Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器 5" src="https://image.pcrookie.com/2026/12/writer-rust-open-live-writer-evolution-rust-wordpress-20261225-04.png"></p>
+<ol>
+<li>開啟「設定… → 網站帳號」新增站台，輸入 WordPress 的安裝網址（必須是 HTTPS，例如 https://example.org/blog/）、使用者名稱和應用程式密碼，再按「測試連線」。測試只確認能不能連上，不會發文或上傳圖片。如果是網站主機或防火牆擋下連線（HTTP 403），程式會直接說明，不會當成密碼錯誤。</li>
+<li>按「新增文章」寫好標題和內文，按 Ctrl+S 儲存。在標題下方的文章屬性列選好網站、分類、標籤和排程，這一步只存在本機，還不會發布。</li>
+<li>按「發布…」，確認各欄位和圖片上傳的估算。</li>
+<li>圖片可傳到 WordPress 媒體庫。若要傳到自己的圖床，可選 FTP、FTPS 或 SFTP。一般 FTP 會以明文傳送帳密和圖片，建議改用 SFTP 或顯式 FTPS；用 SFTP 時要先比對並釘選主機指紋。請填好既有的上傳目錄，以及對應的 HTTPS 圖片網址。</li>
+<li>預設會存成網站上的<strong>草稿</strong>。要公開的話，選「公開發布」並勾選確認才會送出。</li>
+<li>本機草稿保有和網站文章的連結時，再按發布會更新原文章。請保留整個 Drafts 資料夾，讓程式保留這項連結。如果網站上的版本已經被改過，程式會先比對，讓你逐段選擇保留本機、網站或兩邊的內容。</li>
+</ol>
+<div>
+📢 勾選「記住密碼」後，密碼會用 Windows 的 DPAPI 加密保存。如果直接把可攜版資料夾搬到另一台電腦，可能要重新輸入密碼。
+</div>
+<hr>
+<h2>五、公開測試版注意事項</h2>
+<p>Rust 版目前還在公開測試，官方發布頁和說明文件寫了好幾條提醒。阿正老師把跟一般使用者最相關的整理在這裡，正式拿來寫重要文章前，請先看過一遍：</p>
+<div>
+⚠️ <strong>先備份、先用草稿測試</strong>
+<ul>
+<li>升級前先關閉所有 Rust 版視窗，備份整個草稿資料夾（一般版預設在 <code>%LOCALAPPDATA%\org.openlivewriter.evolution.rust\Drafts</code>，可攜版在程式旁的 <code>Data\Drafts</code>）。有自訂位置時，可從「設定 → 資料儲存位置」開啟目前的資料夾。</li>
+<li>如果從早期測試版升級，後續修改會寫入 SQLite 草稿資料庫。較早的程式可能無法讀取升級後的資料，請避免交替使用新舊版本。</li>
+<li>先發到網站草稿，確認排版和圖片都正常，再更新公開文章。</li>
+<li>就算只是存成網站草稿，已經上傳的圖片仍可能是公開的；文章發布失敗時，圖片也會留在伺服器上。</li>
+<li>送出後如果斷線、不確定有沒有成功，先用「核對發布結果（唯讀）」或到網站後台查看，再決定是否重送，避免多出一篇重複文章。如果上傳到 WordPress 媒體庫的結果不明，程式會暫停重送。若在媒體庫找到那張圖，可把它的公開 HTTPS 網址貼到「預先上傳圖片」，驗證後接回。</li>
+<li>在既有的 WordPress 表格區塊設定欄寬、儲存格底色，或在儲存格內再插入表格後，網站仍可正常顯示，但 WordPress 編輯器可能提示區塊含有未預期的內容。這類修改請先用文章副本測試。</li>
+<li>啟用「連結至原始圖片」時會一併上傳原圖，原圖可能含 EXIF 定位資訊。用馬賽克遮掉個資的截圖，本機保留的原圖仍是遮蔽前的樣子，分享前請確認輸出的檔案。</li>
+<li>草稿、版本歷史、帳號名稱和網址、網站快取和排程備份都沒有加密，共用電腦時要注意。</li>
+<li>程式預設關閉版本檢查。想知道有沒有更新，可以在程式裡手動檢查，或開啟自動檢查。</li>
+</ul>
+</div>
+<p>依 2026-12-24 的發布說明，開發端已在真實的 WordPress 測試站完成發布、更新與復原測試。專案公開的<a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/tests/live-wordpress/run.mjs" target="_blank">實站測試腳本</a>包含公開、私密與排程發布、網站版本被改過時的阻擋與合併、發布回應遺失後的核對與接回、避免圖片重複上傳，以及 WordPress 區塊文章的匯入與更新。這組測試沒有涵蓋 FTP、FTPS 和 SFTP 上傳。要把圖片傳到自己的圖床，請先在測試網站確認。</p>
+<p>另外，目前只有 Windows x64 版。官方文件提到 macOS 版可以共用編輯器、資料庫、圖片處理和 WordPress 相關的程式，但帳密保存、螢幕擷取等 Windows 專屬部分還要另外改寫，也還需要測試輸入法、貼圖和列印，目前沒有公布時程。</p>
+<hr>
+<h2>六、C# 版和 Rust 版比一比</h2>
+<p>兩個版本目前會同時存在。阿正老師把主要差異整理成下表，方便大家決定要用哪一個。想看逐項功能對照，可以參考專案的<a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/docs/Writer-Rust-vs-Classic.zh-TW.md" target="_blank">新舊版詳細功能比較</a>。該表以 2026-12-17 的公開測試版為準，舊表格編輯的更新請看本文第二節。</p>
+<div>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>C# 版（Open Live Writer Evolution）</th>
+<th>Rust 版（Writer Rust）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>程式來源</td>
+<td>修改原本的 Open Live Writer</td>
+<td>用 Rust 從頭重寫</td>
+</tr>
+<tr>
+<td>顯示文章的引擎</td>
+<td>預設使用 IE 模式（MSHTML），WebView2 為實驗性選項</td>
+<td>WebView2</td>
+</tr>
+<tr>
+<td>發布狀態</td>
+<td>GitHub 上標為 Latest 的發行版</td>
+<td>公開測試版</td>
+</tr>
+<tr>
+<td>下載形式</td>
+<td>免安裝版（x86，分繁中、英文兩包）</td>
+<td>安裝版、一般 ZIP、可攜版（x64，同一包可切換語言）</td>
+</tr>
+<tr>
+<td>發文方式</td>
+<td>可繼續使用 XML-RPC 帳號，也可新增 WordPress REST 帳號</td>
+<td>WordPress REST API（應用程式密碼）</td>
+</tr>
+<tr>
+<td>帳號與設定</td>
+<td>部落格帳號設定存在 Windows 登錄檔</td>
+<td>獨立管理，不沿用 C# 版；可匯入 .wpost 成新草稿</td>
+</tr>
+<tr>
+<td>適合誰</td>
+<td>習慣原本 Open Live Writer 操作、想沿用原本的部落格帳號設定</td>
+<td>想用 WebView2 做日常編輯、願意先在測試網站試用</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+<h2>七、Writer Rust 和同類寫作、發文工具比一比</h2>
+<p>專案在 GitHub 上整理了一份<a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/docs/Writer-Rust-vs-Alternatives.zh-TW.md" target="_blank">同類產品與費用比較</a>。下表列出六套工具的平台、費用和 WordPress 發文方式。手機上可以左右滑動看完整表格。</p>
+<div>
+<table>
+<thead>
+<tr>
+<th>產品</th>
+<th>適用平台</th>
+<th>費用（美元）</th>
+<th>WordPress 發文</th>
+<th>主要差異</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Writer Rust</strong></td>
+<td>Windows x64</td>
+<td>免費，開放原始碼</td>
+<td>REST API，可從文章中心開啟舊文、更新原文</td>
+<td>內建圖片標註與浮水印、多站管理；公開測試版，程式未簽章</td>
+</tr>
+<tr>
+<td><strong>Open Live Writer Evolution（C# 版）</strong></td>
+<td>Windows（x86 程式）</td>
+<td>免費，開放原始碼</td>
+<td>可沿用 XML-RPC，也能新增 REST 帳號管理網站舊文</td>
+<td>可直接開存 .wpost，延續傳統外掛流程</td>
+</tr>
+<tr>
+<td><strong>MarsEdit</strong></td>
+<td>macOS 10.15.4 以上</td>
+<td>單人授權 $59.95，家庭版 $89.95（同戶最多 5 人），可試用</td>
+<td>可直接發文，能下載網站舊文再修改發布</td>
+<td>也支援 Micro.blog、Tumblr、Movable Type 等部落格</td>
+</tr>
+<tr>
+<td><strong>Ulysses</strong></td>
+<td>Mac、iPad、iPhone</td>
+<td>訂閱制，$39.99／年或 $5.99／月</td>
+<td>可送草稿或公開發布，能更新由 Ulysses 發布過的文章</td>
+<td>可匯出 DOCX、EPUB、PDF，也可發到 Ghost 或 Micro.blog。Medium 須使用既有權杖</td>
+</tr>
+<tr>
+<td><strong>iA Writer</strong></td>
+<td>Windows 10 以上、Mac、iPhone、iPad</td>
+<td>分平台買斷：Windows $39.99、Mac $49.99、iPhone／iPad 共用 $19.99（美國 App Store）</td>
+<td>Mac、iPhone、iPad 可送出新草稿。Windows 版可複製 HTML，再貼到網站後台</td>
+<td>以 Markdown 檔案寫作為主</td>
+</tr>
+<tr>
+<td><strong>BlogJet</strong></td>
+<td>Windows</td>
+<td>官方訂購頁目前暫停，查不到現價</td>
+<td>官網列有 WordPress 發布</td>
+<td>官網列有舊文快取與搜尋功能，與目前的 WordPress 網站是否相容仍待確認</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>※ 費用為各家官方頁面列出的美元價格，2026-12-17 查價，不含稅金、升級費和教育優惠。地區商店價格可能不同，購買前請以結帳頁為準。功能差異依專案比較文件與各家官方說明整理。</p>
+<p>如果你用 Windows，想直接從桌面程式開啟 WordPress 舊文，這六套裡可先用 Writer Rust 在測試站試編一篇。已經在用 XML-RPC、舊外掛或需要回存 .wpost 的話，可以繼續用 C# 版。手上有 BlogJet 的讀者，可以先確認它還能否連上自己的網站。</p>
+<hr>
+<h2>八、阿正老師的總結</h2>
+<p>如果你常要一邊改 HTML、一邊看文章版面，可以先用 Writer Rust 的「並排」模式試編一篇舊文副本，再存成網站草稿檢查圖片和排版。</p>
+<div>
+<p>🔖 要沿用原本的發文帳號、舊外掛或 .wpost 草稿</p>
+<p>→ <strong>C# 版 Open Live Writer Evolution</strong>。可以沿用原來的流程，也能直接開啟和儲存 .wpost。</p>
+</div>
+<div>
+<p>🔖 版型常在編輯器裡跑掉，或想把圖片處理也交給同一個程式</p>
+<p>→ <strong>Writer Rust</strong>。先下載可攜版，搭配測試網站或網站草稿試用。</p>
+</div>
+<div>
+<p>🔖 遇到問題或有功能建議</p>
+<p>→ 到 <a href="https://github.com/quicktop/OpenLiveWriterEvolution/issues" target="_blank">GitHub 回報頁面</a>開 Issue，附上重現問題的操作步驟和畫面。</p>
+</div>
+<div>
+<p>📌 Writer Rust 公開測試中，歡迎一起來試</p>
+<p>使用 Writer Rust 公開測試版編輯舊文時，先備份，再存成網站草稿確認排版。想了解這個專案一開始為什麼要做，可以回頭看 <a href="https://pcrookie.com/open-live-writer-evolution/" target="_blank">Open Live Writer Evolution 的介紹</a>；想直接動手，就到 <a href="https://github.com/quicktop/OpenLiveWriterEvolution/releases" target="_blank">GitHub Releases</a> 下載公開測試版。功能細節可以查 <a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/FEATURES.md" target="_blank">Writer Rust 使用手冊</a>，遇到問題可以到 <a href="https://github.com/quicktop/OpenLiveWriterEvolution/issues" target="_blank">GitHub 回報問題</a>。</p>
+<p>你最希望 Rust 版接下來加上什麼功能呢？歡迎在下面留言跟阿正老師分享！😊</p>
+</div>]]>
+    </description>
+    <content:encoded><![CDATA[<div>
+<div aria-label="廣告">
+<div>廣告</div>
+</div></div>
+<img fifu-featured="1" post-id="8807" alt="Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器" title="Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器" src="https://image.pcrookie.com/2026/12/open-live-writer-evolution-rust/open-live-writer-evolution-rust-cover.png">
+<p>2026 年 6 月，阿正老師分享了自己的第一個 GitHub 公開專案 <a href="https://pcrookie.com/open-live-writer-evolution/" target="_blank">Open Live Writer Evolution</a>，延續多年未在 GitHub 推出正式版的部落格寫作軟體 Open Live Writer，改善 WordPress 版型的顯示。那一版的做法是在原本的 C# 程式上「修」，把內建的 IE 引擎切到較新的相容模式。</p>
+<p>C# 版預設仍用 IE 相容模式顯示文章。阿正老師這次用 Rust 從頭寫了一套新的編輯器，叫做 <strong>Writer Rust</strong>（完整名稱 Open Live Writer Evolution Rust），2026 年 12 月首次在 GitHub 公開測試。</p>
+<p>這篇就來介紹 Rust 重寫版跟原本的 C# 版差在哪、有哪些功能、三種下載檔怎麼選，以及測試階段要注意的事。目前提供公開測試版，下載時請以 GitHub 發布頁的標示為準。</p>
+<p>Writer Rust 是阿正老師自己開發的程式，本文原有的操作方式與畫面來自阿正老師實際使用。這次補充的功能與限制依官方文件整理。</p>
+<hr>
+<div>
+<p>📋 文章目錄</p>
+<ol>
+<li><a href="#what">Writer Rust 是什麼？跟原本的 C# 版是什麼關係</a></li>
+<li><a href="#features">Rust 重寫版有哪些功能（白話版）</a></li>
+<li><a href="#download">下載與安裝：三種檔案怎麼選</a></li>
+<li><a href="#publish">第一次發文到 WordPress</a></li>
+<li><a href="#notes">公開測試版注意事項</a></li>
+<li><a href="#compare">C# 版和 Rust 版比一比</a></li>
+<li><a href="#alternatives">Writer Rust 和同類寫作、發文工具比一比</a></li>
+<li><a href="#summary">阿正老師的總結</a></li>
+</ol>
+</div>
+<hr>
+<h2>一、Writer Rust 是什麼？跟原本的 C# 版是什麼關係</h2>
+<p>Writer Rust 是 Open Live Writer Evolution 專案裡一套<strong>獨立的新程式</strong>，不是 C# 版的更新檔。它保留「離線寫好、一鍵發到 WordPress」的使用方式，但程式整個重寫：後端用 Rust，介面用 Tauri 加上 React 打造，編輯區用 Tiptap（視覺編輯）與 CodeMirror（HTML 原始碼）。</p>
+<p>對一般使用者來說，最有感的差別在「用什麼顯示文章」。C# 版預設還是用 Windows 內建的舊 IE 引擎（MSHTML），WebView2 是實驗性選項。Rust 版直接用 Microsoft Edge WebView2，以和 Edge 同系的 Chromium 引擎顯示文章。</p>
+<p>兩個版本是分開的：Rust 版不會沿用 C# 版的帳號和設定，只有在你指定時才會讀取 C# 版的 .wpost 草稿，而且是匯入成一篇新草稿。如果還要沿用原本的發文帳號或舊外掛，可以保留 C# 版。</p>
+<p><img alt="一、Writer Rust 是什麼？跟原本的 C# 版是什麼關係－Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器" title="Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器 2" src="https://image.pcrookie.com/2026/12/writer-rust-open-live-writer-evolution-rust-wordpress-20261225-01.png"></p>
+<table>
+<tbody><tr>
+<td>官方網站</td>
+<td><a href="https://github.com/quicktop/OpenLiveWriterEvolution" target="_blank">github.com/quicktop/OpenLiveWriterEvolution</a></td>
+</tr>
+<tr>
+<td>最新版本</td>
+<td>公開測試版（下載檔以 <a href="https://github.com/quicktop/OpenLiveWriterEvolution/releases" target="_blank">GitHub Releases</a> 標示為準）</td>
+</tr>
+<tr>
+<td>支援系統</td>
+<td>Windows（x64），需要 Microsoft Edge WebView2 Runtime</td>
+</tr>
+<tr>
+<td>費用</td>
+<td>免費下載，原始碼公開在 GitHub</td>
+</tr>
+<tr>
+<td>繁體中文介面</td>
+<td>✅ 支援（「設定 → 一般」可切換繁體中文／English）</td>
+</tr>
+<tr>
+<td>支援部落格</td>
+<td>WordPress（網站需開放標準的 REST API）</td>
+</tr>
+<tr>
+<td>使用手冊</td>
+<td><a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/FEATURES.md" target="_blank">繁體中文版</a>／<a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/FEATURES.en.md" target="_blank">English</a>（GitHub 上的功能介紹與完整功能列表）</td>
+</tr>
+<tr>
+<td>軟體下載</td>
+<td>[<a href="https://github.com/quicktop/OpenLiveWriterEvolution/releases" target="_blank">GitHub 下載</a>]（選檔名開頭為 WriterRust 的公開測試版）</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>二、Rust 重寫版有哪些功能（白話版）</h2>
+<p>Writer Rust 在 GitHub 上附了一份<a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/FEATURES.md" target="_blank">繁體中文使用手冊</a>（另有 <a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/FEATURES.en.md" target="_blank">English 版</a>），裡面有完整功能列表和使用限制。下面挑八項，從怎麼編輯、貼圖講到發文與備份。</p>
+<p><img alt="二、Rust 重寫版有哪些功能（白話版）－Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器" title="Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器 3" src="https://image.pcrookie.com/2026/12/writer-rust-open-live-writer-evolution-rust-wordpress-20261225-02.png"></p>
+<p><strong>1. 四種編輯模式。</strong>平常用「編輯」直接排版，要改 HTML 就切到「原始碼」，也能單看「預覽」，或用「並排」同時看 HTML 和預覽。切換時會保留閱讀位置。很長的單行 HTML 可以分行顯示，顯示用的縮排不會寫進草稿。想確認文章裡的連結，在編輯區對連結按右鍵，選「開啟超連結」就會用預設瀏覽器打開。「原始碼工具」另外提供語法檢查、重新縮排、可用正規表示式的尋找取代，以及 HTML 與 Markdown 的轉換預覽。</p>
+<p><strong>2. 可編輯舊文章的版面區塊。</strong>沒有動到的 HTML 和 Gutenberg 區塊會盡量保留原樣。程式無法安全轉換的部分會變成「保留區塊」，雙擊就能改那一段 HTML，旁邊有不執行指令碼、不連網的隔離預覽。DIV、Grid、Flex 這類版面區塊裡的文字可以直接編輯，相容的舊表格和 WordPress 表格也能直接改。各列欄數不同的舊表格，以及表格裡再放表格的巢狀表格，現在也能在視覺編輯器修改。內層表格要直接放在儲存格內，最多支援 8 層。儲存格互相重疊的表格、超出支援範圍的巢狀表格和部分複雜 HTML，仍要改原始碼。</p>
+<p>如果文章是用 WordPress 區塊編輯器寫的，裡面的一般清單、引言和圖片可以直接修改。含有編輯器不認識設定的區塊仍會受保護，要改就得編輯那一段 HTML。在這類文章新增清單、引言、程式碼、分隔線、圖片或表格，存檔時會寫成 WordPress 的對應區塊。沒有對應區塊的內容會存成「自訂 HTML」，例如設定了欄寬或儲存格底色的新表格。清單或引言內含表格或受保護的區塊時，重新開啟後只能改 HTML。清單內含嵌入影片時，存檔仍會缺少清單的區塊標記。</p>
+<p><strong>3. 圖片工具直接內建。</strong>可插入 PNG、JPEG、GIF、WebP 圖片（單張 12 MB 以下），在內文按 Ctrl+V 就能貼上剪貼簿圖片，程式會把圖片存成附件檔案，原始碼只放相對路徑。內建螢幕擷取，可抓整個畫面、選取範圍或指定視窗。雙擊圖片會開啟圖片編輯器，可以裁切、自動裁白邊、旋轉、調亮度對比，也能加箭頭、方框、編號、馬賽克、放大鏡等標註，以及文字或標誌浮水印。批次處理最多 30 張，每張須在 5 MB 以下。工具也能做長圖，拼圖最多放 12 張。圖片可輸出成 PNG、JPEG、WebP 或 AVIF。</p>
+<p><strong>4. 用 WordPress REST API 發文。</strong>登入方式是 WordPress 的「應用程式密碼」，網址必須是 HTTPS。圖片可以上傳到 WordPress 媒體庫，或用 FTP、FTPS、SFTP 傳到自己的圖床。除了文章，也能發布頁面和支援 REST 的自訂內容類型；分類、標籤、排程、精選圖片都能在程式裡設定。發布視窗有搜尋結果預覽和「發布前檢查」。要參考網站上的排版，可以手動讀取網站的公開樣式，再用「主題預覽」比較不同裝置寬度。Rank Math、Yoast 這類 SEO 欄位，要網站有開放 REST 寫入才能改。</p>
+<p><strong>5. 文章中心可以離線找舊文。</strong>使用已記住密碼的帳號手動同步後，網站上的文章會存成本機快取，可以離線全文搜尋，也能依狀態、分類、標籤與日期篩選。同步可選最近修改的 20、50、100 或 200 篇，文章也能做「完整同步」，最多抓 100 頁，每頁 100 篇。點一下選取文章，再按「預覽」就能查看。連線時可雙擊開啟編輯，改完再更新原文。離線時雙擊只會開啟預覽。只想改標題、摘要、代稱或日期，可以用「快速編輯」，確認後會直接更新網站。管理好幾個網站的人，還有「多站文章庫」可以跨站瀏覽、用行事曆調整排程。草稿很多時，可以用「文章整理器」離線跨站搜尋、加星號和標籤。<a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/CHANGELOG.md" target="_blank">官方更新紀錄</a>列出的開發端測試以 5,000 篇草稿進行，開啟時間由約 0.8 秒降到 0.3 秒，搜尋由約 1.5 秒降到 0.4 秒。</p>
+<p><strong>6. 草稿有自動儲存、版本歷史和備份。</strong>草稿存在本機的 SQLite 資料庫，停止打字後自動存檔（間隔可在設定調整），也能按 Ctrl+S 手動存。改壞了可以從版本歷史還原，程式異常關閉後可嘗試復原未儲存的內容，大型圖文可能超出復原空間。手動備份可以用 AES-256 加密，排程備份以未加密方式儲存。備份會還原到新資料夾，不會蓋掉目前的文章。換電腦可用「移轉精靈」搬資料，密碼和金鑰要另外重新設定。</p>
+<p><strong>7. 表格和寫作範本。</strong>表格可以拖曳調整欄寬列高、合併分割儲存格、設定框線和斑馬紋，貼上 Excel 的定位字元分隔資料時，表格會按需要增加儲存格，也能設定手機上要橫向捲動或縮到符合寬度。把整張舊表格複製到另一篇文章時，框線、底色和欄寬等設定會一起保留。另外內建提示、警告、優缺點、雙欄、下載、摘要六種區塊範本，以及軟體評測、教學等文章範本，自訂範本也能匯出分享。</p>
+<p><strong>8. 匯入舊稿、匯出成其他格式。</strong>舊版 Open Live Writer 的 .wpost 檔可以匯入成新草稿，原檔不會被改動。寫好的文章可以匯出成 HTML 或 Markdown（有本機圖片時會打包成 ZIP），也能透過列印視窗另存 PDF。</p>
+<p><img alt="二、Rust 重寫版有哪些功能（白話版）－Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器（圖 2）" title="Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器 4" src="https://image.pcrookie.com/2026/12/writer-rust-open-live-writer-evolution-rust-wordpress-20261225-03.png"></p>
+<div>
+<div>
+<p>✅ 優點</p>
+<ul>
+<li>以 WebView2 顯示文章，不再依賴舊 IE 引擎</li>
+<li>視覺編輯與 HTML 原始碼可以並排</li>
+<li>貼圖、裁切、浮水印、批次縮放不用另開軟體</li>
+<li>預設存成網站草稿，公開發布要再勾選確認</li>
+<li>有繁體中文介面和使用手冊，也有免安裝的可攜版</li>
+</ul></div>
+<div>
+<p>⚠️ 缺點</p>
+<ul>
+<li>公開測試版的介面和功能可能調整</li>
+<li>目前只有 Windows x64 版，只支援 WordPress</li>
+<li>程式尚未數位簽章</li>
+<li>不沿用 C# 版的帳號與設定，要重新設定</li>
+<li>草稿、版本歷史與網站網址沒有加密</li>
+</ul></div>
+</div>
+<div>
+💡 <strong>阿正老師點評：</strong>C# 版是「把老工具修到還能用」，Rust 版則是「照著老工具的寫作習慣重新蓋一套」。如果你常在編輯器裡被現代版型卡住，或想把貼圖、浮水印、發文都收在同一個程式裡，Rust 版值得先用測試網站試試看。
+</div>
+<hr>
+<h2>三、下載與安裝：三種檔案怎麼選</h2>
+<p>到 <a href="https://github.com/quicktop/OpenLiveWriterEvolution/releases" target="_blank">GitHub Releases</a> 找標題寫著「Writer Rust」、並標示為公開測試版（Pre-release）的那一筆，就是 Rust 版。同一個專案也會發布 C# 版，檔名開頭是 OpenLiveWriterEvolution-Portable，不要拿錯了。這次的公開測試版附上三種程式檔和一份校驗清單。</p>
+<div>
+<table>
+<thead>
+<tr>
+<th>檔名結尾</th>
+<th>是什麼</th>
+<th>適合誰</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>-setup.exe</td>
+<td>安裝版，裝在目前 Windows 使用者帳戶的 %LOCALAPPDATA%\Programs\WriterRust 底下，不會建立開始功能表捷徑</td>
+<td>只在自己這台電腦、目前的帳號使用</td>
+</tr>
+<tr>
+<td>-win-x64.zip</td>
+<td>一般 ZIP，解壓後執行 WriterRust.exe，資料存在預設位置</td>
+<td>不想跑安裝程式，但資料仍放在本機</td>
+</tr>
+<tr>
+<td>-portable.zip</td>
+<td>可攜版，資料存在程式旁邊的 Data 資料夾</td>
+<td>想放在隨身碟或固定資料夾，整包帶著走</td>
+</tr>
+<tr>
+<td>SHA256SUMS.txt</td>
+<td>校驗清單，用來核對下載檔是否完整</td>
+<td>每個人都建議核對一次</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>安裝前請先確認幾件事：</p>
+<ol>
+<li><strong>WebView2 Runtime</strong>：Rust 版需要 Microsoft Edge WebView2 Runtime。Windows 11 已內建。電腦缺少它時，程式會顯示中英文說明，並可直接開啟 Microsoft 下載頁。你也可以自行到<a href="https://developer.microsoft.com/microsoft-edge/webview2/" target="_blank">微軟 WebView2 官方頁面</a>下載。Writer Rust 的安裝程式不會幫你裝 WebView2。</li>
+<li><strong>安裝版另需 .NET Framework。</strong>準備執行 <code>-setup.exe</code> 的話，請先看<a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/FEATURES.md#下載與系統需求" target="_blank">手冊的系統需求</a>。兩種 ZIP 版解壓後可直接執行 <code>WriterRust.exe</code>。</li>
+<li><strong>核對雜湊值</strong>：在下載資料夾開啟 PowerShell，輸入 <code>Get-FileHash 檔名 -Algorithm SHA256</code>，把結果跟 SHA256SUMS.txt 裡同一個檔案的那一行比對。結果相符代表檔案和同一版本的官方校驗清單一致。發行者身分需要另外驗證。</li>
+<li><strong>可攜版要放在能寫入的資料夾</strong>：解壓到獨立、可寫入的資料夾，保留裡面的 portable.flag 檔案，不要直接在壓縮檔裡執行，也不要放在唯讀位置。要搬到別的地方，先關閉程式再複製整個資料夾。放在隨身碟使用時，請先關閉程式再拔除。如果不小心先拔掉，狀態列會請你接回原磁碟，接回後會自動儲存未存的內容。</li>
+<li><strong>程式還沒有數位簽章</strong>：執行從網路下載的未簽章程式時，Windows 可能會跳出安全性提醒。請從上面的 GitHub 專案頁下載，並核對雜湊值。</li>
+</ol>
+<p>打開程式後，到「設定 → 一般」就能切換成繁體中文介面。</p>
+<hr>
+<h2>四、第一次發文到 WordPress</h2>
+<p>Rust 版透過 WordPress 的 REST API 發文，使用「應用程式密碼」連線。如果網站已啟用這個功能，可到後台「使用者 → 個人資料」為 Writer Rust 建立專用密碼，日後可單獨撤銷。操作方式可參考 <a href="https://developer.wordpress.org/advanced-administration/security/application-passwords/" target="_blank">WordPress 官方說明</a>。</p>
+<p><img alt="四、第一次發文到 WordPress－Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器" title="Writer Rust 公開測試！Open Live Writer Evolution 用 Rust 完整重寫的 WordPress 離線編輯器 5" src="https://image.pcrookie.com/2026/12/writer-rust-open-live-writer-evolution-rust-wordpress-20261225-04.png"></p>
+<ol>
+<li>開啟「設定… → 網站帳號」新增站台，輸入 WordPress 的安裝網址（必須是 HTTPS，例如 https://example.org/blog/）、使用者名稱和應用程式密碼，再按「測試連線」。測試只確認能不能連上，不會發文或上傳圖片。如果是網站主機或防火牆擋下連線（HTTP 403），程式會直接說明，不會當成密碼錯誤。</li>
+<li>按「新增文章」寫好標題和內文，按 Ctrl+S 儲存。在標題下方的文章屬性列選好網站、分類、標籤和排程，這一步只存在本機，還不會發布。</li>
+<li>按「發布…」，確認各欄位和圖片上傳的估算。</li>
+<li>圖片可傳到 WordPress 媒體庫。若要傳到自己的圖床，可選 FTP、FTPS 或 SFTP。一般 FTP 會以明文傳送帳密和圖片，建議改用 SFTP 或顯式 FTPS；用 SFTP 時要先比對並釘選主機指紋。請填好既有的上傳目錄，以及對應的 HTTPS 圖片網址。</li>
+<li>預設會存成網站上的<strong>草稿</strong>。要公開的話，選「公開發布」並勾選確認才會送出。</li>
+<li>本機草稿保有和網站文章的連結時，再按發布會更新原文章。請保留整個 Drafts 資料夾，讓程式保留這項連結。如果網站上的版本已經被改過，程式會先比對，讓你逐段選擇保留本機、網站或兩邊的內容。</li>
+</ol>
+<div>
+📢 勾選「記住密碼」後，密碼會用 Windows 的 DPAPI 加密保存。如果直接把可攜版資料夾搬到另一台電腦，可能要重新輸入密碼。
+</div>
+<hr>
+<h2>五、公開測試版注意事項</h2>
+<p>Rust 版目前還在公開測試，官方發布頁和說明文件寫了好幾條提醒。阿正老師把跟一般使用者最相關的整理在這裡，正式拿來寫重要文章前，請先看過一遍：</p>
+<div>
+⚠️ <strong>先備份、先用草稿測試</strong>
+<ul>
+<li>升級前先關閉所有 Rust 版視窗，備份整個草稿資料夾（一般版預設在 <code>%LOCALAPPDATA%\org.openlivewriter.evolution.rust\Drafts</code>，可攜版在程式旁的 <code>Data\Drafts</code>）。有自訂位置時，可從「設定 → 資料儲存位置」開啟目前的資料夾。</li>
+<li>如果從早期測試版升級，後續修改會寫入 SQLite 草稿資料庫。較早的程式可能無法讀取升級後的資料，請避免交替使用新舊版本。</li>
+<li>先發到網站草稿，確認排版和圖片都正常，再更新公開文章。</li>
+<li>就算只是存成網站草稿，已經上傳的圖片仍可能是公開的；文章發布失敗時，圖片也會留在伺服器上。</li>
+<li>送出後如果斷線、不確定有沒有成功，先用「核對發布結果（唯讀）」或到網站後台查看，再決定是否重送，避免多出一篇重複文章。如果上傳到 WordPress 媒體庫的結果不明，程式會暫停重送。若在媒體庫找到那張圖，可把它的公開 HTTPS 網址貼到「預先上傳圖片」，驗證後接回。</li>
+<li>在既有的 WordPress 表格區塊設定欄寬、儲存格底色，或在儲存格內再插入表格後，網站仍可正常顯示，但 WordPress 編輯器可能提示區塊含有未預期的內容。這類修改請先用文章副本測試。</li>
+<li>啟用「連結至原始圖片」時會一併上傳原圖，原圖可能含 EXIF 定位資訊。用馬賽克遮掉個資的截圖，本機保留的原圖仍是遮蔽前的樣子，分享前請確認輸出的檔案。</li>
+<li>草稿、版本歷史、帳號名稱和網址、網站快取和排程備份都沒有加密，共用電腦時要注意。</li>
+<li>程式預設關閉版本檢查。想知道有沒有更新，可以在程式裡手動檢查，或開啟自動檢查。</li>
+</ul>
+</div>
+<p>依 2026-12-24 的發布說明，開發端已在真實的 WordPress 測試站完成發布、更新與復原測試。專案公開的<a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/tests/live-wordpress/run.mjs" target="_blank">實站測試腳本</a>包含公開、私密與排程發布、網站版本被改過時的阻擋與合併、發布回應遺失後的核對與接回、避免圖片重複上傳，以及 WordPress 區塊文章的匯入與更新。這組測試沒有涵蓋 FTP、FTPS 和 SFTP 上傳。要把圖片傳到自己的圖床，請先在測試網站確認。</p>
+<p>另外，目前只有 Windows x64 版。官方文件提到 macOS 版可以共用編輯器、資料庫、圖片處理和 WordPress 相關的程式，但帳密保存、螢幕擷取等 Windows 專屬部分還要另外改寫，也還需要測試輸入法、貼圖和列印，目前沒有公布時程。</p>
+<hr>
+<h2>六、C# 版和 Rust 版比一比</h2>
+<p>兩個版本目前會同時存在。阿正老師把主要差異整理成下表，方便大家決定要用哪一個。想看逐項功能對照，可以參考專案的<a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/docs/Writer-Rust-vs-Classic.zh-TW.md" target="_blank">新舊版詳細功能比較</a>。該表以 2026-12-17 的公開測試版為準，舊表格編輯的更新請看本文第二節。</p>
+<div>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>C# 版（Open Live Writer Evolution）</th>
+<th>Rust 版（Writer Rust）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>程式來源</td>
+<td>修改原本的 Open Live Writer</td>
+<td>用 Rust 從頭重寫</td>
+</tr>
+<tr>
+<td>顯示文章的引擎</td>
+<td>預設使用 IE 模式（MSHTML），WebView2 為實驗性選項</td>
+<td>WebView2</td>
+</tr>
+<tr>
+<td>發布狀態</td>
+<td>GitHub 上標為 Latest 的發行版</td>
+<td>公開測試版</td>
+</tr>
+<tr>
+<td>下載形式</td>
+<td>免安裝版（x86，分繁中、英文兩包）</td>
+<td>安裝版、一般 ZIP、可攜版（x64，同一包可切換語言）</td>
+</tr>
+<tr>
+<td>發文方式</td>
+<td>可繼續使用 XML-RPC 帳號，也可新增 WordPress REST 帳號</td>
+<td>WordPress REST API（應用程式密碼）</td>
+</tr>
+<tr>
+<td>帳號與設定</td>
+<td>部落格帳號設定存在 Windows 登錄檔</td>
+<td>獨立管理，不沿用 C# 版；可匯入 .wpost 成新草稿</td>
+</tr>
+<tr>
+<td>適合誰</td>
+<td>習慣原本 Open Live Writer 操作、想沿用原本的部落格帳號設定</td>
+<td>想用 WebView2 做日常編輯、願意先在測試網站試用</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+<h2>七、Writer Rust 和同類寫作、發文工具比一比</h2>
+<p>專案在 GitHub 上整理了一份<a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/docs/Writer-Rust-vs-Alternatives.zh-TW.md" target="_blank">同類產品與費用比較</a>。下表列出六套工具的平台、費用和 WordPress 發文方式。手機上可以左右滑動看完整表格。</p>
+<div>
+<table>
+<thead>
+<tr>
+<th>產品</th>
+<th>適用平台</th>
+<th>費用（美元）</th>
+<th>WordPress 發文</th>
+<th>主要差異</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Writer Rust</strong></td>
+<td>Windows x64</td>
+<td>免費，開放原始碼</td>
+<td>REST API，可從文章中心開啟舊文、更新原文</td>
+<td>內建圖片標註與浮水印、多站管理；公開測試版，程式未簽章</td>
+</tr>
+<tr>
+<td><strong>Open Live Writer Evolution（C# 版）</strong></td>
+<td>Windows（x86 程式）</td>
+<td>免費，開放原始碼</td>
+<td>可沿用 XML-RPC，也能新增 REST 帳號管理網站舊文</td>
+<td>可直接開存 .wpost，延續傳統外掛流程</td>
+</tr>
+<tr>
+<td><strong>MarsEdit</strong></td>
+<td>macOS 10.15.4 以上</td>
+<td>單人授權 $59.95，家庭版 $89.95（同戶最多 5 人），可試用</td>
+<td>可直接發文，能下載網站舊文再修改發布</td>
+<td>也支援 Micro.blog、Tumblr、Movable Type 等部落格</td>
+</tr>
+<tr>
+<td><strong>Ulysses</strong></td>
+<td>Mac、iPad、iPhone</td>
+<td>訂閱制，$39.99／年或 $5.99／月</td>
+<td>可送草稿或公開發布，能更新由 Ulysses 發布過的文章</td>
+<td>可匯出 DOCX、EPUB、PDF，也可發到 Ghost 或 Micro.blog。Medium 須使用既有權杖</td>
+</tr>
+<tr>
+<td><strong>iA Writer</strong></td>
+<td>Windows 10 以上、Mac、iPhone、iPad</td>
+<td>分平台買斷：Windows $39.99、Mac $49.99、iPhone／iPad 共用 $19.99（美國 App Store）</td>
+<td>Mac、iPhone、iPad 可送出新草稿。Windows 版可複製 HTML，再貼到網站後台</td>
+<td>以 Markdown 檔案寫作為主</td>
+</tr>
+<tr>
+<td><strong>BlogJet</strong></td>
+<td>Windows</td>
+<td>官方訂購頁目前暫停，查不到現價</td>
+<td>官網列有 WordPress 發布</td>
+<td>官網列有舊文快取與搜尋功能，與目前的 WordPress 網站是否相容仍待確認</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>※ 費用為各家官方頁面列出的美元價格，2026-12-17 查價，不含稅金、升級費和教育優惠。地區商店價格可能不同，購買前請以結帳頁為準。功能差異依專案比較文件與各家官方說明整理。</p>
+<p>如果你用 Windows，想直接從桌面程式開啟 WordPress 舊文，這六套裡可先用 Writer Rust 在測試站試編一篇。已經在用 XML-RPC、舊外掛或需要回存 .wpost 的話，可以繼續用 C# 版。手上有 BlogJet 的讀者，可以先確認它還能否連上自己的網站。</p>
+<hr>
+<h2>八、阿正老師的總結</h2>
+<p>如果你常要一邊改 HTML、一邊看文章版面，可以先用 Writer Rust 的「並排」模式試編一篇舊文副本，再存成網站草稿檢查圖片和排版。</p>
+<div>
+<p>🔖 要沿用原本的發文帳號、舊外掛或 .wpost 草稿</p>
+<p>→ <strong>C# 版 Open Live Writer Evolution</strong>。可以沿用原來的流程，也能直接開啟和儲存 .wpost。</p>
+</div>
+<div>
+<p>🔖 版型常在編輯器裡跑掉，或想把圖片處理也交給同一個程式</p>
+<p>→ <strong>Writer Rust</strong>。先下載可攜版，搭配測試網站或網站草稿試用。</p>
+</div>
+<div>
+<p>🔖 遇到問題或有功能建議</p>
+<p>→ 到 <a href="https://github.com/quicktop/OpenLiveWriterEvolution/issues" target="_blank">GitHub 回報頁面</a>開 Issue，附上重現問題的操作步驟和畫面。</p>
+</div>
+<div>
+<p>📌 Writer Rust 公開測試中，歡迎一起來試</p>
+<p>使用 Writer Rust 公開測試版編輯舊文時，先備份，再存成網站草稿確認排版。想了解這個專案一開始為什麼要做，可以回頭看 <a href="https://pcrookie.com/open-live-writer-evolution/" target="_blank">Open Live Writer Evolution 的介紹</a>；想直接動手，就到 <a href="https://github.com/quicktop/OpenLiveWriterEvolution/releases" target="_blank">GitHub Releases</a> 下載公開測試版。功能細節可以查 <a href="https://github.com/quicktop/OpenLiveWriterEvolution/blob/master/writer-rust/FEATURES.md" target="_blank">Writer Rust 使用手冊</a>，遇到問題可以到 <a href="https://github.com/quicktop/OpenLiveWriterEvolution/issues" target="_blank">GitHub 回報問題</a>。</p>
+<p>你最希望 Rust 版接下來加上什麼功能呢？歡迎在下面留言跟阿正老師分享！😊</p>
+</div>]]></content:encoded>
+    <itunes:image href="https://image.pcrookie.com/2026/12/open-live-writer-evolution-rust/open-live-writer-evolution-rust-cover.png"/>
+          <media:content url="https://image.pcrookie.com/2026/12/open-live-writer-evolution-rust/open-live-writer-evolution-rust-cover.png" medium="image"/>
+    <pubDate>Fri, 25 Dec 2026 04:42:07 +0000</pubDate>
+  </item><item>
     <title><![CDATA[OpenWhispr 免費語音打字教學！離線就能用，還有多種免費AI模型可選！]]></title>
     <link>https://pcrookie.com/openwhispr-local-dictation-guide/</link>
     <itunes:title><![CDATA[OpenWhispr 免費語音打字教學！離線就能用，還有多種免費AI模型可選！]]></itunes:title>
@@ -9626,860 +10574,5 @@
     <itunes:image href="https://image.pcrookie.com/2026/12/gemini-notebook-comics-nano-banana-3-guide/gemini-notebook-comics-nano-banana-3-guide-cover.png"/>
           <media:content url="https://image.pcrookie.com/2026/12/gemini-notebook-comics-nano-banana-3-guide/gemini-notebook-comics-nano-banana-3-guide-cover.png" medium="image"/>
     <pubDate>Sun, 20 Dec 2026 15:11:54 +0000</pubDate>
-  </item><item>
-    <title><![CDATA[Gemini Helium 免費版為何選不到？值得花錢升級嗎？]]></title>
-    <link>https://pcrookie.com/gemini-helium-guide/</link>
-    <itunes:title><![CDATA[Gemini Helium 免費版為何選不到？值得花錢升級嗎？]]></itunes:title>
-    <itunes:author><![CDATA[軟體玩家[RSS+]]]></itunes:author>
-    <itunes:summary>
-      <![CDATA[<div>
-<div aria-label="廣告">
-<div>廣告</div>
-</div></div>
-<img fifu-featured="1" post-id="8839" alt="Gemini Helium 免費版為何選不到？值得花錢升級嗎？" title="Gemini Helium 免費版為何選不到？值得花錢升級嗎？" src="https://image.pcrookie.com/2026/12/gemini-helium-guide/gemini-helium-guide-cover.png">
-<p>上個月才介紹過 <a href="https://pcrookie.com/gemini-4-hydrogen-guide/" target="_blank">Gemini 4 Hydrogen</a>，Google 又在 2026 年 12 月 18 日推出新模型 Gemini Helium（氦）。打開 Gemini 看到沒見過的名字，多數人想問的應該是，我用免費版有沒有份？需不需要為了它付費？</p>
-<p>先講結論。免費版有機會用到 Helium，但是由 Gemini 自動決定，聊天時不能自己指定。想要每次都選它，最低要訂閱 Google AI Plus。這篇把個人帳號、Google 搜尋、公司帳號和 API 分開講，因為四邊的規則不一樣，混在一起看很容易誤會。</p>
-<hr>
-<div>
-<p>📋 文章目錄</p>
-<ol>
-<li><a href="#what">Gemini Helium 是什麼？</a></li>
-<li><a href="#plans">免費版用得到嗎？各方案對照</a></li>
-<li><a href="#where">在哪裡會用到？四種帳號分開看</a></li>
-<li><a href="#compare">Helium、Hydrogen、Neon 差在哪</a></li>
-<li><a href="#tasks">可以先拿來試的日常用途</a></li>
-<li><a href="#api">開發者看這裡：API 價格與思考等級</a></li>
-<li><a href="#summary">阿正老師的總結</a></li>
-</ol>
-</div>
-<hr>
-<h2>一、Gemini Helium 是什麼？</h2>
-<p>Helium 是 Google 主打速度和效率的新模型。<a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/" target="_blank">官方發表文</a>把它定位在大量工作、多步驟任務和日常待辦，例如整理會議筆記、比較保險報價、寫程式。</p>
-<p><img alt="一、Gemini Helium 是什麼？－Gemini Helium 免費版為何選不到？值得花錢升級嗎？" title="Gemini Helium 免費版為何選不到？值得花錢升級嗎？ 2" src="https://image.pcrookie.com/2026/12/gemini-helium-20261220-01.png"></p>
-<table>
-<tbody><tr>
-<td>官方網站</td>
-<td><a href="https://gemini.google.com/" target="_blank">https://gemini.google.com/</a></td>
-</tr>
-<tr>
-<td>發表日期</td>
-<td>2026-12-18（Google 官方部落格）</td>
-</tr>
-<tr>
-<td>使用管道</td>
-<td>Gemini 應用程式、Google 搜尋 AI 模式、部分 Google Workspace 功能、Gemini API、Google AI Studio、Google Antigravity、Gemini for business</td>
-</tr>
-<tr>
-<td>費用</td>
-<td>Gemini 免費版由系統自動選用；Google AI Plus 以上可手動選（台灣月費待查證）；API 有免費層級與付費層級</td>
-</tr>
-<tr>
-<td>繁體中文</td>
-<td>Gemini 說明中心繁體中文版已列出 Helium；繁中回答品質待查證</td>
-</tr>
-<tr>
-<td>台灣可用性</td>
-<td><a href="https://one.google.com/intl/zh-TW_tw/about/google-ai-plans/" target="_blank">台灣 Google AI 方案頁</a>已寫 AI Plus「包含 Gemini Helium」；官方說全球陸續推出，個別帳號何時看到待查證</td>
-</tr>
-<tr>
-<td>API 模型代碼</td>
-<td>gemini-helium</td>
-</tr>
-</tbody></table>
-<p>它和 Hydrogen 的關係，可以理解成接棒。<a href="https://aistudio.google.com/docs/whats-new-gemini-helium" target="_blank">Google 的開發文件</a>寫明 Helium 接替（succeeds）Hydrogen，而目前 Gemini 說明中心的模型清單也只剩 Helium、Neon、Carbon 三款，沒有再列 Hydrogen。</p>
-<div>
-💡 <strong>阿正老師點評：</strong>平常只是聊天、查資料的人，不用特別做什麼準備。Helium 是換掉原本負責日常工作的那一棒，Neon 和 Carbon 的位置沒有變。
-</div>
-<hr>
-<h2>二、免費版用得到嗎？各方案對照</h2>
-<p>下表整理自 <a href="https://support.google.com/gemini/answer/18648722?hl=zh-Hant" target="_blank">Gemini 說明中心「關於 Gemini 模型」</a>（2026-12-19 查閱），適用個人 Google 帳號。「對話」是一般聊天，「任務」是讓 Gemini 代為執行多步驟工作的模式。<a href="https://support.google.com/gemini/answer/17094507?hl=zh-Hant" target="_blank">任務功能</a>另有年齡、地區、帳號及記錄設定條件，表格只列符合資格時可用的模型。</p>
-<p><img alt="二、免費版用得到嗎？各方案對照－Gemini Helium 免費版為何選不到？值得花錢升級嗎？" title="Gemini Helium 免費版為何選不到？值得花錢升級嗎？ 3" src="https://image.pcrookie.com/2026/12/gemini-helium-20261220-02.png"></p>
-<div>
-<table>
-<thead>
-<tr>
-<th>方案</th>
-<th>對話可用模型</th>
-<th>任務可用模型</th>
-<th>聊天時能自己選 Helium 嗎</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>沒有 Google AI 方案（免費）</td>
-<td>自動</td>
-<td>Helium</td>
-<td>❌ 由系統決定</td>
-</tr>
-<tr>
-<td>Google AI Plus</td>
-<td>自動、Helium</td>
-<td>Helium</td>
-<td>✅</td>
-</tr>
-<tr>
-<td>Google AI Pro</td>
-<td>自動、Helium、Neon</td>
-<td>Helium、Neon</td>
-<td>✅</td>
-</tr>
-<tr>
-<td>Google AI Ultra</td>
-<td>自動、Helium、Neon、Carbon</td>
-<td>Helium、Neon、Carbon</td>
-<td>✅</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>免費版的關鍵在「自動」兩個字。使用自動時，Gemini 會在 Helium 和另一款快速輕巧的模型之間挑選，同時替每則提示詞決定思考程度。官方發表文的註腳也寫，免費用戶是在系統判斷 Helium 適合那則提示詞時，才會用到它。所以問同樣的問題，也不能保證每次都是 Helium 回答。</p>
-<p>用量也有差。依 <a href="https://support.google.com/gemini/answer/16275805?hl=zh-Hant" target="_blank">用量限制說明</a>，AI Plus 是標準限制的 2 倍、AI Pro 是 4 倍。官方依運算量計算，沒有公布 Helium 一天能問幾次。付費方案達到上限後，對話會改由快速輕巧的模型繼續。</p>
-<hr>
-<h2>三、在哪裡會用到？四種帳號分開看</h2>
-<p>同樣叫 Gemini，個人帳號、Google 搜尋、公司帳號和 API 的開放條件都不同。先找到自己是哪一種，再看對應的說明。</p>
-<div>
-<table>
-<thead>
-<tr>
-<th>使用情境</th>
-<th>誰能用 Helium</th>
-<th>要注意的地方</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Gemini 應用程式（個人帳號）</td>
-<td>所有使用者，免費版由系統自動選用</td>
-<td>AI Plus 以上才能在對話中手動選</td>
-</tr>
-<tr>
-<td>Google 搜尋的 AI 模式</td>
-<td>Google AI Pro、Ultra 訂閱者</td>
-<td>AI Plus 和免費版不在官方列出的名單內；台灣帳號的開放時間待查證</td>
-</tr>
-<tr>
-<td>公司或學校帳號（Workspace）</td>
-<td>符合資格的 Workspace 版本</td>
-<td>由管理員控管；Gemini 應用程式已可使用，文件、試算表、簡報、Apps Script 從 12/18 起分批推出，可能超過 15 天</td>
-</tr>
-<tr>
-<td>Gemini API、Google AI Studio</td>
-<td>開發者，免費與付費層級都有</td>
-<td>費用和 Google AI 訂閱方案分開計算</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>付費的個人帳號要手動切換</strong>，電腦版步驟如下。</p>
-<ol>
-<li>前往 gemini.google.com 並登入。</li>
-<li>在對話方塊底部，點目前顯示的模型名稱。</li>
-<li>選 Helium，再視需要選「低」「中」「高」思考程度。沒有另外選的話，預設是「低」。</li>
-</ol>
-<p>同一則對話會沿用你選的模型和思考程度。有鎖頭圖示的模型，代表要升級方案才能用。</p>
-<div>
-⚠️ 免費版想確認「這則回答是不是 Helium 寫的」，目前沒有可靠的答案。Google 的模型說明交代了自動選模規則，未提供查詢單則回答所用模型的步驟。直接問 Gemini「你是哪個模型」，也不能當作證明。
-</div>
-<hr>
-<h2>四、Helium、Hydrogen、Neon 差在哪</h2>
-<p>價格和規格放在一起看最清楚。API 價格為標準付費層級、每百萬 token、美元，2026-12-19 查閱自 <a href="https://aistudio.google.com/docs/choosing-a-model" target="_blank">Google AI Studio 模型比較頁</a>與<a href="https://aistudio.google.com/docs/pricing" target="_blank">價格頁</a>。</p>
-<div>
-<table>
-<thead>
-<tr>
-<th>項目</th>
-<th>Gemini Helium</th>
-<th>Gemini Hydrogen</th>
-<th>Gemini Neon</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>定位</td>
-<td>速度快，處理大量與日常工作</td>
-<td>前一代的日常主力，由 Helium 接替</td>
-<td>更深入的分析與複雜工作</td>
-</tr>
-<tr>
-<td>Gemini 對話手動選</td>
-<td>AI Plus 以上</td>
-<td>說明中心目前未列出</td>
-<td>AI Pro 以上</td>
-</tr>
-<tr>
-<td>API 輸入／輸出</td>
-<td>$1.50／$7.50</td>
-<td>$1.50／$7.50</td>
-<td>$3.00／$15.00</td>
-</tr>
-<tr>
-<td>本站介紹</td>
-<td>本文</td>
-<td><a href="https://pcrookie.com/gemini-4-hydrogen-guide/" target="_blank">Hydrogen 介紹</a></td>
-<td><a href="https://pcrookie.com/gemini-4-neon-guide/" target="_blank">Neon 介紹</a></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><img alt="四、Helium、Hydrogen、Neon 差在哪－Gemini Helium 免費版為何選不到？值得花錢升級嗎？" title="Gemini Helium 免費版為何選不到？值得花錢升級嗎？ 4" src="https://image.pcrookie.com/2026/12/gemini-helium-20261220-03.png"></p>
-<p>Google 公布的跑分很多，看的時候要注意<strong>測試條件</strong>。以下都是 Google 在發表文引用的數字，不是本站測試結果。</p>
-<ul>
-<li><strong>省 token</strong>：在預設思考等級下，Helium 追平 Hydrogen 的最高智慧分數，輸出 token 少 40% 以上。</li>
-<li><strong>55 分對 50 分</strong>：這是 Artificial Analysis Intelligence Index v5.1 的成績，Helium 的 55 分是開到最高的 xhigh 思考等級才有。</li>
-<li><strong>省錢和速度</strong>：Google 內部的程式測試中，中等思考等級的估計成本低 20% 到 30%；完成速度最多快兩倍，則是在 xhigh 測得。兩個數字的條件不同，不能合成「又快兩倍又便宜三成」。</li>
-</ul>
-<p>還有一個容易忽略的差別。上面說的「預設思考等級」，在 API 文件裡是 high，但在 Gemini 應用程式手動選模型時，預設是「低」。應用程式也只有低、中、高三段，沒有 xhigh，所以這些分數不能直接套到你平常的聊天體驗。</p>
-<div>
-💡 <strong>阿正老師點評：</strong>跑分看過就好。真的想知道差別，拿一份自己的會議紀錄，用同一段提示詞分別交給 Helium 和你原本用的模型，比較有沒有漏掉事項、日期有沒有寫錯，比看排行榜實際。
-</div>
-<hr>
-<h2>五、可以先拿來試的日常用途</h2>
-<p>Google 在 <a href="https://workspaceupdates.googleblog.com/2026/12/introducing-gemini-helium-in-google-workspace.html" target="_blank">Workspace 公告</a>裡給了幾個提示詞範例，阿正老師改寫成中文情境，免費版也可以貼進去試，只是不保證由 Helium 回答。</p>
-<ul>
-<li>「把這份潦草的會議筆記，整理成一封給同事的追蹤信，列出已決定的事項和下一步。」</li>
-<li>「比較這兩份廠商報價，列出範圍、時程和條件的主要差異。」</li>
-<li>「把這些顧客意見依影響程度分成幾類，每類附上兩句原文。」</li>
-</ul>
-<p>檢查結果時，先看它有沒有把原文沒寫的日期或負責人補上去。模型換新之後，這個動作還是不能省。</p>
-<p>上傳長文件的人也要留意脈絡窗口，也就是 Gemini 一次能讀進去的內容量。Helium 在 API 的上限是 100 萬 token，但 Gemini 應用程式依方案決定，免費版 3.2 萬、AI Plus 12.8 萬、AI Pro 和 Ultra 才是 100 萬。免費版就算用到 Helium，也不會變成 100 萬。</p>
-<hr>
-<h2>六、開發者看這裡：API 價格與思考等級</h2>
-<p>依 <a href="https://aistudio.google.com/docs/models/gemini-helium" target="_blank">Gemini Helium 模型頁</a>（2026-12-19 查閱），單位是每百萬 token、美元。這是另外計費的開發者服務，一般聊天用不到。</p>
-<div>
-<table>
-<thead>
-<tr>
-<th>項目</th>
-<th>免費層級</th>
-<th>標準付費層級</th>
-<th>Batch 批次</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>輸入</td>
-<td>免費</td>
-<td>1.50</td>
-<td>0.75</td>
-</tr>
-<tr>
-<td>輸出（含思考 token）</td>
-<td>免費</td>
-<td>7.50</td>
-<td>3.75</td>
-</tr>
-<tr>
-<td>隱式快取</td>
-<td>免費</td>
-<td>0.075</td>
-<td>0.0375</td>
-</tr>
-<tr>
-<td>資料用於改善 Google 產品</td>
-<td>是</td>
-<td>否</td>
-<td>否</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>輸入和輸出共用 1,048,576 token，單次請求預設最多輸出 65,536 token。思考等級有 minimal、low、medium、high（預設）、xhigh 五段，其中 minimal 是相較 Hydrogen 新增的。思考用掉的 token 也算輸出費用，等級開越高，帳單可能越高。</p>
-<div>
-⚠️ 免費層級的資料會被用來改善 Google 產品，公司文件和客戶資料不要丟進去。
-</div>
-<hr>
-<h2>七、阿正老師的總結</h2>
-<p>要不要付費，看你需不需要「每次都由自己指定模型」。</p>
-<div>
-<p>🔖 只用免費版，偶爾問問題</p>
-<p>→ <strong>維持自動就好</strong>。適合的提示詞會交給 Helium，不必為了這次更新訂閱。</p>
-</div>
-<div>
-<p>🔖 每天用 Gemini 整理資料，想固定用同一款</p>
-<p>→ <strong>Google AI Plus</strong>。這是能在對話中手動選 Helium 的最低方案，月費以你帳號看到的為準。</p>
-</div>
-<div>
-<p>🔖 想在 Google 搜尋的 AI 模式用 Helium，或常處理更難的分析</p>
-<p>→ <strong>Google AI Pro</strong>。Google 搜尋的 AI 模式將 Helium 陸續開放給 Pro 和 Ultra，台灣帳號的開放時間待查證。Pro 也能在 Gemini 應用程式選 Neon。</p>
-</div>
-<div>
-<p>🔖 用公司或學校帳號</p>
-<p>→ <strong>先問管理員</strong>。功能開關在 Workspace 管理控制台，文件和試算表裡的功能也還在分批推出。</p>
-</div>
-<hr>
-<div>
-<p>📌 先看你的模型選單再決定</p>
-<p>Helium 這次的好處是門檻低，免費版有機會用到，AI Plus 就能手動選。它的 API 單價和 Hydrogen 一樣，Google 主打的是用比較少的 token 完成同樣的工作。</p>
-<p>方案內容和模型清單常常調整，本文以 2026-12-19 查閱的官方頁面為準。你的 Gemini 選單裡出現 Helium 了嗎？</p>
-<p>歡迎在下面留言跟阿正老師分享！😊</p>
-</div>]]>
-    </itunes:summary>
-    <description>
-      <![CDATA[<div>
-<div aria-label="廣告">
-<div>廣告</div>
-</div></div>
-<img fifu-featured="1" post-id="8839" alt="Gemini Helium 免費版為何選不到？值得花錢升級嗎？" title="Gemini Helium 免費版為何選不到？值得花錢升級嗎？" src="https://image.pcrookie.com/2026/12/gemini-helium-guide/gemini-helium-guide-cover.png">
-<p>上個月才介紹過 <a href="https://pcrookie.com/gemini-4-hydrogen-guide/" target="_blank">Gemini 4 Hydrogen</a>，Google 又在 2026 年 12 月 18 日推出新模型 Gemini Helium（氦）。打開 Gemini 看到沒見過的名字，多數人想問的應該是，我用免費版有沒有份？需不需要為了它付費？</p>
-<p>先講結論。免費版有機會用到 Helium，但是由 Gemini 自動決定，聊天時不能自己指定。想要每次都選它，最低要訂閱 Google AI Plus。這篇把個人帳號、Google 搜尋、公司帳號和 API 分開講，因為四邊的規則不一樣，混在一起看很容易誤會。</p>
-<hr>
-<div>
-<p>📋 文章目錄</p>
-<ol>
-<li><a href="#what">Gemini Helium 是什麼？</a></li>
-<li><a href="#plans">免費版用得到嗎？各方案對照</a></li>
-<li><a href="#where">在哪裡會用到？四種帳號分開看</a></li>
-<li><a href="#compare">Helium、Hydrogen、Neon 差在哪</a></li>
-<li><a href="#tasks">可以先拿來試的日常用途</a></li>
-<li><a href="#api">開發者看這裡：API 價格與思考等級</a></li>
-<li><a href="#summary">阿正老師的總結</a></li>
-</ol>
-</div>
-<hr>
-<h2>一、Gemini Helium 是什麼？</h2>
-<p>Helium 是 Google 主打速度和效率的新模型。<a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/" target="_blank">官方發表文</a>把它定位在大量工作、多步驟任務和日常待辦，例如整理會議筆記、比較保險報價、寫程式。</p>
-<p><img alt="一、Gemini Helium 是什麼？－Gemini Helium 免費版為何選不到？值得花錢升級嗎？" title="Gemini Helium 免費版為何選不到？值得花錢升級嗎？ 2" src="https://image.pcrookie.com/2026/12/gemini-helium-20261220-01.png"></p>
-<table>
-<tbody><tr>
-<td>官方網站</td>
-<td><a href="https://gemini.google.com/" target="_blank">https://gemini.google.com/</a></td>
-</tr>
-<tr>
-<td>發表日期</td>
-<td>2026-12-18（Google 官方部落格）</td>
-</tr>
-<tr>
-<td>使用管道</td>
-<td>Gemini 應用程式、Google 搜尋 AI 模式、部分 Google Workspace 功能、Gemini API、Google AI Studio、Google Antigravity、Gemini for business</td>
-</tr>
-<tr>
-<td>費用</td>
-<td>Gemini 免費版由系統自動選用；Google AI Plus 以上可手動選（台灣月費待查證）；API 有免費層級與付費層級</td>
-</tr>
-<tr>
-<td>繁體中文</td>
-<td>Gemini 說明中心繁體中文版已列出 Helium；繁中回答品質待查證</td>
-</tr>
-<tr>
-<td>台灣可用性</td>
-<td><a href="https://one.google.com/intl/zh-TW_tw/about/google-ai-plans/" target="_blank">台灣 Google AI 方案頁</a>已寫 AI Plus「包含 Gemini Helium」；官方說全球陸續推出，個別帳號何時看到待查證</td>
-</tr>
-<tr>
-<td>API 模型代碼</td>
-<td>gemini-helium</td>
-</tr>
-</tbody></table>
-<p>它和 Hydrogen 的關係，可以理解成接棒。<a href="https://aistudio.google.com/docs/whats-new-gemini-helium" target="_blank">Google 的開發文件</a>寫明 Helium 接替（succeeds）Hydrogen，而目前 Gemini 說明中心的模型清單也只剩 Helium、Neon、Carbon 三款，沒有再列 Hydrogen。</p>
-<div>
-💡 <strong>阿正老師點評：</strong>平常只是聊天、查資料的人，不用特別做什麼準備。Helium 是換掉原本負責日常工作的那一棒，Neon 和 Carbon 的位置沒有變。
-</div>
-<hr>
-<h2>二、免費版用得到嗎？各方案對照</h2>
-<p>下表整理自 <a href="https://support.google.com/gemini/answer/18648722?hl=zh-Hant" target="_blank">Gemini 說明中心「關於 Gemini 模型」</a>（2026-12-19 查閱），適用個人 Google 帳號。「對話」是一般聊天，「任務」是讓 Gemini 代為執行多步驟工作的模式。<a href="https://support.google.com/gemini/answer/17094507?hl=zh-Hant" target="_blank">任務功能</a>另有年齡、地區、帳號及記錄設定條件，表格只列符合資格時可用的模型。</p>
-<p><img alt="二、免費版用得到嗎？各方案對照－Gemini Helium 免費版為何選不到？值得花錢升級嗎？" title="Gemini Helium 免費版為何選不到？值得花錢升級嗎？ 3" src="https://image.pcrookie.com/2026/12/gemini-helium-20261220-02.png"></p>
-<div>
-<table>
-<thead>
-<tr>
-<th>方案</th>
-<th>對話可用模型</th>
-<th>任務可用模型</th>
-<th>聊天時能自己選 Helium 嗎</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>沒有 Google AI 方案（免費）</td>
-<td>自動</td>
-<td>Helium</td>
-<td>❌ 由系統決定</td>
-</tr>
-<tr>
-<td>Google AI Plus</td>
-<td>自動、Helium</td>
-<td>Helium</td>
-<td>✅</td>
-</tr>
-<tr>
-<td>Google AI Pro</td>
-<td>自動、Helium、Neon</td>
-<td>Helium、Neon</td>
-<td>✅</td>
-</tr>
-<tr>
-<td>Google AI Ultra</td>
-<td>自動、Helium、Neon、Carbon</td>
-<td>Helium、Neon、Carbon</td>
-<td>✅</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>免費版的關鍵在「自動」兩個字。使用自動時，Gemini 會在 Helium 和另一款快速輕巧的模型之間挑選，同時替每則提示詞決定思考程度。官方發表文的註腳也寫，免費用戶是在系統判斷 Helium 適合那則提示詞時，才會用到它。所以問同樣的問題，也不能保證每次都是 Helium 回答。</p>
-<p>用量也有差。依 <a href="https://support.google.com/gemini/answer/16275805?hl=zh-Hant" target="_blank">用量限制說明</a>，AI Plus 是標準限制的 2 倍、AI Pro 是 4 倍。官方依運算量計算，沒有公布 Helium 一天能問幾次。付費方案達到上限後，對話會改由快速輕巧的模型繼續。</p>
-<hr>
-<h2>三、在哪裡會用到？四種帳號分開看</h2>
-<p>同樣叫 Gemini，個人帳號、Google 搜尋、公司帳號和 API 的開放條件都不同。先找到自己是哪一種，再看對應的說明。</p>
-<div>
-<table>
-<thead>
-<tr>
-<th>使用情境</th>
-<th>誰能用 Helium</th>
-<th>要注意的地方</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Gemini 應用程式（個人帳號）</td>
-<td>所有使用者，免費版由系統自動選用</td>
-<td>AI Plus 以上才能在對話中手動選</td>
-</tr>
-<tr>
-<td>Google 搜尋的 AI 模式</td>
-<td>Google AI Pro、Ultra 訂閱者</td>
-<td>AI Plus 和免費版不在官方列出的名單內；台灣帳號的開放時間待查證</td>
-</tr>
-<tr>
-<td>公司或學校帳號（Workspace）</td>
-<td>符合資格的 Workspace 版本</td>
-<td>由管理員控管；Gemini 應用程式已可使用，文件、試算表、簡報、Apps Script 從 12/18 起分批推出，可能超過 15 天</td>
-</tr>
-<tr>
-<td>Gemini API、Google AI Studio</td>
-<td>開發者，免費與付費層級都有</td>
-<td>費用和 Google AI 訂閱方案分開計算</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>付費的個人帳號要手動切換</strong>，電腦版步驟如下。</p>
-<ol>
-<li>前往 gemini.google.com 並登入。</li>
-<li>在對話方塊底部，點目前顯示的模型名稱。</li>
-<li>選 Helium，再視需要選「低」「中」「高」思考程度。沒有另外選的話，預設是「低」。</li>
-</ol>
-<p>同一則對話會沿用你選的模型和思考程度。有鎖頭圖示的模型，代表要升級方案才能用。</p>
-<div>
-⚠️ 免費版想確認「這則回答是不是 Helium 寫的」，目前沒有可靠的答案。Google 的模型說明交代了自動選模規則，未提供查詢單則回答所用模型的步驟。直接問 Gemini「你是哪個模型」，也不能當作證明。
-</div>
-<hr>
-<h2>四、Helium、Hydrogen、Neon 差在哪</h2>
-<p>價格和規格放在一起看最清楚。API 價格為標準付費層級、每百萬 token、美元，2026-12-19 查閱自 <a href="https://aistudio.google.com/docs/choosing-a-model" target="_blank">Google AI Studio 模型比較頁</a>與<a href="https://aistudio.google.com/docs/pricing" target="_blank">價格頁</a>。</p>
-<div>
-<table>
-<thead>
-<tr>
-<th>項目</th>
-<th>Gemini Helium</th>
-<th>Gemini Hydrogen</th>
-<th>Gemini Neon</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>定位</td>
-<td>速度快，處理大量與日常工作</td>
-<td>前一代的日常主力，由 Helium 接替</td>
-<td>更深入的分析與複雜工作</td>
-</tr>
-<tr>
-<td>Gemini 對話手動選</td>
-<td>AI Plus 以上</td>
-<td>說明中心目前未列出</td>
-<td>AI Pro 以上</td>
-</tr>
-<tr>
-<td>API 輸入／輸出</td>
-<td>$1.50／$7.50</td>
-<td>$1.50／$7.50</td>
-<td>$3.00／$15.00</td>
-</tr>
-<tr>
-<td>本站介紹</td>
-<td>本文</td>
-<td><a href="https://pcrookie.com/gemini-4-hydrogen-guide/" target="_blank">Hydrogen 介紹</a></td>
-<td><a href="https://pcrookie.com/gemini-4-neon-guide/" target="_blank">Neon 介紹</a></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><img alt="四、Helium、Hydrogen、Neon 差在哪－Gemini Helium 免費版為何選不到？值得花錢升級嗎？" title="Gemini Helium 免費版為何選不到？值得花錢升級嗎？ 4" src="https://image.pcrookie.com/2026/12/gemini-helium-20261220-03.png"></p>
-<p>Google 公布的跑分很多，看的時候要注意<strong>測試條件</strong>。以下都是 Google 在發表文引用的數字，不是本站測試結果。</p>
-<ul>
-<li><strong>省 token</strong>：在預設思考等級下，Helium 追平 Hydrogen 的最高智慧分數，輸出 token 少 40% 以上。</li>
-<li><strong>55 分對 50 分</strong>：這是 Artificial Analysis Intelligence Index v5.1 的成績，Helium 的 55 分是開到最高的 xhigh 思考等級才有。</li>
-<li><strong>省錢和速度</strong>：Google 內部的程式測試中，中等思考等級的估計成本低 20% 到 30%；完成速度最多快兩倍，則是在 xhigh 測得。兩個數字的條件不同，不能合成「又快兩倍又便宜三成」。</li>
-</ul>
-<p>還有一個容易忽略的差別。上面說的「預設思考等級」，在 API 文件裡是 high，但在 Gemini 應用程式手動選模型時，預設是「低」。應用程式也只有低、中、高三段，沒有 xhigh，所以這些分數不能直接套到你平常的聊天體驗。</p>
-<div>
-💡 <strong>阿正老師點評：</strong>跑分看過就好。真的想知道差別，拿一份自己的會議紀錄，用同一段提示詞分別交給 Helium 和你原本用的模型，比較有沒有漏掉事項、日期有沒有寫錯，比看排行榜實際。
-</div>
-<hr>
-<h2>五、可以先拿來試的日常用途</h2>
-<p>Google 在 <a href="https://workspaceupdates.googleblog.com/2026/12/introducing-gemini-helium-in-google-workspace.html" target="_blank">Workspace 公告</a>裡給了幾個提示詞範例，阿正老師改寫成中文情境，免費版也可以貼進去試，只是不保證由 Helium 回答。</p>
-<ul>
-<li>「把這份潦草的會議筆記，整理成一封給同事的追蹤信，列出已決定的事項和下一步。」</li>
-<li>「比較這兩份廠商報價，列出範圍、時程和條件的主要差異。」</li>
-<li>「把這些顧客意見依影響程度分成幾類，每類附上兩句原文。」</li>
-</ul>
-<p>檢查結果時，先看它有沒有把原文沒寫的日期或負責人補上去。模型換新之後，這個動作還是不能省。</p>
-<p>上傳長文件的人也要留意脈絡窗口，也就是 Gemini 一次能讀進去的內容量。Helium 在 API 的上限是 100 萬 token，但 Gemini 應用程式依方案決定，免費版 3.2 萬、AI Plus 12.8 萬、AI Pro 和 Ultra 才是 100 萬。免費版就算用到 Helium，也不會變成 100 萬。</p>
-<hr>
-<h2>六、開發者看這裡：API 價格與思考等級</h2>
-<p>依 <a href="https://aistudio.google.com/docs/models/gemini-helium" target="_blank">Gemini Helium 模型頁</a>（2026-12-19 查閱），單位是每百萬 token、美元。這是另外計費的開發者服務，一般聊天用不到。</p>
-<div>
-<table>
-<thead>
-<tr>
-<th>項目</th>
-<th>免費層級</th>
-<th>標準付費層級</th>
-<th>Batch 批次</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>輸入</td>
-<td>免費</td>
-<td>1.50</td>
-<td>0.75</td>
-</tr>
-<tr>
-<td>輸出（含思考 token）</td>
-<td>免費</td>
-<td>7.50</td>
-<td>3.75</td>
-</tr>
-<tr>
-<td>隱式快取</td>
-<td>免費</td>
-<td>0.075</td>
-<td>0.0375</td>
-</tr>
-<tr>
-<td>資料用於改善 Google 產品</td>
-<td>是</td>
-<td>否</td>
-<td>否</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>輸入和輸出共用 1,048,576 token，單次請求預設最多輸出 65,536 token。思考等級有 minimal、low、medium、high（預設）、xhigh 五段，其中 minimal 是相較 Hydrogen 新增的。思考用掉的 token 也算輸出費用，等級開越高，帳單可能越高。</p>
-<div>
-⚠️ 免費層級的資料會被用來改善 Google 產品，公司文件和客戶資料不要丟進去。
-</div>
-<hr>
-<h2>七、阿正老師的總結</h2>
-<p>要不要付費，看你需不需要「每次都由自己指定模型」。</p>
-<div>
-<p>🔖 只用免費版，偶爾問問題</p>
-<p>→ <strong>維持自動就好</strong>。適合的提示詞會交給 Helium，不必為了這次更新訂閱。</p>
-</div>
-<div>
-<p>🔖 每天用 Gemini 整理資料，想固定用同一款</p>
-<p>→ <strong>Google AI Plus</strong>。這是能在對話中手動選 Helium 的最低方案，月費以你帳號看到的為準。</p>
-</div>
-<div>
-<p>🔖 想在 Google 搜尋的 AI 模式用 Helium，或常處理更難的分析</p>
-<p>→ <strong>Google AI Pro</strong>。Google 搜尋的 AI 模式將 Helium 陸續開放給 Pro 和 Ultra，台灣帳號的開放時間待查證。Pro 也能在 Gemini 應用程式選 Neon。</p>
-</div>
-<div>
-<p>🔖 用公司或學校帳號</p>
-<p>→ <strong>先問管理員</strong>。功能開關在 Workspace 管理控制台，文件和試算表裡的功能也還在分批推出。</p>
-</div>
-<hr>
-<div>
-<p>📌 先看你的模型選單再決定</p>
-<p>Helium 這次的好處是門檻低，免費版有機會用到，AI Plus 就能手動選。它的 API 單價和 Hydrogen 一樣，Google 主打的是用比較少的 token 完成同樣的工作。</p>
-<p>方案內容和模型清單常常調整，本文以 2026-12-19 查閱的官方頁面為準。你的 Gemini 選單裡出現 Helium 了嗎？</p>
-<p>歡迎在下面留言跟阿正老師分享！😊</p>
-</div>]]>
-    </description>
-    <content:encoded><![CDATA[<div>
-<div aria-label="廣告">
-<div>廣告</div>
-</div></div>
-<img fifu-featured="1" post-id="8839" alt="Gemini Helium 免費版為何選不到？值得花錢升級嗎？" title="Gemini Helium 免費版為何選不到？值得花錢升級嗎？" src="https://image.pcrookie.com/2026/12/gemini-helium-guide/gemini-helium-guide-cover.png">
-<p>上個月才介紹過 <a href="https://pcrookie.com/gemini-4-hydrogen-guide/" target="_blank">Gemini 4 Hydrogen</a>，Google 又在 2026 年 12 月 18 日推出新模型 Gemini Helium（氦）。打開 Gemini 看到沒見過的名字，多數人想問的應該是，我用免費版有沒有份？需不需要為了它付費？</p>
-<p>先講結論。免費版有機會用到 Helium，但是由 Gemini 自動決定，聊天時不能自己指定。想要每次都選它，最低要訂閱 Google AI Plus。這篇把個人帳號、Google 搜尋、公司帳號和 API 分開講，因為四邊的規則不一樣，混在一起看很容易誤會。</p>
-<hr>
-<div>
-<p>📋 文章目錄</p>
-<ol>
-<li><a href="#what">Gemini Helium 是什麼？</a></li>
-<li><a href="#plans">免費版用得到嗎？各方案對照</a></li>
-<li><a href="#where">在哪裡會用到？四種帳號分開看</a></li>
-<li><a href="#compare">Helium、Hydrogen、Neon 差在哪</a></li>
-<li><a href="#tasks">可以先拿來試的日常用途</a></li>
-<li><a href="#api">開發者看這裡：API 價格與思考等級</a></li>
-<li><a href="#summary">阿正老師的總結</a></li>
-</ol>
-</div>
-<hr>
-<h2>一、Gemini Helium 是什麼？</h2>
-<p>Helium 是 Google 主打速度和效率的新模型。<a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/" target="_blank">官方發表文</a>把它定位在大量工作、多步驟任務和日常待辦，例如整理會議筆記、比較保險報價、寫程式。</p>
-<p><img alt="一、Gemini Helium 是什麼？－Gemini Helium 免費版為何選不到？值得花錢升級嗎？" title="Gemini Helium 免費版為何選不到？值得花錢升級嗎？ 2" src="https://image.pcrookie.com/2026/12/gemini-helium-20261220-01.png"></p>
-<table>
-<tbody><tr>
-<td>官方網站</td>
-<td><a href="https://gemini.google.com/" target="_blank">https://gemini.google.com/</a></td>
-</tr>
-<tr>
-<td>發表日期</td>
-<td>2026-12-18（Google 官方部落格）</td>
-</tr>
-<tr>
-<td>使用管道</td>
-<td>Gemini 應用程式、Google 搜尋 AI 模式、部分 Google Workspace 功能、Gemini API、Google AI Studio、Google Antigravity、Gemini for business</td>
-</tr>
-<tr>
-<td>費用</td>
-<td>Gemini 免費版由系統自動選用；Google AI Plus 以上可手動選（台灣月費待查證）；API 有免費層級與付費層級</td>
-</tr>
-<tr>
-<td>繁體中文</td>
-<td>Gemini 說明中心繁體中文版已列出 Helium；繁中回答品質待查證</td>
-</tr>
-<tr>
-<td>台灣可用性</td>
-<td><a href="https://one.google.com/intl/zh-TW_tw/about/google-ai-plans/" target="_blank">台灣 Google AI 方案頁</a>已寫 AI Plus「包含 Gemini Helium」；官方說全球陸續推出，個別帳號何時看到待查證</td>
-</tr>
-<tr>
-<td>API 模型代碼</td>
-<td>gemini-helium</td>
-</tr>
-</tbody></table>
-<p>它和 Hydrogen 的關係，可以理解成接棒。<a href="https://aistudio.google.com/docs/whats-new-gemini-helium" target="_blank">Google 的開發文件</a>寫明 Helium 接替（succeeds）Hydrogen，而目前 Gemini 說明中心的模型清單也只剩 Helium、Neon、Carbon 三款，沒有再列 Hydrogen。</p>
-<div>
-💡 <strong>阿正老師點評：</strong>平常只是聊天、查資料的人，不用特別做什麼準備。Helium 是換掉原本負責日常工作的那一棒，Neon 和 Carbon 的位置沒有變。
-</div>
-<hr>
-<h2>二、免費版用得到嗎？各方案對照</h2>
-<p>下表整理自 <a href="https://support.google.com/gemini/answer/18648722?hl=zh-Hant" target="_blank">Gemini 說明中心「關於 Gemini 模型」</a>（2026-12-19 查閱），適用個人 Google 帳號。「對話」是一般聊天，「任務」是讓 Gemini 代為執行多步驟工作的模式。<a href="https://support.google.com/gemini/answer/17094507?hl=zh-Hant" target="_blank">任務功能</a>另有年齡、地區、帳號及記錄設定條件，表格只列符合資格時可用的模型。</p>
-<p><img alt="二、免費版用得到嗎？各方案對照－Gemini Helium 免費版為何選不到？值得花錢升級嗎？" title="Gemini Helium 免費版為何選不到？值得花錢升級嗎？ 3" src="https://image.pcrookie.com/2026/12/gemini-helium-20261220-02.png"></p>
-<div>
-<table>
-<thead>
-<tr>
-<th>方案</th>
-<th>對話可用模型</th>
-<th>任務可用模型</th>
-<th>聊天時能自己選 Helium 嗎</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>沒有 Google AI 方案（免費）</td>
-<td>自動</td>
-<td>Helium</td>
-<td>❌ 由系統決定</td>
-</tr>
-<tr>
-<td>Google AI Plus</td>
-<td>自動、Helium</td>
-<td>Helium</td>
-<td>✅</td>
-</tr>
-<tr>
-<td>Google AI Pro</td>
-<td>自動、Helium、Neon</td>
-<td>Helium、Neon</td>
-<td>✅</td>
-</tr>
-<tr>
-<td>Google AI Ultra</td>
-<td>自動、Helium、Neon、Carbon</td>
-<td>Helium、Neon、Carbon</td>
-<td>✅</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>免費版的關鍵在「自動」兩個字。使用自動時，Gemini 會在 Helium 和另一款快速輕巧的模型之間挑選，同時替每則提示詞決定思考程度。官方發表文的註腳也寫，免費用戶是在系統判斷 Helium 適合那則提示詞時，才會用到它。所以問同樣的問題，也不能保證每次都是 Helium 回答。</p>
-<p>用量也有差。依 <a href="https://support.google.com/gemini/answer/16275805?hl=zh-Hant" target="_blank">用量限制說明</a>，AI Plus 是標準限制的 2 倍、AI Pro 是 4 倍。官方依運算量計算，沒有公布 Helium 一天能問幾次。付費方案達到上限後，對話會改由快速輕巧的模型繼續。</p>
-<hr>
-<h2>三、在哪裡會用到？四種帳號分開看</h2>
-<p>同樣叫 Gemini，個人帳號、Google 搜尋、公司帳號和 API 的開放條件都不同。先找到自己是哪一種，再看對應的說明。</p>
-<div>
-<table>
-<thead>
-<tr>
-<th>使用情境</th>
-<th>誰能用 Helium</th>
-<th>要注意的地方</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Gemini 應用程式（個人帳號）</td>
-<td>所有使用者，免費版由系統自動選用</td>
-<td>AI Plus 以上才能在對話中手動選</td>
-</tr>
-<tr>
-<td>Google 搜尋的 AI 模式</td>
-<td>Google AI Pro、Ultra 訂閱者</td>
-<td>AI Plus 和免費版不在官方列出的名單內；台灣帳號的開放時間待查證</td>
-</tr>
-<tr>
-<td>公司或學校帳號（Workspace）</td>
-<td>符合資格的 Workspace 版本</td>
-<td>由管理員控管；Gemini 應用程式已可使用，文件、試算表、簡報、Apps Script 從 12/18 起分批推出，可能超過 15 天</td>
-</tr>
-<tr>
-<td>Gemini API、Google AI Studio</td>
-<td>開發者，免費與付費層級都有</td>
-<td>費用和 Google AI 訂閱方案分開計算</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>付費的個人帳號要手動切換</strong>，電腦版步驟如下。</p>
-<ol>
-<li>前往 gemini.google.com 並登入。</li>
-<li>在對話方塊底部，點目前顯示的模型名稱。</li>
-<li>選 Helium，再視需要選「低」「中」「高」思考程度。沒有另外選的話，預設是「低」。</li>
-</ol>
-<p>同一則對話會沿用你選的模型和思考程度。有鎖頭圖示的模型，代表要升級方案才能用。</p>
-<div>
-⚠️ 免費版想確認「這則回答是不是 Helium 寫的」，目前沒有可靠的答案。Google 的模型說明交代了自動選模規則，未提供查詢單則回答所用模型的步驟。直接問 Gemini「你是哪個模型」，也不能當作證明。
-</div>
-<hr>
-<h2>四、Helium、Hydrogen、Neon 差在哪</h2>
-<p>價格和規格放在一起看最清楚。API 價格為標準付費層級、每百萬 token、美元，2026-12-19 查閱自 <a href="https://aistudio.google.com/docs/choosing-a-model" target="_blank">Google AI Studio 模型比較頁</a>與<a href="https://aistudio.google.com/docs/pricing" target="_blank">價格頁</a>。</p>
-<div>
-<table>
-<thead>
-<tr>
-<th>項目</th>
-<th>Gemini Helium</th>
-<th>Gemini Hydrogen</th>
-<th>Gemini Neon</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>定位</td>
-<td>速度快，處理大量與日常工作</td>
-<td>前一代的日常主力，由 Helium 接替</td>
-<td>更深入的分析與複雜工作</td>
-</tr>
-<tr>
-<td>Gemini 對話手動選</td>
-<td>AI Plus 以上</td>
-<td>說明中心目前未列出</td>
-<td>AI Pro 以上</td>
-</tr>
-<tr>
-<td>API 輸入／輸出</td>
-<td>$1.50／$7.50</td>
-<td>$1.50／$7.50</td>
-<td>$3.00／$15.00</td>
-</tr>
-<tr>
-<td>本站介紹</td>
-<td>本文</td>
-<td><a href="https://pcrookie.com/gemini-4-hydrogen-guide/" target="_blank">Hydrogen 介紹</a></td>
-<td><a href="https://pcrookie.com/gemini-4-neon-guide/" target="_blank">Neon 介紹</a></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><img alt="四、Helium、Hydrogen、Neon 差在哪－Gemini Helium 免費版為何選不到？值得花錢升級嗎？" title="Gemini Helium 免費版為何選不到？值得花錢升級嗎？ 4" src="https://image.pcrookie.com/2026/12/gemini-helium-20261220-03.png"></p>
-<p>Google 公布的跑分很多，看的時候要注意<strong>測試條件</strong>。以下都是 Google 在發表文引用的數字，不是本站測試結果。</p>
-<ul>
-<li><strong>省 token</strong>：在預設思考等級下，Helium 追平 Hydrogen 的最高智慧分數，輸出 token 少 40% 以上。</li>
-<li><strong>55 分對 50 分</strong>：這是 Artificial Analysis Intelligence Index v5.1 的成績，Helium 的 55 分是開到最高的 xhigh 思考等級才有。</li>
-<li><strong>省錢和速度</strong>：Google 內部的程式測試中，中等思考等級的估計成本低 20% 到 30%；完成速度最多快兩倍，則是在 xhigh 測得。兩個數字的條件不同，不能合成「又快兩倍又便宜三成」。</li>
-</ul>
-<p>還有一個容易忽略的差別。上面說的「預設思考等級」，在 API 文件裡是 high，但在 Gemini 應用程式手動選模型時，預設是「低」。應用程式也只有低、中、高三段，沒有 xhigh，所以這些分數不能直接套到你平常的聊天體驗。</p>
-<div>
-💡 <strong>阿正老師點評：</strong>跑分看過就好。真的想知道差別，拿一份自己的會議紀錄，用同一段提示詞分別交給 Helium 和你原本用的模型，比較有沒有漏掉事項、日期有沒有寫錯，比看排行榜實際。
-</div>
-<hr>
-<h2>五、可以先拿來試的日常用途</h2>
-<p>Google 在 <a href="https://workspaceupdates.googleblog.com/2026/12/introducing-gemini-helium-in-google-workspace.html" target="_blank">Workspace 公告</a>裡給了幾個提示詞範例，阿正老師改寫成中文情境，免費版也可以貼進去試，只是不保證由 Helium 回答。</p>
-<ul>
-<li>「把這份潦草的會議筆記，整理成一封給同事的追蹤信，列出已決定的事項和下一步。」</li>
-<li>「比較這兩份廠商報價，列出範圍、時程和條件的主要差異。」</li>
-<li>「把這些顧客意見依影響程度分成幾類，每類附上兩句原文。」</li>
-</ul>
-<p>檢查結果時，先看它有沒有把原文沒寫的日期或負責人補上去。模型換新之後，這個動作還是不能省。</p>
-<p>上傳長文件的人也要留意脈絡窗口，也就是 Gemini 一次能讀進去的內容量。Helium 在 API 的上限是 100 萬 token，但 Gemini 應用程式依方案決定，免費版 3.2 萬、AI Plus 12.8 萬、AI Pro 和 Ultra 才是 100 萬。免費版就算用到 Helium，也不會變成 100 萬。</p>
-<hr>
-<h2>六、開發者看這裡：API 價格與思考等級</h2>
-<p>依 <a href="https://aistudio.google.com/docs/models/gemini-helium" target="_blank">Gemini Helium 模型頁</a>（2026-12-19 查閱），單位是每百萬 token、美元。這是另外計費的開發者服務，一般聊天用不到。</p>
-<div>
-<table>
-<thead>
-<tr>
-<th>項目</th>
-<th>免費層級</th>
-<th>標準付費層級</th>
-<th>Batch 批次</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>輸入</td>
-<td>免費</td>
-<td>1.50</td>
-<td>0.75</td>
-</tr>
-<tr>
-<td>輸出（含思考 token）</td>
-<td>免費</td>
-<td>7.50</td>
-<td>3.75</td>
-</tr>
-<tr>
-<td>隱式快取</td>
-<td>免費</td>
-<td>0.075</td>
-<td>0.0375</td>
-</tr>
-<tr>
-<td>資料用於改善 Google 產品</td>
-<td>是</td>
-<td>否</td>
-<td>否</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>輸入和輸出共用 1,048,576 token，單次請求預設最多輸出 65,536 token。思考等級有 minimal、low、medium、high（預設）、xhigh 五段，其中 minimal 是相較 Hydrogen 新增的。思考用掉的 token 也算輸出費用，等級開越高，帳單可能越高。</p>
-<div>
-⚠️ 免費層級的資料會被用來改善 Google 產品，公司文件和客戶資料不要丟進去。
-</div>
-<hr>
-<h2>七、阿正老師的總結</h2>
-<p>要不要付費，看你需不需要「每次都由自己指定模型」。</p>
-<div>
-<p>🔖 只用免費版，偶爾問問題</p>
-<p>→ <strong>維持自動就好</strong>。適合的提示詞會交給 Helium，不必為了這次更新訂閱。</p>
-</div>
-<div>
-<p>🔖 每天用 Gemini 整理資料，想固定用同一款</p>
-<p>→ <strong>Google AI Plus</strong>。這是能在對話中手動選 Helium 的最低方案，月費以你帳號看到的為準。</p>
-</div>
-<div>
-<p>🔖 想在 Google 搜尋的 AI 模式用 Helium，或常處理更難的分析</p>
-<p>→ <strong>Google AI Pro</strong>。Google 搜尋的 AI 模式將 Helium 陸續開放給 Pro 和 Ultra，台灣帳號的開放時間待查證。Pro 也能在 Gemini 應用程式選 Neon。</p>
-</div>
-<div>
-<p>🔖 用公司或學校帳號</p>
-<p>→ <strong>先問管理員</strong>。功能開關在 Workspace 管理控制台，文件和試算表裡的功能也還在分批推出。</p>
-</div>
-<hr>
-<div>
-<p>📌 先看你的模型選單再決定</p>
-<p>Helium 這次的好處是門檻低，免費版有機會用到，AI Plus 就能手動選。它的 API 單價和 Hydrogen 一樣，Google 主打的是用比較少的 token 完成同樣的工作。</p>
-<p>方案內容和模型清單常常調整，本文以 2026-12-19 查閱的官方頁面為準。你的 Gemini 選單裡出現 Helium 了嗎？</p>
-<p>歡迎在下面留言跟阿正老師分享！😊</p>
-</div>]]></content:encoded>
-    <itunes:image href="https://image.pcrookie.com/2026/12/gemini-helium-guide/gemini-helium-guide-cover.png"/>
-          <media:content url="https://image.pcrookie.com/2026/12/gemini-helium-guide/gemini-helium-guide-cover.png" medium="image"/>
-    <pubDate>Sun, 20 Dec 2026 14:33:15 +0000</pubDate>
   </item></channel>
 </rss>
