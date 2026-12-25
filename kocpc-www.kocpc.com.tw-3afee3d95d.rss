@@ -30,6 +30,189 @@
     </itunes:owner>
     <itunes:image href="https://blogger.googleusercontent.com/img/a/AVvXsEh8KyFU8q9VBYbldI_qsuqPS4uFb3dbmQQR4LmjV8hbz9I1zHeSoVc2KStLIDD45r4iEsw5jO_rEOg33zvOOqcaAJ_Q3UKKE_p0Nl2dQIswqzPZug5Pt9duk5kzGbZGMHJq5xl0VzWMTBdqyPYfeLXMSJNIjrnTzklW7-KgS9gxuAT71FPGayV2_A"/>
 <item>
+    <title><![CDATA[Neutrino-2：把 Inkling-2-Mini 26.4B 模型壓到剩 4.8 GB，連 MacBook Air 也能順跑]]></title>
+    <link>https://www.kocpc.com.tw/archives/708697</link>
+    <itunes:title><![CDATA[Neutrino-2：把 Inkling-2-Mini 26.4B 模型壓到剩 4.8 GB，連 MacBook Air 也能順跑]]></itunes:title>
+    <itunes:author><![CDATA[電腦王阿達[RSS+]]]></itunes:author>
+    <itunes:summary>
+      <![CDATA[<p>Fermion Research 於 2026 年 12 月 23 日推出 Neutrino-2，他們把 Thinking Machines Lab 的 Inkling-2-Mini 壓到僅剩 4.8 GB，並號稱保留 98.8% 的基準準確率。推文作者 @yoitsmanan 把這件事寫成「intelligence density（智慧密度）」的新基準，聲稱 9 個基準全部維持超過 99% 準確率、MacBook Air 上超過 100 tok/s、H100 上達 2,210 tok/s。Hugging Face 模型卡給出同一批數字，但兩個關鍵數字比推文保守：九項基準平均保留 98.8%，H100 在 batch 288 下為 2,073 tok/s。</p>
+<blockquote>
+<p dir="ltr" lang="en">Introducing Neutrino-2: the new benchmark for intelligence density in language models. Based on Inkling-2-Mini, Neutrino-2 is compressed down ~11x smaller and at just 4.8 GB, it keeps over 99% (!!) accuracy across all 9 benchmarks, beating open models up to 675B (142X its size!). It runs at over 100 tok/s on a base M5 MacBook Air (most models this size run around 10-20 tok/s), and scales to 2,210 tok/s on a single H100. We are also introducing Fermion-KV, a new KV-cache compression algorithm that cuts context memory by up to 5X without losing quality, fitting a full 131K context window in just 6.3 GB of RAM instead of 24 GB! Open weights, today. @fermion_ai</p>
+<p>— Manan Gupta (@yoitsmanan) <a href="https://x.com/yoitsmanan/status/2135778834872230226?ref_src=twsrc%5Etfw">December 23, 2026</a></p></blockquote>
+<h3>九項基準：平均保留 98.8%，四項不輸官方版</h3>
+<p>Neutrino-2 是 26.4 億參數的推理模型，壓縮倍數為 10.87×，對比的是Inkling-2-Mini 52.14 GB 的 16-bit（16 位）權重；如果對比的是Inkling-2-Mini 19.53 GB 的發行版，壓縮倍數為 4.07×。Neutrino-2 與 Inkling-2-Mini 官方發行版在同一批九項基準上測試，共 11,689 個提示（prompt），思考預算 30,000 token，並用沙盒程式執行 HumanEval+ 與 MBPP+，IFEval 採 prompt-strict（嚴格提示）評測。平均分數 Neutrino-2 為 86.97%，Inkling-2-Mini 為 88.01%，保留率 98.8%，不超過 99%。逐項看，MATH-500 雙方同為 98.40%，HumanEval+ Neutrino-2 為 93.29%，高於官方版的 92.68%，MGSM 為 89.78%，高於官方版的 89.38%，BFCL 為 78.06%，高於官方版的 76.13%，共四項不輸官方版。落後最大的是 GPQA-Diamond，Neutrino-2 為 78.79%，官方版為 85.61%，保留率 92.0%。 （以上數值全部由 Fermion 自測，沒有第三方獨立驗證）<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226032327_0_e24447.jpg" alt="Neutrino-2：把 Inkling-2-Mini 26.4B 模型壓到剩 4.8 GB，連 MacBook Air 也能順跑 - 電腦王阿達" title="Neutrino-2：把 Inkling-2-Mini 26.4B 模型壓到剩 4.8 GB，連 MacBook Air 也能順跑 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p>
+<h3>速度：MacBook Air 有投機解碼頭才超過 100 tok/s</h3>
+<p>模型卡寫無風扇 16 GB MacBook Air（M5）在 131 MB 投機解碼頭下，持續速度 102.1 tok/s，數學任務 80.5 tok/s、最高達 150 tok/s；加 Fermion-KV 在 32K 上下文下為 98.9 tok/s；不加投機解碼頭時只有 44.4 tok/s，純 CPU 為 17.3 tok/s。同一台筆電的對照表寫 Bonsai 2.5 27B 為 16.2 tok/s，Neutrino-2 加投機解碼頭比它快約 6.3 倍，模型卡寫「Over 6× faster than Bonsai 2.5 27B on the same laptop」。 H100 部分，模型卡寫 batch 288 下為 2,073 tok/s，推文寫 2,210 tok/s，兩者差 137 tok/s，現有來源沒有說明推文的 batch 或測量條件。</p>
+<p>Fermion-KV 是模型卡寫的 KV 緩存壓縮（KV 緩存壓縮）演算法，Compact 模式下 KV 緩存 0.85 GB，16 GB MacBook Air 上總 RAM 為 6.3 GB，6 個 needle（針）全部找到；FP16 緩存模式下 KV 緩存 4.48 GB、總 RAM 9.9 GB。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226035949_0_85d9e3.jpg" alt="Neutrino-2：把 Inkling-2-Mini 26.4B 模型壓到剩 4.8 GB，連 MacBook Air 也能順跑 - 電腦王阿達" title="Neutrino-2：把 Inkling-2-Mini 26.4B 模型壓到剩 4.8 GB，連 MacBook Air 也能順跑 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p>
+<h3>授權方式</h3>
+<p>模型卡寫權重以 Fermion Community License 1.1 釋出：研究、教育與個人使用免費，年收入與募資都低於 US$1M（約 NT$3,303 萬，換算基準：1 美元 = 33.032038 台幣，2026-12-25 查詢）的組織免費登記一次，較大的組織需購買商業授權。支援 macOS 26 或更新版本的 Apple silicon，或 NVIDIA GPU；Windows 需先安裝 PyTorch with CUDA。衍生工具 Fermion Collider 以 Apache-2.0 開源，建在 Hermes agent 之上。</p>
+<p>Neutrino-2 以僅 4.8 GB 的體量做到原本 Inkling-2-Mini 原本需要 19.53 GB 的模型能力，而且號稱近乎無損，的確讓人相當印象深刻，如果您的機器顯卡記憶體也不寬裕的話，倒是蠻建議可以體驗看看這種量化後的迷你模型。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226040237_0_4a7c77.jpg" alt="Neutrino-2：把 Inkling-2-Mini 26.4B 模型壓到剩 4.8 GB，連 MacBook Air 也能順跑 - 電腦王阿達" title="Neutrino-2：把 Inkling-2-Mini 26.4B 模型壓到剩 4.8 GB，連 MacBook Air 也能順跑 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p><div role="region" aria-label="贊助商連結"></div>
+<h3><a href="https://huggingface.co/FermionResearch/Neutrino-2" target="_blank">Neutrino-2 Hugging Face</a></h3>]]>
+    </itunes:summary>
+    <description>
+      <![CDATA[<p>Fermion Research 於 2026 年 12 月 23 日推出 Neutrino-2，他們把 Thinking Machines Lab 的 Inkling-2-Mini 壓到僅剩 4.8 GB，並號稱保留 98.8% 的基準準確率。推文作者 @yoitsmanan 把這件事寫成「intelligence density（智慧密度）」的新基準，聲稱 9 個基準全部維持超過 99% 準確率、MacBook Air 上超過 100 tok/s、H100 上達 2,210 tok/s。Hugging Face 模型卡給出同一批數字，但兩個關鍵數字比推文保守：九項基準平均保留 98.8%，H100 在 batch 288 下為 2,073 tok/s。</p>
+<blockquote>
+<p dir="ltr" lang="en">Introducing Neutrino-2: the new benchmark for intelligence density in language models. Based on Inkling-2-Mini, Neutrino-2 is compressed down ~11x smaller and at just 4.8 GB, it keeps over 99% (!!) accuracy across all 9 benchmarks, beating open models up to 675B (142X its size!). It runs at over 100 tok/s on a base M5 MacBook Air (most models this size run around 10-20 tok/s), and scales to 2,210 tok/s on a single H100. We are also introducing Fermion-KV, a new KV-cache compression algorithm that cuts context memory by up to 5X without losing quality, fitting a full 131K context window in just 6.3 GB of RAM instead of 24 GB! Open weights, today. @fermion_ai</p>
+<p>— Manan Gupta (@yoitsmanan) <a href="https://x.com/yoitsmanan/status/2135778834872230226?ref_src=twsrc%5Etfw">December 23, 2026</a></p></blockquote>
+<h3>九項基準：平均保留 98.8%，四項不輸官方版</h3>
+<p>Neutrino-2 是 26.4 億參數的推理模型，壓縮倍數為 10.87×，對比的是Inkling-2-Mini 52.14 GB 的 16-bit（16 位）權重；如果對比的是Inkling-2-Mini 19.53 GB 的發行版，壓縮倍數為 4.07×。Neutrino-2 與 Inkling-2-Mini 官方發行版在同一批九項基準上測試，共 11,689 個提示（prompt），思考預算 30,000 token，並用沙盒程式執行 HumanEval+ 與 MBPP+，IFEval 採 prompt-strict（嚴格提示）評測。平均分數 Neutrino-2 為 86.97%，Inkling-2-Mini 為 88.01%，保留率 98.8%，不超過 99%。逐項看，MATH-500 雙方同為 98.40%，HumanEval+ Neutrino-2 為 93.29%，高於官方版的 92.68%，MGSM 為 89.78%，高於官方版的 89.38%，BFCL 為 78.06%，高於官方版的 76.13%，共四項不輸官方版。落後最大的是 GPQA-Diamond，Neutrino-2 為 78.79%，官方版為 85.61%，保留率 92.0%。 （以上數值全部由 Fermion 自測，沒有第三方獨立驗證）<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226032327_0_e24447.jpg" alt="Neutrino-2：把 Inkling-2-Mini 26.4B 模型壓到剩 4.8 GB，連 MacBook Air 也能順跑 - 電腦王阿達" title="Neutrino-2：把 Inkling-2-Mini 26.4B 模型壓到剩 4.8 GB，連 MacBook Air 也能順跑 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p>
+<h3>速度：MacBook Air 有投機解碼頭才超過 100 tok/s</h3>
+<p>模型卡寫無風扇 16 GB MacBook Air（M5）在 131 MB 投機解碼頭下，持續速度 102.1 tok/s，數學任務 80.5 tok/s、最高達 150 tok/s；加 Fermion-KV 在 32K 上下文下為 98.9 tok/s；不加投機解碼頭時只有 44.4 tok/s，純 CPU 為 17.3 tok/s。同一台筆電的對照表寫 Bonsai 2.5 27B 為 16.2 tok/s，Neutrino-2 加投機解碼頭比它快約 6.3 倍，模型卡寫「Over 6× faster than Bonsai 2.5 27B on the same laptop」。 H100 部分，模型卡寫 batch 288 下為 2,073 tok/s，推文寫 2,210 tok/s，兩者差 137 tok/s，現有來源沒有說明推文的 batch 或測量條件。</p>
+<p>Fermion-KV 是模型卡寫的 KV 緩存壓縮（KV 緩存壓縮）演算法，Compact 模式下 KV 緩存 0.85 GB，16 GB MacBook Air 上總 RAM 為 6.3 GB，6 個 needle（針）全部找到；FP16 緩存模式下 KV 緩存 4.48 GB、總 RAM 9.9 GB。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226035949_0_85d9e3.jpg" alt="Neutrino-2：把 Inkling-2-Mini 26.4B 模型壓到剩 4.8 GB，連 MacBook Air 也能順跑 - 電腦王阿達" title="Neutrino-2：把 Inkling-2-Mini 26.4B 模型壓到剩 4.8 GB，連 MacBook Air 也能順跑 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p>
+<h3>授權方式</h3>
+<p>模型卡寫權重以 Fermion Community License 1.1 釋出：研究、教育與個人使用免費，年收入與募資都低於 US$1M（約 NT$3,303 萬，換算基準：1 美元 = 33.032038 台幣，2026-12-25 查詢）的組織免費登記一次，較大的組織需購買商業授權。支援 macOS 26 或更新版本的 Apple silicon，或 NVIDIA GPU；Windows 需先安裝 PyTorch with CUDA。衍生工具 Fermion Collider 以 Apache-2.0 開源，建在 Hermes agent 之上。</p>
+<p>Neutrino-2 以僅 4.8 GB 的體量做到原本 Inkling-2-Mini 原本需要 19.53 GB 的模型能力，而且號稱近乎無損，的確讓人相當印象深刻，如果您的機器顯卡記憶體也不寬裕的話，倒是蠻建議可以體驗看看這種量化後的迷你模型。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226040237_0_4a7c77.jpg" alt="Neutrino-2：把 Inkling-2-Mini 26.4B 模型壓到剩 4.8 GB，連 MacBook Air 也能順跑 - 電腦王阿達" title="Neutrino-2：把 Inkling-2-Mini 26.4B 模型壓到剩 4.8 GB，連 MacBook Air 也能順跑 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p><div role="region" aria-label="贊助商連結"></div>
+<h3><a href="https://huggingface.co/FermionResearch/Neutrino-2" target="_blank">Neutrino-2 Hugging Face</a></h3>]]>
+    </description>
+    <content:encoded><![CDATA[<p>Fermion Research 於 2026 年 12 月 23 日推出 Neutrino-2，他們把 Thinking Machines Lab 的 Inkling-2-Mini 壓到僅剩 4.8 GB，並號稱保留 98.8% 的基準準確率。推文作者 @yoitsmanan 把這件事寫成「intelligence density（智慧密度）」的新基準，聲稱 9 個基準全部維持超過 99% 準確率、MacBook Air 上超過 100 tok/s、H100 上達 2,210 tok/s。Hugging Face 模型卡給出同一批數字，但兩個關鍵數字比推文保守：九項基準平均保留 98.8%，H100 在 batch 288 下為 2,073 tok/s。</p>
+<blockquote>
+<p dir="ltr" lang="en">Introducing Neutrino-2: the new benchmark for intelligence density in language models. Based on Inkling-2-Mini, Neutrino-2 is compressed down ~11x smaller and at just 4.8 GB, it keeps over 99% (!!) accuracy across all 9 benchmarks, beating open models up to 675B (142X its size!). It runs at over 100 tok/s on a base M5 MacBook Air (most models this size run around 10-20 tok/s), and scales to 2,210 tok/s on a single H100. We are also introducing Fermion-KV, a new KV-cache compression algorithm that cuts context memory by up to 5X without losing quality, fitting a full 131K context window in just 6.3 GB of RAM instead of 24 GB! Open weights, today. @fermion_ai</p>
+<p>— Manan Gupta (@yoitsmanan) <a href="https://x.com/yoitsmanan/status/2135778834872230226?ref_src=twsrc%5Etfw">December 23, 2026</a></p></blockquote>
+<h3>九項基準：平均保留 98.8%，四項不輸官方版</h3>
+<p>Neutrino-2 是 26.4 億參數的推理模型，壓縮倍數為 10.87×，對比的是Inkling-2-Mini 52.14 GB 的 16-bit（16 位）權重；如果對比的是Inkling-2-Mini 19.53 GB 的發行版，壓縮倍數為 4.07×。Neutrino-2 與 Inkling-2-Mini 官方發行版在同一批九項基準上測試，共 11,689 個提示（prompt），思考預算 30,000 token，並用沙盒程式執行 HumanEval+ 與 MBPP+，IFEval 採 prompt-strict（嚴格提示）評測。平均分數 Neutrino-2 為 86.97%，Inkling-2-Mini 為 88.01%，保留率 98.8%，不超過 99%。逐項看，MATH-500 雙方同為 98.40%，HumanEval+ Neutrino-2 為 93.29%，高於官方版的 92.68%，MGSM 為 89.78%，高於官方版的 89.38%，BFCL 為 78.06%，高於官方版的 76.13%，共四項不輸官方版。落後最大的是 GPQA-Diamond，Neutrino-2 為 78.79%，官方版為 85.61%，保留率 92.0%。 （以上數值全部由 Fermion 自測，沒有第三方獨立驗證）<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226032327_0_e24447.jpg" alt="Neutrino-2：把 Inkling-2-Mini 26.4B 模型壓到剩 4.8 GB，連 MacBook Air 也能順跑 - 電腦王阿達" title="Neutrino-2：把 Inkling-2-Mini 26.4B 模型壓到剩 4.8 GB，連 MacBook Air 也能順跑 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p>
+<h3>速度：MacBook Air 有投機解碼頭才超過 100 tok/s</h3>
+<p>模型卡寫無風扇 16 GB MacBook Air（M5）在 131 MB 投機解碼頭下，持續速度 102.1 tok/s，數學任務 80.5 tok/s、最高達 150 tok/s；加 Fermion-KV 在 32K 上下文下為 98.9 tok/s；不加投機解碼頭時只有 44.4 tok/s，純 CPU 為 17.3 tok/s。同一台筆電的對照表寫 Bonsai 2.5 27B 為 16.2 tok/s，Neutrino-2 加投機解碼頭比它快約 6.3 倍，模型卡寫「Over 6× faster than Bonsai 2.5 27B on the same laptop」。 H100 部分，模型卡寫 batch 288 下為 2,073 tok/s，推文寫 2,210 tok/s，兩者差 137 tok/s，現有來源沒有說明推文的 batch 或測量條件。</p>
+<p>Fermion-KV 是模型卡寫的 KV 緩存壓縮（KV 緩存壓縮）演算法，Compact 模式下 KV 緩存 0.85 GB，16 GB MacBook Air 上總 RAM 為 6.3 GB，6 個 needle（針）全部找到；FP16 緩存模式下 KV 緩存 4.48 GB、總 RAM 9.9 GB。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226035949_0_85d9e3.jpg" alt="Neutrino-2：把 Inkling-2-Mini 26.4B 模型壓到剩 4.8 GB，連 MacBook Air 也能順跑 - 電腦王阿達" title="Neutrino-2：把 Inkling-2-Mini 26.4B 模型壓到剩 4.8 GB，連 MacBook Air 也能順跑 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p>
+<h3>授權方式</h3>
+<p>模型卡寫權重以 Fermion Community License 1.1 釋出：研究、教育與個人使用免費，年收入與募資都低於 US$1M（約 NT$3,303 萬，換算基準：1 美元 = 33.032038 台幣，2026-12-25 查詢）的組織免費登記一次，較大的組織需購買商業授權。支援 macOS 26 或更新版本的 Apple silicon，或 NVIDIA GPU；Windows 需先安裝 PyTorch with CUDA。衍生工具 Fermion Collider 以 Apache-2.0 開源，建在 Hermes agent 之上。</p>
+<p>Neutrino-2 以僅 4.8 GB 的體量做到原本 Inkling-2-Mini 原本需要 19.53 GB 的模型能力，而且號稱近乎無損，的確讓人相當印象深刻，如果您的機器顯卡記憶體也不寬裕的話，倒是蠻建議可以體驗看看這種量化後的迷你模型。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226040237_0_4a7c77.jpg" alt="Neutrino-2：把 Inkling-2-Mini 26.4B 模型壓到剩 4.8 GB，連 MacBook Air 也能順跑 - 電腦王阿達" title="Neutrino-2：把 Inkling-2-Mini 26.4B 模型壓到剩 4.8 GB，連 MacBook Air 也能順跑 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p><div role="region" aria-label="贊助商連結"></div>
+<h3><a href="https://huggingface.co/FermionResearch/Neutrino-2" target="_blank">Neutrino-2 Hugging Face</a></h3>]]></content:encoded>
+    <itunes:image href="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226032327_0_e24447.jpg"/>
+          <media:content url="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226032327_0_e24447.jpg" medium="image"/>
+    <pubDate>Fri, 25 Dec 2026 20:05:25 +0000</pubDate>
+  </item><item>
+    <title><![CDATA[韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩]]></title>
+    <link>https://www.kocpc.com.tw/archives/708717</link>
+    <itunes:title><![CDATA[韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩]]></itunes:title>
+    <itunes:author><![CDATA[電腦王阿達[RSS+]]]></itunes:author>
+    <itunes:summary>
+      <![CDATA[<p>韓國關稅局（Korea Customs Service，KCS）於 2026 年 12 月 25 日宣布，旅客線上申報系統遭疑似人工智慧輔助的攻擊，估計約 86 萬名旅客的個人資料可能外洩。 關稅局說，異常存取是在 12 月 22 日（週二）被發現，隨即採取緊急安全措施封堵，現正調查外洩規模與入侵方式。韓國關稅局沒有點名嫌疑人，也沒有說明為何認定攻擊與人工智慧有關。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226025558_0_80bc57.jpg" alt="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" title="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p>
+<h3>可能外洩的欄位，護照只洩前三個字</h3>
+<p>Reuters 報導，可能外洩的資料包括姓名、出生日期、護照號碼前三個字、海關申報細節、隨行家屬人數與機組人員身分。由於網站把護照號碼其餘六個字遮住，因此只洩前三個字。 關稅局計畫通知所有疑似受影響者，並與韓國情報機關與資安機關 KISA（韓國網際網路與安全院）聯合檢查系統。 86 萬是估計數字，關稅局仍在調查實際規模。 網站 2021 年上線，因此資料可能涵蓋約五年的旅程紀錄。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226025641_0_a8e42e.jpg" alt="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" title="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p>
+<h3>發現時間與應對：12 月 22 日約 5 時異常存取</h3>
+<p>營運網站的機關在 12 月 22 日約 5 時發現來自外部的快速自動化存取，關稅局隨即封堵，並判斷這是一起 AI 攻擊。關稅局在 12 月 24 日召開緊急會議，營運業者也向國家的隱私監管機關通報洩漏。 關稅局向受影響者發通知，並說韓國海關不會以連結要求民眾安裝 App、輸入個人資料或轉帳，提醒民眾不要開啟可疑的繳稅訊息連結。 關稅局的聲明原文：「We apologise to the public for the concern this incident has caused」（我們對這起事件造成的擔憂向社會道歉）。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226030654_0_43e1e0.jpg" alt="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" title="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p><div role="region" aria-label="贊助商連結"></div>
+<h3>同月第二起旅遊網站入侵，兩案關連未說明</h3>
+<p>12 月 13 日，K-ETA（韓國電子旅行授權）網站遭入侵，據 Korea JoongAng Daily 報導，可能外洩約 12,000 名外國人資料，司法部說同種類攻擊也打過簽證入口網站與外國居民網站。 關稅局沒有說兩案是否關連。&nbsp;Reuters 報導，這起攻擊發生在韓國近期針對銀行與金融機構、國營電力公司與司法部的攻擊潮中。KISA 統計寫，12 月前 15 天大型韓國公司報告 68 起資安攻擊，比去年同期七起大幅增加，NHN Cloud 也說本月揭露駭客入侵國家人工智慧資料中心。 CrowdStrike 已把人工智慧工具與韓國銀行入侵事件掛鉤，10 月說攻擊者使用 Artex（免費人工智慧駭客工具）與 Claude Code；關稅局沒有說懷疑用了哪些工具。</p>
+<h3>K-ETA 的入侵時間與應對，司法部說是安全漏洞</h3>
+<p>SBS <a href="https://news.sbs.co.kr/english/article.do?news_id=N1008892678" target="_blank">報導</a>引司法部說，K-ETA 網站的個人資料外洩是在 12 月 13 日約 3 時 50 分經安全漏洞被攻擊所致，估計約 12,000 名外國人申請資料外洩，正在調查確切損害規模與情況。 同一種類型的攻擊也在 Visa Portal 與 HiKorea 網站被發現，現正檢查這些平台是否洩漏個人資料。K-ETA 是 2021 年推出、供 112 個可免簽入境國家的國民在出國前取得旅遊授權的系統。&nbsp;司法部組成由 Cha Yong-ho 領導的快速應變團隊，計畫實施緊急安全措施、個別通知外洩者、向個人資訊保護委員會通報並請求警方調查。<a href="https://news.sbs.co.kr/english/article.do?news_id=N1008892678" target="_blank">[6]</a> 司法部官員說：「We take this incident very seriously and will do our utmost to provide a secure service by minimizing damage, reinforcing security to prevent recurrence, and ensuring safe operations」（我們對這起事件非常重視，會盡最大努力減少損害、強化安全並確保安全營運）。&nbsp;K-ETA 的說法是「安全漏洞」，沒有說是人工智慧攻擊，與海關案的「疑似 AI」認定不同，現階段不能把兩案寫成同一個手法。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226025722_0_f49e04.jpg" alt="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" title="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p>
+<h3>「AI 攻擊」目前只有關稅局判斷，沒有證據說明</h3>
+<p>Reuters 報導，專家警告能多階段執行資安攻擊、人工介入很少的人工智慧代理，讓駭客更快且更大規模地攻擊。關稅局沒有點名嫌疑人，也沒有說明懷疑用哪些工具，現階段只能寫成「疑似 AI 攻擊」的說法。86 萬人的數字仍是估計，外洩欄位與五年的涵蓋範圍也來自報導與 Digital Daily 的轉述，現階段沒有關稅局的完整說明可核對。關稅局與司法部兩案的公開說法都還在調查階段，通知受影響者的進度與實際外洩欄位仍待官方面說明。</p>
+<p><strong>資料來源：<a href="https://news.yahoo.com/south-korea-customs-agency-says-060259808.html" target="_blank">Yahoo News（Reuters）</a></strong></p>]]>
+    </itunes:summary>
+    <description>
+      <![CDATA[<p>韓國關稅局（Korea Customs Service，KCS）於 2026 年 12 月 25 日宣布，旅客線上申報系統遭疑似人工智慧輔助的攻擊，估計約 86 萬名旅客的個人資料可能外洩。 關稅局說，異常存取是在 12 月 22 日（週二）被發現，隨即採取緊急安全措施封堵，現正調查外洩規模與入侵方式。韓國關稅局沒有點名嫌疑人，也沒有說明為何認定攻擊與人工智慧有關。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226025558_0_80bc57.jpg" alt="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" title="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p>
+<h3>可能外洩的欄位，護照只洩前三個字</h3>
+<p>Reuters 報導，可能外洩的資料包括姓名、出生日期、護照號碼前三個字、海關申報細節、隨行家屬人數與機組人員身分。由於網站把護照號碼其餘六個字遮住，因此只洩前三個字。 關稅局計畫通知所有疑似受影響者，並與韓國情報機關與資安機關 KISA（韓國網際網路與安全院）聯合檢查系統。 86 萬是估計數字，關稅局仍在調查實際規模。 網站 2021 年上線，因此資料可能涵蓋約五年的旅程紀錄。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226025641_0_a8e42e.jpg" alt="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" title="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p>
+<h3>發現時間與應對：12 月 22 日約 5 時異常存取</h3>
+<p>營運網站的機關在 12 月 22 日約 5 時發現來自外部的快速自動化存取，關稅局隨即封堵，並判斷這是一起 AI 攻擊。關稅局在 12 月 24 日召開緊急會議，營運業者也向國家的隱私監管機關通報洩漏。 關稅局向受影響者發通知，並說韓國海關不會以連結要求民眾安裝 App、輸入個人資料或轉帳，提醒民眾不要開啟可疑的繳稅訊息連結。 關稅局的聲明原文：「We apologise to the public for the concern this incident has caused」（我們對這起事件造成的擔憂向社會道歉）。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226030654_0_43e1e0.jpg" alt="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" title="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p><div role="region" aria-label="贊助商連結"></div>
+<h3>同月第二起旅遊網站入侵，兩案關連未說明</h3>
+<p>12 月 13 日，K-ETA（韓國電子旅行授權）網站遭入侵，據 Korea JoongAng Daily 報導，可能外洩約 12,000 名外國人資料，司法部說同種類攻擊也打過簽證入口網站與外國居民網站。 關稅局沒有說兩案是否關連。&nbsp;Reuters 報導，這起攻擊發生在韓國近期針對銀行與金融機構、國營電力公司與司法部的攻擊潮中。KISA 統計寫，12 月前 15 天大型韓國公司報告 68 起資安攻擊，比去年同期七起大幅增加，NHN Cloud 也說本月揭露駭客入侵國家人工智慧資料中心。 CrowdStrike 已把人工智慧工具與韓國銀行入侵事件掛鉤，10 月說攻擊者使用 Artex（免費人工智慧駭客工具）與 Claude Code；關稅局沒有說懷疑用了哪些工具。</p>
+<h3>K-ETA 的入侵時間與應對，司法部說是安全漏洞</h3>
+<p>SBS <a href="https://news.sbs.co.kr/english/article.do?news_id=N1008892678" target="_blank">報導</a>引司法部說，K-ETA 網站的個人資料外洩是在 12 月 13 日約 3 時 50 分經安全漏洞被攻擊所致，估計約 12,000 名外國人申請資料外洩，正在調查確切損害規模與情況。 同一種類型的攻擊也在 Visa Portal 與 HiKorea 網站被發現，現正檢查這些平台是否洩漏個人資料。K-ETA 是 2021 年推出、供 112 個可免簽入境國家的國民在出國前取得旅遊授權的系統。&nbsp;司法部組成由 Cha Yong-ho 領導的快速應變團隊，計畫實施緊急安全措施、個別通知外洩者、向個人資訊保護委員會通報並請求警方調查。<a href="https://news.sbs.co.kr/english/article.do?news_id=N1008892678" target="_blank">[6]</a> 司法部官員說：「We take this incident very seriously and will do our utmost to provide a secure service by minimizing damage, reinforcing security to prevent recurrence, and ensuring safe operations」（我們對這起事件非常重視，會盡最大努力減少損害、強化安全並確保安全營運）。&nbsp;K-ETA 的說法是「安全漏洞」，沒有說是人工智慧攻擊，與海關案的「疑似 AI」認定不同，現階段不能把兩案寫成同一個手法。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226025722_0_f49e04.jpg" alt="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" title="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p>
+<h3>「AI 攻擊」目前只有關稅局判斷，沒有證據說明</h3>
+<p>Reuters 報導，專家警告能多階段執行資安攻擊、人工介入很少的人工智慧代理，讓駭客更快且更大規模地攻擊。關稅局沒有點名嫌疑人，也沒有說明懷疑用哪些工具，現階段只能寫成「疑似 AI 攻擊」的說法。86 萬人的數字仍是估計，外洩欄位與五年的涵蓋範圍也來自報導與 Digital Daily 的轉述，現階段沒有關稅局的完整說明可核對。關稅局與司法部兩案的公開說法都還在調查階段，通知受影響者的進度與實際外洩欄位仍待官方面說明。</p>
+<p><strong>資料來源：<a href="https://news.yahoo.com/south-korea-customs-agency-says-060259808.html" target="_blank">Yahoo News（Reuters）</a></strong></p>]]>
+    </description>
+    <content:encoded><![CDATA[<p>韓國關稅局（Korea Customs Service，KCS）於 2026 年 12 月 25 日宣布，旅客線上申報系統遭疑似人工智慧輔助的攻擊，估計約 86 萬名旅客的個人資料可能外洩。 關稅局說，異常存取是在 12 月 22 日（週二）被發現，隨即採取緊急安全措施封堵，現正調查外洩規模與入侵方式。韓國關稅局沒有點名嫌疑人，也沒有說明為何認定攻擊與人工智慧有關。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226025558_0_80bc57.jpg" alt="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" title="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p>
+<h3>可能外洩的欄位，護照只洩前三個字</h3>
+<p>Reuters 報導，可能外洩的資料包括姓名、出生日期、護照號碼前三個字、海關申報細節、隨行家屬人數與機組人員身分。由於網站把護照號碼其餘六個字遮住，因此只洩前三個字。 關稅局計畫通知所有疑似受影響者，並與韓國情報機關與資安機關 KISA（韓國網際網路與安全院）聯合檢查系統。 86 萬是估計數字，關稅局仍在調查實際規模。 網站 2021 年上線，因此資料可能涵蓋約五年的旅程紀錄。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226025641_0_a8e42e.jpg" alt="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" title="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p>
+<h3>發現時間與應對：12 月 22 日約 5 時異常存取</h3>
+<p>營運網站的機關在 12 月 22 日約 5 時發現來自外部的快速自動化存取，關稅局隨即封堵，並判斷這是一起 AI 攻擊。關稅局在 12 月 24 日召開緊急會議，營運業者也向國家的隱私監管機關通報洩漏。 關稅局向受影響者發通知，並說韓國海關不會以連結要求民眾安裝 App、輸入個人資料或轉帳，提醒民眾不要開啟可疑的繳稅訊息連結。 關稅局的聲明原文：「We apologise to the public for the concern this incident has caused」（我們對這起事件造成的擔憂向社會道歉）。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226030654_0_43e1e0.jpg" alt="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" title="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p><div role="region" aria-label="贊助商連結"></div>
+<h3>同月第二起旅遊網站入侵，兩案關連未說明</h3>
+<p>12 月 13 日，K-ETA（韓國電子旅行授權）網站遭入侵，據 Korea JoongAng Daily 報導，可能外洩約 12,000 名外國人資料，司法部說同種類攻擊也打過簽證入口網站與外國居民網站。 關稅局沒有說兩案是否關連。&nbsp;Reuters 報導，這起攻擊發生在韓國近期針對銀行與金融機構、國營電力公司與司法部的攻擊潮中。KISA 統計寫，12 月前 15 天大型韓國公司報告 68 起資安攻擊，比去年同期七起大幅增加，NHN Cloud 也說本月揭露駭客入侵國家人工智慧資料中心。 CrowdStrike 已把人工智慧工具與韓國銀行入侵事件掛鉤，10 月說攻擊者使用 Artex（免費人工智慧駭客工具）與 Claude Code；關稅局沒有說懷疑用了哪些工具。</p>
+<h3>K-ETA 的入侵時間與應對，司法部說是安全漏洞</h3>
+<p>SBS <a href="https://news.sbs.co.kr/english/article.do?news_id=N1008892678" target="_blank">報導</a>引司法部說，K-ETA 網站的個人資料外洩是在 12 月 13 日約 3 時 50 分經安全漏洞被攻擊所致，估計約 12,000 名外國人申請資料外洩，正在調查確切損害規模與情況。 同一種類型的攻擊也在 Visa Portal 與 HiKorea 網站被發現，現正檢查這些平台是否洩漏個人資料。K-ETA 是 2021 年推出、供 112 個可免簽入境國家的國民在出國前取得旅遊授權的系統。&nbsp;司法部組成由 Cha Yong-ho 領導的快速應變團隊，計畫實施緊急安全措施、個別通知外洩者、向個人資訊保護委員會通報並請求警方調查。<a href="https://news.sbs.co.kr/english/article.do?news_id=N1008892678" target="_blank">[6]</a> 司法部官員說：「We take this incident very seriously and will do our utmost to provide a secure service by minimizing damage, reinforcing security to prevent recurrence, and ensuring safe operations」（我們對這起事件非常重視，會盡最大努力減少損害、強化安全並確保安全營運）。&nbsp;K-ETA 的說法是「安全漏洞」，沒有說是人工智慧攻擊，與海關案的「疑似 AI」認定不同，現階段不能把兩案寫成同一個手法。<br>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226025722_0_f49e04.jpg" alt="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" title="韓國旅客申報系統疑遭 AI 攻擊，估計 86 萬人資料可能外洩 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"></p>
+<h3>「AI 攻擊」目前只有關稅局判斷，沒有證據說明</h3>
+<p>Reuters 報導，專家警告能多階段執行資安攻擊、人工介入很少的人工智慧代理，讓駭客更快且更大規模地攻擊。關稅局沒有點名嫌疑人，也沒有說明懷疑用哪些工具，現階段只能寫成「疑似 AI 攻擊」的說法。86 萬人的數字仍是估計，外洩欄位與五年的涵蓋範圍也來自報導與 Digital Daily 的轉述，現階段沒有關稅局的完整說明可核對。關稅局與司法部兩案的公開說法都還在調查階段，通知受影響者的進度與實際外洩欄位仍待官方面說明。</p>
+<p><strong>資料來源：<a href="https://news.yahoo.com/south-korea-customs-agency-says-060259808.html" target="_blank">Yahoo News（Reuters）</a></strong></p>]]></content:encoded>
+    <itunes:image href="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226025558_0_80bc57.jpg"/>
+          <media:content url="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261226025558_0_80bc57.jpg" medium="image"/>
+    <pubDate>Fri, 25 Dec 2026 18:58:34 +0000</pubDate>
+  </item><item>
+    <title><![CDATA[MSI 微星科技品牌價值連三年成長！2026 年達 2.26 億美元，穩居台灣第 16 大國際品牌]]></title>
+    <link>https://www.kocpc.com.tw/archives/708712</link>
+    <itunes:title><![CDATA[MSI 微星科技品牌價值連三年成長！2026 年達 2.26 億美元，穩居台灣第 16 大國際品牌]]></itunes:title>
+    <itunes:author><![CDATA[電腦王阿達[RSS+]]]></itunes:author>
+    <itunes:summary>
+      <![CDATA[<p>提到 MSI 微星科技，相信不少讀者首先會想到主機板、顯示卡與電競筆電。不過隨著 AI 逐漸從雲端普及到個人電腦與企業端，這家深耕硬體產業四十年的台灣品牌，也正在把既有的運算及散熱技術拓展到更多應用。日前揭曉的「2026 台灣最佳國際品牌價值」榜單，微星以 2.26 億美元的品牌價值排名第 16，較去年成長 4%，連續三年維持成長。</p>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261225215914_0_d76a12.jpg" alt="MSI 微星 2026 年品牌價值 2.26 億美元、台灣第 16 名" title="MSI 微星科技品牌價值連三年成長！2026 年達 2.26 億美元，穩居台灣第 16 大國際品牌 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px">
+<h2>微星品牌價值突破 2.26 億美元，台灣前 25 大品牌再創新高</h2>
+<p>依台灣經濟研究院 12 月 22 日公布的結果，今年前 25 大國際品牌總價值達 170.29 億美元，年增 12.4%，創下歷史新高。榜單採用國際品牌顧問公司 Interbrand 的鑑價架構，考量財務表現、品牌對消費選擇的影響，以及品牌持續創造利益的能力，並非單純依營收或市值排名。</p>
+<p>微星 2024 年品牌價值為 2.12 億美元，2025 年增至 2.18 億美元，今年再提高至 2.26 億美元。以公布的金額計算，這兩年間累計增加約 1,400 萬美元。</p>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261225215915_0_d96d03.jpg" alt="微星三年品牌價值成長圖表" title="MSI 微星科技品牌價值連三年成長！2026 年達 2.26 億美元，穩居台灣第 16 大國際品牌 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"><figcaption>▲ 微星 2024 至 2026 年品牌價值逐年攀升。</figcaption>
+<h2>不只是電競，微星也投入企業主權 AI</h2>
+<p>過去玩家在挑選電腦時，往往著重 CPU、GPU 的規格以及散熱表現；現在，微星也把 AI 應用帶進終端裝置，透過辨識使用情境與系統負載來調節運算資源，讓硬體效能更符合實際需求。</p>
+<p>在企業端，微星於今年舉辦的 MSI AI Forum 2026 展示了主權 AI（Sovereign AI）相關方案，涵蓋軟硬體整合、工作站及邊緣運算設備。所謂主權 AI，簡單來說就是讓企業對 AI 模型、資料與運算環境保有更大的掌控權。例如涉及內部文件、機密資訊或需要即時反應的應用，企業可以按自身需求選擇在自有或受控的運算環境部署 AI，而非完全依賴外部公有雲。實際安全性及效能則須視系統部署方式而定。</p>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261225215916_0_f4c742.jpg" alt="微星科技總部官方照片" title="MSI 微星科技品牌價值連三年成長！2026 年達 2.26 億美元，穩居台灣第 16 大國際品牌 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"><figcaption>▲ 微星科技總部，今年再度入選台灣 25 大國際品牌。（圖片來源：MSI 微星科技）</figcaption><div role="region" aria-label="贊助商連結"></div>
+<h2>從個人電腦到 AI 伺服器，甚至跨足電動車充電</h2>
+<p>除了消費者熟悉的高階電競與商務電腦，微星近年亦將散熱及系統工程能力延伸至 AI 伺服器、邊緣運算、AIoT（人工智慧物聯網）與電動車充電等市場。這些看似不同的產品領域，其實都與電力配置、散熱、硬體可靠度及系統整合能力有關。</p>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261225215917_0_7e1882.jpg" alt="微星企業 AI、智慧工業及電動車充電示意" title="MSI 微星科技品牌價值連三年成長！2026 年達 2.26 億美元，穩居台灣第 16 大國際品牌 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"><figcaption>▲ 微星的事業版圖已延伸至企業 AI、智慧工業及電動車充電等領域。</figcaption>
+<h2>四十年硬體技術累積，持續開拓新市場</h2>
+<p>微星指出，今年下半年也先後獲得《TIME》全球最佳企業、《Newsweek》全球最值得信賴企業及《Forbes》全球最佳雇主榜單肯定。微星科技行銷副總經理程惠正認為，AI 時代的競爭重點在於如何把複雜的運算技術轉化為消費者及企業日常可用的基礎設施。</p>
+<p>品牌價值的成長不等同於公司當年度營收或獲利增加，不過，從微星這幾年的產品布局來看，未來除了電競與 DIY 電腦市場，企業 AI 系統、邊緣運算等新領域，也將是值得持續觀察的方向。</p>
+<p>資料來源：<a href="https://www.tier.org.tw/newsevent/m20261222.aspx" target="_blank">台灣經濟研究院</a>。</p>]]>
+    </itunes:summary>
+    <description>
+      <![CDATA[<p>提到 MSI 微星科技，相信不少讀者首先會想到主機板、顯示卡與電競筆電。不過隨著 AI 逐漸從雲端普及到個人電腦與企業端，這家深耕硬體產業四十年的台灣品牌，也正在把既有的運算及散熱技術拓展到更多應用。日前揭曉的「2026 台灣最佳國際品牌價值」榜單，微星以 2.26 億美元的品牌價值排名第 16，較去年成長 4%，連續三年維持成長。</p>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261225215914_0_d76a12.jpg" alt="MSI 微星 2026 年品牌價值 2.26 億美元、台灣第 16 名" title="MSI 微星科技品牌價值連三年成長！2026 年達 2.26 億美元，穩居台灣第 16 大國際品牌 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px">
+<h2>微星品牌價值突破 2.26 億美元，台灣前 25 大品牌再創新高</h2>
+<p>依台灣經濟研究院 12 月 22 日公布的結果，今年前 25 大國際品牌總價值達 170.29 億美元，年增 12.4%，創下歷史新高。榜單採用國際品牌顧問公司 Interbrand 的鑑價架構，考量財務表現、品牌對消費選擇的影響，以及品牌持續創造利益的能力，並非單純依營收或市值排名。</p>
+<p>微星 2024 年品牌價值為 2.12 億美元，2025 年增至 2.18 億美元，今年再提高至 2.26 億美元。以公布的金額計算，這兩年間累計增加約 1,400 萬美元。</p>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261225215915_0_d96d03.jpg" alt="微星三年品牌價值成長圖表" title="MSI 微星科技品牌價值連三年成長！2026 年達 2.26 億美元，穩居台灣第 16 大國際品牌 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"><figcaption>▲ 微星 2024 至 2026 年品牌價值逐年攀升。</figcaption>
+<h2>不只是電競，微星也投入企業主權 AI</h2>
+<p>過去玩家在挑選電腦時，往往著重 CPU、GPU 的規格以及散熱表現；現在，微星也把 AI 應用帶進終端裝置，透過辨識使用情境與系統負載來調節運算資源，讓硬體效能更符合實際需求。</p>
+<p>在企業端，微星於今年舉辦的 MSI AI Forum 2026 展示了主權 AI（Sovereign AI）相關方案，涵蓋軟硬體整合、工作站及邊緣運算設備。所謂主權 AI，簡單來說就是讓企業對 AI 模型、資料與運算環境保有更大的掌控權。例如涉及內部文件、機密資訊或需要即時反應的應用，企業可以按自身需求選擇在自有或受控的運算環境部署 AI，而非完全依賴外部公有雲。實際安全性及效能則須視系統部署方式而定。</p>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261225215916_0_f4c742.jpg" alt="微星科技總部官方照片" title="MSI 微星科技品牌價值連三年成長！2026 年達 2.26 億美元，穩居台灣第 16 大國際品牌 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"><figcaption>▲ 微星科技總部，今年再度入選台灣 25 大國際品牌。（圖片來源：MSI 微星科技）</figcaption><div role="region" aria-label="贊助商連結"></div>
+<h2>從個人電腦到 AI 伺服器，甚至跨足電動車充電</h2>
+<p>除了消費者熟悉的高階電競與商務電腦，微星近年亦將散熱及系統工程能力延伸至 AI 伺服器、邊緣運算、AIoT（人工智慧物聯網）與電動車充電等市場。這些看似不同的產品領域，其實都與電力配置、散熱、硬體可靠度及系統整合能力有關。</p>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261225215917_0_7e1882.jpg" alt="微星企業 AI、智慧工業及電動車充電示意" title="MSI 微星科技品牌價值連三年成長！2026 年達 2.26 億美元，穩居台灣第 16 大國際品牌 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"><figcaption>▲ 微星的事業版圖已延伸至企業 AI、智慧工業及電動車充電等領域。</figcaption>
+<h2>四十年硬體技術累積，持續開拓新市場</h2>
+<p>微星指出，今年下半年也先後獲得《TIME》全球最佳企業、《Newsweek》全球最值得信賴企業及《Forbes》全球最佳雇主榜單肯定。微星科技行銷副總經理程惠正認為，AI 時代的競爭重點在於如何把複雜的運算技術轉化為消費者及企業日常可用的基礎設施。</p>
+<p>品牌價值的成長不等同於公司當年度營收或獲利增加，不過，從微星這幾年的產品布局來看，未來除了電競與 DIY 電腦市場，企業 AI 系統、邊緣運算等新領域，也將是值得持續觀察的方向。</p>
+<p>資料來源：<a href="https://www.tier.org.tw/newsevent/m20261222.aspx" target="_blank">台灣經濟研究院</a>。</p>]]>
+    </description>
+    <content:encoded><![CDATA[<p>提到 MSI 微星科技，相信不少讀者首先會想到主機板、顯示卡與電競筆電。不過隨著 AI 逐漸從雲端普及到個人電腦與企業端，這家深耕硬體產業四十年的台灣品牌，也正在把既有的運算及散熱技術拓展到更多應用。日前揭曉的「2026 台灣最佳國際品牌價值」榜單，微星以 2.26 億美元的品牌價值排名第 16，較去年成長 4%，連續三年維持成長。</p>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261225215914_0_d76a12.jpg" alt="MSI 微星 2026 年品牌價值 2.26 億美元、台灣第 16 名" title="MSI 微星科技品牌價值連三年成長！2026 年達 2.26 億美元，穩居台灣第 16 大國際品牌 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px">
+<h2>微星品牌價值突破 2.26 億美元，台灣前 25 大品牌再創新高</h2>
+<p>依台灣經濟研究院 12 月 22 日公布的結果，今年前 25 大國際品牌總價值達 170.29 億美元，年增 12.4%，創下歷史新高。榜單採用國際品牌顧問公司 Interbrand 的鑑價架構，考量財務表現、品牌對消費選擇的影響，以及品牌持續創造利益的能力，並非單純依營收或市值排名。</p>
+<p>微星 2024 年品牌價值為 2.12 億美元，2025 年增至 2.18 億美元，今年再提高至 2.26 億美元。以公布的金額計算，這兩年間累計增加約 1,400 萬美元。</p>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261225215915_0_d96d03.jpg" alt="微星三年品牌價值成長圖表" title="MSI 微星科技品牌價值連三年成長！2026 年達 2.26 億美元，穩居台灣第 16 大國際品牌 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"><figcaption>▲ 微星 2024 至 2026 年品牌價值逐年攀升。</figcaption>
+<h2>不只是電競，微星也投入企業主權 AI</h2>
+<p>過去玩家在挑選電腦時，往往著重 CPU、GPU 的規格以及散熱表現；現在，微星也把 AI 應用帶進終端裝置，透過辨識使用情境與系統負載來調節運算資源，讓硬體效能更符合實際需求。</p>
+<p>在企業端，微星於今年舉辦的 MSI AI Forum 2026 展示了主權 AI（Sovereign AI）相關方案，涵蓋軟硬體整合、工作站及邊緣運算設備。所謂主權 AI，簡單來說就是讓企業對 AI 模型、資料與運算環境保有更大的掌控權。例如涉及內部文件、機密資訊或需要即時反應的應用，企業可以按自身需求選擇在自有或受控的運算環境部署 AI，而非完全依賴外部公有雲。實際安全性及效能則須視系統部署方式而定。</p>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261225215916_0_f4c742.jpg" alt="微星科技總部官方照片" title="MSI 微星科技品牌價值連三年成長！2026 年達 2.26 億美元，穩居台灣第 16 大國際品牌 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"><figcaption>▲ 微星科技總部，今年再度入選台灣 25 大國際品牌。（圖片來源：MSI 微星科技）</figcaption><div role="region" aria-label="贊助商連結"></div>
+<h2>從個人電腦到 AI 伺服器，甚至跨足電動車充電</h2>
+<p>除了消費者熟悉的高階電競與商務電腦，微星近年亦將散熱及系統工程能力延伸至 AI 伺服器、邊緣運算、AIoT（人工智慧物聯網）與電動車充電等市場。這些看似不同的產品領域，其實都與電力配置、散熱、硬體可靠度及系統整合能力有關。</p>
+<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261225215917_0_7e1882.jpg" alt="微星企業 AI、智慧工業及電動車充電示意" title="MSI 微星科技品牌價值連三年成長！2026 年達 2.26 億美元，穩居台灣第 16 大國際品牌 - 電腦王阿達" data-lazy-sizes="(max-width: 1280px) 100vw, 1280px"><figcaption>▲ 微星的事業版圖已延伸至企業 AI、智慧工業及電動車充電等領域。</figcaption>
+<h2>四十年硬體技術累積，持續開拓新市場</h2>
+<p>微星指出，今年下半年也先後獲得《TIME》全球最佳企業、《Newsweek》全球最值得信賴企業及《Forbes》全球最佳雇主榜單肯定。微星科技行銷副總經理程惠正認為，AI 時代的競爭重點在於如何把複雜的運算技術轉化為消費者及企業日常可用的基礎設施。</p>
+<p>品牌價值的成長不等同於公司當年度營收或獲利增加，不過，從微星這幾年的產品布局來看，未來除了電競與 DIY 電腦市場，企業 AI 系統、邊緣運算等新領域，也將是值得持續觀察的方向。</p>
+<p>資料來源：<a href="https://www.tier.org.tw/newsevent/m20261222.aspx" target="_blank">台灣經濟研究院</a>。</p>]]></content:encoded>
+    <itunes:image href="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261225215914_0_d76a12.jpg"/>
+          <media:content url="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261225215914_0_d76a12.jpg" medium="image"/>
+    <pubDate>Fri, 25 Dec 2026 17:10:08 +0000</pubDate>
+  </item><item>
     <title><![CDATA[Windows 11 27H2 將迎來底層大改造：原生支援 NVMe，SSD 效能與延遲全面進化]]></title>
     <link>https://www.kocpc.com.tw/archives/708669</link>
     <itunes:title><![CDATA[Windows 11 27H2 將迎來底層大改造：原生支援 NVMe，SSD 效能與延遲全面進化]]></itunes:title>
@@ -1622,512 +1805,5 @@
     <itunes:image href="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224115859_0_ecbfbe.jpg"/>
           <media:content url="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224115859_0_ecbfbe.jpg" medium="image"/>
     <pubDate>Thu, 24 Dec 2026 04:00:15 +0000</pubDate>
-  </item><item>
-    <title><![CDATA[OpenAI 宣布 2027 年 1 月起終止 ChatGPT 桌面版與 Codex 對 Intel Mac 的官方支援]]></title>
-    <link>https://www.kocpc.com.tw/archives/708586</link>
-    <itunes:title><![CDATA[OpenAI 宣布 2027 年 1 月起終止 ChatGPT 桌面版與 Codex 對 Intel Mac 的官方支援]]></itunes:title>
-    <itunes:author><![CDATA[電腦王阿達[RSS+]]]></itunes:author>
-    <itunes:summary>
-      <![CDATA[<p>隨着 Apple Silicon 架構全面普及，又一款重量級 AI 工具準備告別 Intel Mac 了。OpenAI 近日低調發布公告，確認旗下的 ChatGPT 桌面版應用程式以及開發者工具 Codex，將於 2027 年 1 月 15 日 正式停止對 Intel 處理器 Mac 電腦的官方支援。</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224102805_0_d93cec.jpg" alt="OpenAI 宣布 2027 年 1 月起終止 ChatGPT 桌面版與 Codex 對 Intel Mac 的官方支援 - 電腦王阿達" title="OpenAI 宣布 2027 年 1 月起終止 ChatGPT 桌面版與 Codex 對 Intel Mac 的官方支援 - 電腦王阿達" data-lazy-sizes="(max-width: 1000px) 100vw, 1000px"></p>
-<h2>OpenAI 宣布 2027 年 1 月起終止 ChatGPT 桌面版與 Codex 對 Intel Mac 的官方支援</h2>
-<p>根據<a href="https://macmagazine.com.br/post/2026/12/23/chatgpt-perdera-suporte-a-macs-com-chips-intel-em-janeiro-de-2027/" target="_blank">外媒《MacMagazine》報導</a>，OpenAI 在 12 月 18 日的 ChatGPT 版本更新說明中，向 Intel Mac 用戶發出了一項重要通知：自 2027 年 1 月 15 日起，官方將不再支援 Intel 架構 Mac 上的 ChatGPT 桌面應用程式、Codex CLI（包含 codex exec 指令） 以及 Codex IDE 擴充功能。</p>
-<p>不過，仍在使用舊款 Mac 的用戶暫時不必過於恐慌，OpenAI 強調，現有的安裝版本不會被強制停用。官方在配套的支援文件中也補充，雖然不再提供官方支援，未來仍可能視情況釋出更新，但將不再「保證相容性或提供錯誤修復」。</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224102834_0_1225fa.jpg" alt="OpenAI 宣布 2027 年 1 月起終止 ChatGPT 桌面版與 Codex 對 Intel Mac 的官方支援 - 電腦王阿達" title="OpenAI 宣布 2027 年 1 月起終止 ChatGPT 桌面版與 Codex 對 Intel Mac 的官方支援 - 電腦王阿達" data-lazy-sizes="(max-width: 1000px) 100vw, 1000px"></p>
-<h3>Apple Silicon 用戶注意：檢查你是否誤裝了 Intel 版本</h3>
-<p>值得一提的是，部分搭載 Apple 晶片（M 系列）的 Mac 用戶，可能因舊版轉移等原因，仍在系統中運行 Intel 版本的程式。OpenAI 建議這些用戶直接在同一台電腦上重新安裝原生版本，並提供以下快速檢查步驟：</p>
-<ul>
-<li>在 Finder 中找到並選取 ChatGPT 應用程式。</li>
-<li>點擊上方選單列的 「檔案」＞「取得資訊」（或直接按下快捷鍵 Command + I）。</li>
-<li>查看 「種類」 欄位：
-<ul>
-<li>若顯示為 「應用程式（Intel）」，建議立即重新下載安裝 Apple Silicon 原生版本。</li>
-<li>若顯示為 「應用程式（Apple Silicon）」，則代表你已在使用原生版本，無需任何操作。</li>
-</ul>
-</li>
-</ul>
-<h3><img src="https://www.kocpc.com.tw/wp-content/uploads/2024/11/20241101083411_0_945dd7.webp" alt="教你設置 ChatGPT 搜尋為臨時聊天內容，不再佔用你的聊天記錄 - 電腦王阿達" title="OpenAI 宣布 2027 年 1 月起終止 ChatGPT 桌面版與 Codex 對 Intel Mac 的官方支援 - 電腦王阿達"><div role="region" aria-label="贊助商連結"></div></h3>
-<h3>開發者遷移指南：別忘了檢查自動化腳本與 CI 環境</h3>
-<p>除了一般桌面用戶，針對有在使用自動化 Codex 作業的開發者，OpenAI 也特別發出提醒，建議儘早完成環境盤點與遷移：</p>
-<ul>
-<li>清查執行環境： 如果你在自動化腳本或持續整合（CI）流程中有呼叫 codex exec，請務必確認實際執行該任務的機器架構——它很可能與你日常開發使用的 Mac 不同。</li>
-<li>提前遷移與測試： 若發現仍有任務跑在 Intel 架構的 Mac 上，應將其遷移至 Apple Silicon Mac 或相容的 Linux Runner 環境。在正式切換前，務必先於新機器上完整跑過一次任務，確保流程能順利完成。</li>
-</ul>]]>
-    </itunes:summary>
-    <description>
-      <![CDATA[<p>隨着 Apple Silicon 架構全面普及，又一款重量級 AI 工具準備告別 Intel Mac 了。OpenAI 近日低調發布公告，確認旗下的 ChatGPT 桌面版應用程式以及開發者工具 Codex，將於 2027 年 1 月 15 日 正式停止對 Intel 處理器 Mac 電腦的官方支援。</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224102805_0_d93cec.jpg" alt="OpenAI 宣布 2027 年 1 月起終止 ChatGPT 桌面版與 Codex 對 Intel Mac 的官方支援 - 電腦王阿達" title="OpenAI 宣布 2027 年 1 月起終止 ChatGPT 桌面版與 Codex 對 Intel Mac 的官方支援 - 電腦王阿達" data-lazy-sizes="(max-width: 1000px) 100vw, 1000px"></p>
-<h2>OpenAI 宣布 2027 年 1 月起終止 ChatGPT 桌面版與 Codex 對 Intel Mac 的官方支援</h2>
-<p>根據<a href="https://macmagazine.com.br/post/2026/12/23/chatgpt-perdera-suporte-a-macs-com-chips-intel-em-janeiro-de-2027/" target="_blank">外媒《MacMagazine》報導</a>，OpenAI 在 12 月 18 日的 ChatGPT 版本更新說明中，向 Intel Mac 用戶發出了一項重要通知：自 2027 年 1 月 15 日起，官方將不再支援 Intel 架構 Mac 上的 ChatGPT 桌面應用程式、Codex CLI（包含 codex exec 指令） 以及 Codex IDE 擴充功能。</p>
-<p>不過，仍在使用舊款 Mac 的用戶暫時不必過於恐慌，OpenAI 強調，現有的安裝版本不會被強制停用。官方在配套的支援文件中也補充，雖然不再提供官方支援，未來仍可能視情況釋出更新，但將不再「保證相容性或提供錯誤修復」。</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224102834_0_1225fa.jpg" alt="OpenAI 宣布 2027 年 1 月起終止 ChatGPT 桌面版與 Codex 對 Intel Mac 的官方支援 - 電腦王阿達" title="OpenAI 宣布 2027 年 1 月起終止 ChatGPT 桌面版與 Codex 對 Intel Mac 的官方支援 - 電腦王阿達" data-lazy-sizes="(max-width: 1000px) 100vw, 1000px"></p>
-<h3>Apple Silicon 用戶注意：檢查你是否誤裝了 Intel 版本</h3>
-<p>值得一提的是，部分搭載 Apple 晶片（M 系列）的 Mac 用戶，可能因舊版轉移等原因，仍在系統中運行 Intel 版本的程式。OpenAI 建議這些用戶直接在同一台電腦上重新安裝原生版本，並提供以下快速檢查步驟：</p>
-<ul>
-<li>在 Finder 中找到並選取 ChatGPT 應用程式。</li>
-<li>點擊上方選單列的 「檔案」＞「取得資訊」（或直接按下快捷鍵 Command + I）。</li>
-<li>查看 「種類」 欄位：
-<ul>
-<li>若顯示為 「應用程式（Intel）」，建議立即重新下載安裝 Apple Silicon 原生版本。</li>
-<li>若顯示為 「應用程式（Apple Silicon）」，則代表你已在使用原生版本，無需任何操作。</li>
-</ul>
-</li>
-</ul>
-<h3><img src="https://www.kocpc.com.tw/wp-content/uploads/2024/11/20241101083411_0_945dd7.webp" alt="教你設置 ChatGPT 搜尋為臨時聊天內容，不再佔用你的聊天記錄 - 電腦王阿達" title="OpenAI 宣布 2027 年 1 月起終止 ChatGPT 桌面版與 Codex 對 Intel Mac 的官方支援 - 電腦王阿達"><div role="region" aria-label="贊助商連結"></div></h3>
-<h3>開發者遷移指南：別忘了檢查自動化腳本與 CI 環境</h3>
-<p>除了一般桌面用戶，針對有在使用自動化 Codex 作業的開發者，OpenAI 也特別發出提醒，建議儘早完成環境盤點與遷移：</p>
-<ul>
-<li>清查執行環境： 如果你在自動化腳本或持續整合（CI）流程中有呼叫 codex exec，請務必確認實際執行該任務的機器架構——它很可能與你日常開發使用的 Mac 不同。</li>
-<li>提前遷移與測試： 若發現仍有任務跑在 Intel 架構的 Mac 上，應將其遷移至 Apple Silicon Mac 或相容的 Linux Runner 環境。在正式切換前，務必先於新機器上完整跑過一次任務，確保流程能順利完成。</li>
-</ul>]]>
-    </description>
-    <content:encoded><![CDATA[<p>隨着 Apple Silicon 架構全面普及，又一款重量級 AI 工具準備告別 Intel Mac 了。OpenAI 近日低調發布公告，確認旗下的 ChatGPT 桌面版應用程式以及開發者工具 Codex，將於 2027 年 1 月 15 日 正式停止對 Intel 處理器 Mac 電腦的官方支援。</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224102805_0_d93cec.jpg" alt="OpenAI 宣布 2027 年 1 月起終止 ChatGPT 桌面版與 Codex 對 Intel Mac 的官方支援 - 電腦王阿達" title="OpenAI 宣布 2027 年 1 月起終止 ChatGPT 桌面版與 Codex 對 Intel Mac 的官方支援 - 電腦王阿達" data-lazy-sizes="(max-width: 1000px) 100vw, 1000px"></p>
-<h2>OpenAI 宣布 2027 年 1 月起終止 ChatGPT 桌面版與 Codex 對 Intel Mac 的官方支援</h2>
-<p>根據<a href="https://macmagazine.com.br/post/2026/12/23/chatgpt-perdera-suporte-a-macs-com-chips-intel-em-janeiro-de-2027/" target="_blank">外媒《MacMagazine》報導</a>，OpenAI 在 12 月 18 日的 ChatGPT 版本更新說明中，向 Intel Mac 用戶發出了一項重要通知：自 2027 年 1 月 15 日起，官方將不再支援 Intel 架構 Mac 上的 ChatGPT 桌面應用程式、Codex CLI（包含 codex exec 指令） 以及 Codex IDE 擴充功能。</p>
-<p>不過，仍在使用舊款 Mac 的用戶暫時不必過於恐慌，OpenAI 強調，現有的安裝版本不會被強制停用。官方在配套的支援文件中也補充，雖然不再提供官方支援，未來仍可能視情況釋出更新，但將不再「保證相容性或提供錯誤修復」。</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224102834_0_1225fa.jpg" alt="OpenAI 宣布 2027 年 1 月起終止 ChatGPT 桌面版與 Codex 對 Intel Mac 的官方支援 - 電腦王阿達" title="OpenAI 宣布 2027 年 1 月起終止 ChatGPT 桌面版與 Codex 對 Intel Mac 的官方支援 - 電腦王阿達" data-lazy-sizes="(max-width: 1000px) 100vw, 1000px"></p>
-<h3>Apple Silicon 用戶注意：檢查你是否誤裝了 Intel 版本</h3>
-<p>值得一提的是，部分搭載 Apple 晶片（M 系列）的 Mac 用戶，可能因舊版轉移等原因，仍在系統中運行 Intel 版本的程式。OpenAI 建議這些用戶直接在同一台電腦上重新安裝原生版本，並提供以下快速檢查步驟：</p>
-<ul>
-<li>在 Finder 中找到並選取 ChatGPT 應用程式。</li>
-<li>點擊上方選單列的 「檔案」＞「取得資訊」（或直接按下快捷鍵 Command + I）。</li>
-<li>查看 「種類」 欄位：
-<ul>
-<li>若顯示為 「應用程式（Intel）」，建議立即重新下載安裝 Apple Silicon 原生版本。</li>
-<li>若顯示為 「應用程式（Apple Silicon）」，則代表你已在使用原生版本，無需任何操作。</li>
-</ul>
-</li>
-</ul>
-<h3><img src="https://www.kocpc.com.tw/wp-content/uploads/2024/11/20241101083411_0_945dd7.webp" alt="教你設置 ChatGPT 搜尋為臨時聊天內容，不再佔用你的聊天記錄 - 電腦王阿達" title="OpenAI 宣布 2027 年 1 月起終止 ChatGPT 桌面版與 Codex 對 Intel Mac 的官方支援 - 電腦王阿達"><div role="region" aria-label="贊助商連結"></div></h3>
-<h3>開發者遷移指南：別忘了檢查自動化腳本與 CI 環境</h3>
-<p>除了一般桌面用戶，針對有在使用自動化 Codex 作業的開發者，OpenAI 也特別發出提醒，建議儘早完成環境盤點與遷移：</p>
-<ul>
-<li>清查執行環境： 如果你在自動化腳本或持續整合（CI）流程中有呼叫 codex exec，請務必確認實際執行該任務的機器架構——它很可能與你日常開發使用的 Mac 不同。</li>
-<li>提前遷移與測試： 若發現仍有任務跑在 Intel 架構的 Mac 上，應將其遷移至 Apple Silicon Mac 或相容的 Linux Runner 環境。在正式切換前，務必先於新機器上完整跑過一次任務，確保流程能順利完成。</li>
-</ul>]]></content:encoded>
-    <itunes:image href="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224102805_0_d93cec.jpg"/>
-          <media:content url="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224102805_0_d93cec.jpg" medium="image"/>
-    <pubDate>Thu, 24 Dec 2026 02:30:08 +0000</pubDate>
-  </item><item>
-    <title><![CDATA[蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存]]></title>
-    <link>https://www.kocpc.com.tw/archives/708576</link>
-    <itunes:title><![CDATA[蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存]]></itunes:title>
-    <itunes:author><![CDATA[電腦王阿達[RSS+]]]></itunes:author>
-    <itunes:summary>
-      <![CDATA[<p>每逢年末佳節或連假，與親友團聚總少不了大拍特拍，但聚會結束後，最令人頭痛的莫過於「怎麼傳照片」。用通訊軟體傳怕畫質被壓縮、還要忍受檔案過期失效；想開個共享相簿，卻又擔心塞爆自己寶貴的 iCloud 儲存空間，甚至遇到拿 Android 手機的長輩或朋友無法加入的窘境。</p>
-<p><img fetchpriority="high" src="https://www.kocpc.com.tw/wp-content/uploads/2024/07/20240716150246_0_a439bc.jpg" alt="iPhone 拍完照檔案卻無端消失？iOS 18 照片 App 將可「即刻救援」你的照片與影片 - 電腦王阿達" title="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達"></p>
-<h2>蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存</h2>
-<p>今年 9 月，Apple 釋出的 iOS 27 系統更新，雖然大部分的媒體焦點與話題都被強化的 Siri AI 及各項生成式 AI 功能給搶盡風頭，但其實在內建的「照片」App 中，蘋果悄悄藏了一項極為實用的隱藏版神功能「暫時共享相簿」（Temporary Shared Album）。它不僅能解決聚會分享照片的所有痛點，甚至完全免費、不佔空間，堪稱是年底派對與家族旅遊的必學神技！</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224100923_0_cd5fba.jpg" alt="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達" title="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達" data-lazy-sizes="(max-width: 1000px) 100vw, 1000px"></p>
-<p>這項「暫時共享相簿」的核心邏輯非常直覺，就是為了一次性的大型聚會、婚禮、旅遊或節慶派對所設計。使用者只要建立一個暫時相簿，就能與親友共同上傳並瀏覽最多高達 5,000 張照片與影片，足以應付絕大多數連假出遊的拍攝需求。</p>
-<p>更佛心的是，在相簿建立後的 30 天有效期內，裡頭的所有高畫質照片與影片，完全不會計入你的 iCloud 儲存空間。蘋果官方甚至特別強調，用戶不需要先啟用「iCloud 照片」功能，也能直接建立並使用暫時共享相簿。對於 iCloud 空間長期處於「5GB 免費版」邊緣、或是已經買到頂卻依然常常收到容量警告的用戶來說，這無疑是一大福音。</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224101001_0_0cd6cf.jpg" alt="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達" title="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達"></p><div role="region" aria-label="贊助商連結"></div>
-<p>過去蘋果的共享相簿雖然好用，但往往受限於裝置與作業系統版本。然而這次的暫時共享相簿展現了極高的跨平台包容性。</p>
-<p>在裝置支援方面，除了 iOS 27 之外，這項功能也同步登上 iPadOS 27、macOS 27、visionOS 27 以及網頁版的 iCloud.com。更重要的是，並非聚會上的每個人都得把設備升級到最新系統才能參與。事實上，就算你的親友手上拿的是 Android 手機、或是使用 Windows 電腦，完全沒有任何蘋果設備，依然可以透過網頁瀏覽器開啟你分享的連結，順利瀏覽並下載相簿中的精彩瞬間，真正做到「一鍵共享、零門檻」。</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/11/20261124093916_0_906629.jpg" alt="iOS 27.2「照片」共享相簿迎來四大實用更新，導入 Google SynthID 技術揪出 AI 修圖 - 電腦王阿達" title="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達"></p>
-<h3>教學：30 秒在 iPhone / iPad / Vision Pro 建立暫時共享相簿</h3>
-<p>準備好迎接接下來的聖誕與跨年聚會了嗎？以下整理了在 iPhone、iPad 或 Apple Vision Pro 上設定「暫時共享相簿」的完整步驟：</p>
-<ul>
-<li>進入照片 App：開啟「照片」應用程式，切換並點選下方的「選集」分頁。</li>
-<li>找到共享相簿：將頁面往下捲動，找到並點擊「共享相簿」區塊。</li>
-<li>建立新相簿：點擊畫面上的「新增」（＋）按鈕。</li>
-<li>命名與挑選照片：為這個暫時相簿取個好記的名字（例如「2026 跨年派對」），並先勾選幾張照片加入作為開場。接著點擊「共享選項」，你可以決定要採用較私密的「邀請並批准參與者」，或是較方便的「透過連結共享」。</li>
-<li>開啟關鍵開關：這是最重要的一步！務必將「建立暫時相簿」的功能開關啟用。</li>
-<li>完成建立：確認設定無誤後，點擊「完成」按鈕。</li>
-<li>發送邀請：最後，點擊「分享」按鈕，你可以透過內建的「訊息」、「郵件」直接發送，或是複製連結貼到常用的通訊群組中，邀請親友一起把照片丟進來。</li>
-</ul>
-<p>如果你習慣在 Mac 上操作，或是透過電腦的 iCloud.com 網頁版建立，整體流程大同小異，但部分介面按鈕位置略有不同，有需要的用戶可參考<a href="https://support.apple.com/en-us/127875" target="_blank">蘋果官方支援文件</a>。</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224100714_0_653802.jpg" alt="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達" title="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達" data-lazy-sizes="(max-width: 1000px) 100vw, 1000px"></p>
-<h3>貼心提醒：30 天倒數計時，喜歡的照片記得「存下來」</h3>
-<p>既然名為「暫時」，自然有它的期限。蘋果表示，在 30 天期限屆滿前，系統會主動發送通知提醒所有參與者，請大家記得將想要保留的照片與影片下載下來。一旦期限一過，該暫時相簿裡的所有內容將會被系統自動刪除，因此千萬別忘了提前把心儀的回憶「儲存到自己的照片圖庫」中。</p>
-<p>當然，如果這趟旅程實在太難忘，你在事後改變主意、想將這本相簿永久保留超過 30 天怎麼辦？蘋果也留了彈性空間：只要進入相簿點擊「管理共享相簿」按鈕，並關閉「將相簿設為暫時相簿」選項即可。不過要特別留意，一旦轉為永久相簿，這些檔案就會開始正式計算並佔用你的 iCloud 儲存空間了。</p>]]>
-    </itunes:summary>
-    <description>
-      <![CDATA[<p>每逢年末佳節或連假，與親友團聚總少不了大拍特拍，但聚會結束後，最令人頭痛的莫過於「怎麼傳照片」。用通訊軟體傳怕畫質被壓縮、還要忍受檔案過期失效；想開個共享相簿，卻又擔心塞爆自己寶貴的 iCloud 儲存空間，甚至遇到拿 Android 手機的長輩或朋友無法加入的窘境。</p>
-<p><img fetchpriority="high" src="https://www.kocpc.com.tw/wp-content/uploads/2024/07/20240716150246_0_a439bc.jpg" alt="iPhone 拍完照檔案卻無端消失？iOS 18 照片 App 將可「即刻救援」你的照片與影片 - 電腦王阿達" title="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達"></p>
-<h2>蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存</h2>
-<p>今年 9 月，Apple 釋出的 iOS 27 系統更新，雖然大部分的媒體焦點與話題都被強化的 Siri AI 及各項生成式 AI 功能給搶盡風頭，但其實在內建的「照片」App 中，蘋果悄悄藏了一項極為實用的隱藏版神功能「暫時共享相簿」（Temporary Shared Album）。它不僅能解決聚會分享照片的所有痛點，甚至完全免費、不佔空間，堪稱是年底派對與家族旅遊的必學神技！</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224100923_0_cd5fba.jpg" alt="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達" title="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達" data-lazy-sizes="(max-width: 1000px) 100vw, 1000px"></p>
-<p>這項「暫時共享相簿」的核心邏輯非常直覺，就是為了一次性的大型聚會、婚禮、旅遊或節慶派對所設計。使用者只要建立一個暫時相簿，就能與親友共同上傳並瀏覽最多高達 5,000 張照片與影片，足以應付絕大多數連假出遊的拍攝需求。</p>
-<p>更佛心的是，在相簿建立後的 30 天有效期內，裡頭的所有高畫質照片與影片，完全不會計入你的 iCloud 儲存空間。蘋果官方甚至特別強調，用戶不需要先啟用「iCloud 照片」功能，也能直接建立並使用暫時共享相簿。對於 iCloud 空間長期處於「5GB 免費版」邊緣、或是已經買到頂卻依然常常收到容量警告的用戶來說，這無疑是一大福音。</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224101001_0_0cd6cf.jpg" alt="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達" title="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達"></p><div role="region" aria-label="贊助商連結"></div>
-<p>過去蘋果的共享相簿雖然好用，但往往受限於裝置與作業系統版本。然而這次的暫時共享相簿展現了極高的跨平台包容性。</p>
-<p>在裝置支援方面，除了 iOS 27 之外，這項功能也同步登上 iPadOS 27、macOS 27、visionOS 27 以及網頁版的 iCloud.com。更重要的是，並非聚會上的每個人都得把設備升級到最新系統才能參與。事實上，就算你的親友手上拿的是 Android 手機、或是使用 Windows 電腦，完全沒有任何蘋果設備，依然可以透過網頁瀏覽器開啟你分享的連結，順利瀏覽並下載相簿中的精彩瞬間，真正做到「一鍵共享、零門檻」。</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/11/20261124093916_0_906629.jpg" alt="iOS 27.2「照片」共享相簿迎來四大實用更新，導入 Google SynthID 技術揪出 AI 修圖 - 電腦王阿達" title="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達"></p>
-<h3>教學：30 秒在 iPhone / iPad / Vision Pro 建立暫時共享相簿</h3>
-<p>準備好迎接接下來的聖誕與跨年聚會了嗎？以下整理了在 iPhone、iPad 或 Apple Vision Pro 上設定「暫時共享相簿」的完整步驟：</p>
-<ul>
-<li>進入照片 App：開啟「照片」應用程式，切換並點選下方的「選集」分頁。</li>
-<li>找到共享相簿：將頁面往下捲動，找到並點擊「共享相簿」區塊。</li>
-<li>建立新相簿：點擊畫面上的「新增」（＋）按鈕。</li>
-<li>命名與挑選照片：為這個暫時相簿取個好記的名字（例如「2026 跨年派對」），並先勾選幾張照片加入作為開場。接著點擊「共享選項」，你可以決定要採用較私密的「邀請並批准參與者」，或是較方便的「透過連結共享」。</li>
-<li>開啟關鍵開關：這是最重要的一步！務必將「建立暫時相簿」的功能開關啟用。</li>
-<li>完成建立：確認設定無誤後，點擊「完成」按鈕。</li>
-<li>發送邀請：最後，點擊「分享」按鈕，你可以透過內建的「訊息」、「郵件」直接發送，或是複製連結貼到常用的通訊群組中，邀請親友一起把照片丟進來。</li>
-</ul>
-<p>如果你習慣在 Mac 上操作，或是透過電腦的 iCloud.com 網頁版建立，整體流程大同小異，但部分介面按鈕位置略有不同，有需要的用戶可參考<a href="https://support.apple.com/en-us/127875" target="_blank">蘋果官方支援文件</a>。</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224100714_0_653802.jpg" alt="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達" title="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達" data-lazy-sizes="(max-width: 1000px) 100vw, 1000px"></p>
-<h3>貼心提醒：30 天倒數計時，喜歡的照片記得「存下來」</h3>
-<p>既然名為「暫時」，自然有它的期限。蘋果表示，在 30 天期限屆滿前，系統會主動發送通知提醒所有參與者，請大家記得將想要保留的照片與影片下載下來。一旦期限一過，該暫時相簿裡的所有內容將會被系統自動刪除，因此千萬別忘了提前把心儀的回憶「儲存到自己的照片圖庫」中。</p>
-<p>當然，如果這趟旅程實在太難忘，你在事後改變主意、想將這本相簿永久保留超過 30 天怎麼辦？蘋果也留了彈性空間：只要進入相簿點擊「管理共享相簿」按鈕，並關閉「將相簿設為暫時相簿」選項即可。不過要特別留意，一旦轉為永久相簿，這些檔案就會開始正式計算並佔用你的 iCloud 儲存空間了。</p>]]>
-    </description>
-    <content:encoded><![CDATA[<p>每逢年末佳節或連假，與親友團聚總少不了大拍特拍，但聚會結束後，最令人頭痛的莫過於「怎麼傳照片」。用通訊軟體傳怕畫質被壓縮、還要忍受檔案過期失效；想開個共享相簿，卻又擔心塞爆自己寶貴的 iCloud 儲存空間，甚至遇到拿 Android 手機的長輩或朋友無法加入的窘境。</p>
-<p><img fetchpriority="high" src="https://www.kocpc.com.tw/wp-content/uploads/2024/07/20240716150246_0_a439bc.jpg" alt="iPhone 拍完照檔案卻無端消失？iOS 18 照片 App 將可「即刻救援」你的照片與影片 - 電腦王阿達" title="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達"></p>
-<h2>蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存</h2>
-<p>今年 9 月，Apple 釋出的 iOS 27 系統更新，雖然大部分的媒體焦點與話題都被強化的 Siri AI 及各項生成式 AI 功能給搶盡風頭，但其實在內建的「照片」App 中，蘋果悄悄藏了一項極為實用的隱藏版神功能「暫時共享相簿」（Temporary Shared Album）。它不僅能解決聚會分享照片的所有痛點，甚至完全免費、不佔空間，堪稱是年底派對與家族旅遊的必學神技！</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224100923_0_cd5fba.jpg" alt="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達" title="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達" data-lazy-sizes="(max-width: 1000px) 100vw, 1000px"></p>
-<p>這項「暫時共享相簿」的核心邏輯非常直覺，就是為了一次性的大型聚會、婚禮、旅遊或節慶派對所設計。使用者只要建立一個暫時相簿，就能與親友共同上傳並瀏覽最多高達 5,000 張照片與影片，足以應付絕大多數連假出遊的拍攝需求。</p>
-<p>更佛心的是，在相簿建立後的 30 天有效期內，裡頭的所有高畫質照片與影片，完全不會計入你的 iCloud 儲存空間。蘋果官方甚至特別強調，用戶不需要先啟用「iCloud 照片」功能，也能直接建立並使用暫時共享相簿。對於 iCloud 空間長期處於「5GB 免費版」邊緣、或是已經買到頂卻依然常常收到容量警告的用戶來說，這無疑是一大福音。</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224101001_0_0cd6cf.jpg" alt="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達" title="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達"></p><div role="region" aria-label="贊助商連結"></div>
-<p>過去蘋果的共享相簿雖然好用，但往往受限於裝置與作業系統版本。然而這次的暫時共享相簿展現了極高的跨平台包容性。</p>
-<p>在裝置支援方面，除了 iOS 27 之外，這項功能也同步登上 iPadOS 27、macOS 27、visionOS 27 以及網頁版的 iCloud.com。更重要的是，並非聚會上的每個人都得把設備升級到最新系統才能參與。事實上，就算你的親友手上拿的是 Android 手機、或是使用 Windows 電腦，完全沒有任何蘋果設備，依然可以透過網頁瀏覽器開啟你分享的連結，順利瀏覽並下載相簿中的精彩瞬間，真正做到「一鍵共享、零門檻」。</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/11/20261124093916_0_906629.jpg" alt="iOS 27.2「照片」共享相簿迎來四大實用更新，導入 Google SynthID 技術揪出 AI 修圖 - 電腦王阿達" title="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達"></p>
-<h3>教學：30 秒在 iPhone / iPad / Vision Pro 建立暫時共享相簿</h3>
-<p>準備好迎接接下來的聖誕與跨年聚會了嗎？以下整理了在 iPhone、iPad 或 Apple Vision Pro 上設定「暫時共享相簿」的完整步驟：</p>
-<ul>
-<li>進入照片 App：開啟「照片」應用程式，切換並點選下方的「選集」分頁。</li>
-<li>找到共享相簿：將頁面往下捲動，找到並點擊「共享相簿」區塊。</li>
-<li>建立新相簿：點擊畫面上的「新增」（＋）按鈕。</li>
-<li>命名與挑選照片：為這個暫時相簿取個好記的名字（例如「2026 跨年派對」），並先勾選幾張照片加入作為開場。接著點擊「共享選項」，你可以決定要採用較私密的「邀請並批准參與者」，或是較方便的「透過連結共享」。</li>
-<li>開啟關鍵開關：這是最重要的一步！務必將「建立暫時相簿」的功能開關啟用。</li>
-<li>完成建立：確認設定無誤後，點擊「完成」按鈕。</li>
-<li>發送邀請：最後，點擊「分享」按鈕，你可以透過內建的「訊息」、「郵件」直接發送，或是複製連結貼到常用的通訊群組中，邀請親友一起把照片丟進來。</li>
-</ul>
-<p>如果你習慣在 Mac 上操作，或是透過電腦的 iCloud.com 網頁版建立，整體流程大同小異，但部分介面按鈕位置略有不同，有需要的用戶可參考<a href="https://support.apple.com/en-us/127875" target="_blank">蘋果官方支援文件</a>。</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224100714_0_653802.jpg" alt="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達" title="蘋果推出「暫時共享相簿」，聚會拍 5000 張也不佔 iCloud 空間、跨平台親友皆可存 - 電腦王阿達" data-lazy-sizes="(max-width: 1000px) 100vw, 1000px"></p>
-<h3>貼心提醒：30 天倒數計時，喜歡的照片記得「存下來」</h3>
-<p>既然名為「暫時」，自然有它的期限。蘋果表示，在 30 天期限屆滿前，系統會主動發送通知提醒所有參與者，請大家記得將想要保留的照片與影片下載下來。一旦期限一過，該暫時相簿裡的所有內容將會被系統自動刪除，因此千萬別忘了提前把心儀的回憶「儲存到自己的照片圖庫」中。</p>
-<p>當然，如果這趟旅程實在太難忘，你在事後改變主意、想將這本相簿永久保留超過 30 天怎麼辦？蘋果也留了彈性空間：只要進入相簿點擊「管理共享相簿」按鈕，並關閉「將相簿設為暫時相簿」選項即可。不過要特別留意，一旦轉為永久相簿，這些檔案就會開始正式計算並佔用你的 iCloud 儲存空間了。</p>]]></content:encoded>
-    <itunes:image href="https://www.kocpc.com.tw/wp-content/uploads/2024/07/20240716150246_0_a439bc.jpg"/>
-          <media:content url="https://www.kocpc.com.tw/wp-content/uploads/2024/07/20240716150246_0_a439bc.jpg" medium="image"/>
-    <pubDate>Thu, 24 Dec 2026 02:15:44 +0000</pubDate>
-  </item><item>
-    <title><![CDATA[NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源]]></title>
-    <link>https://www.kocpc.com.tw/archives/708568</link>
-    <itunes:title><![CDATA[NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源]]></itunes:title>
-    <itunes:author><![CDATA[電腦王阿達[RSS+]]]></itunes:author>
-    <itunes:summary>
-      <![CDATA[<p>上個月 NVIDIA 才被抓到顯示卡驅動程式在背景狂寫 SSD，好不容易推出更新處理，現在換成 NVIDIA App 出問題。有網友發現，截完圖之後，下次開機 NVIDIA App 可能會把整個媒體庫重新整理一遍，這也導致 CPU 資源被佔用半小時以上，7 週下來累積的寫入量將近 7TB。不過，目前已經有人找到暫時避開的方法，有在用 NVIDIA App 截圖功能的人可以試試看。</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224094321_0_7cdb2c.jpg" alt="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" title="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" data-lazy-sizes="(max-width: 1920px) 100vw, 1920px"></p>
-<h2>NVIDIA App 截圖疑似觸發媒體庫重建！2.7 萬個檔案要跑 40 分鐘，7 週寫入近 7TB，錄 1 秒影片可暫時避開</h2>
-<p>網友 JohnB1911 近日在 Reddit 和 NVIDIA 官方論壇發文指出，NVIDIA App 的 NVIDIA Overlay 有異常。</p>
-<blockquote><p><a href="https://www.reddit.com/r/nvidia/comments/1yrfshs/i_traced_nvidia_overlays_high_cpu_after_boot_to_a/" target="_blank">I traced NVIDIA Overlay's high CPU after boot to a wrong checksum saved after each screenshot (1-minute check inside)</a><br> by<a href="https://www.reddit.com/user/JohnMarston191153/" target="_blank">u/JohnMarston191153</a> in<a href="https://www.reddit.com/r/nvidia/" target="_blank">nvidia</a></p></blockquote>
-<p>NVIDIA Overlay 是按下 Alt+Z 會跳出來的遊戲內選單，截圖、錄影、即時重播都會需要使用到它。而他的電腦每次開機或從睡眠喚醒後，明明什麼都沒做，CPU 使用率和風扇轉速卻一直往上衝。於是他檢查 Windows 的資源使用紀錄，從 10 月 28 日到 12 月 18 日，光是 NVIDIA Overlay 這支程式就寫入 6,971GB，占整台電腦所有應用程式寫入量的 62% 左右。</p>
-<p>這是他在官方論壇貼出的紀錄：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224094309_0_9025b9.png" alt="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" title="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" data-lazy-sizes="(max-width: 1304px) 100vw, 1304px"></p>
-<p>一直被寫入的是一個叫 UGCTracker.json 的檔案，NVIDIA Overlay 用它來記錄你有哪些截圖和錄影，裡面還存了一組校驗值，每次啟動時，程式會重算一次，跟存起來的數字比對，一樣就代表資料夾沒變，不一樣就會把整個媒體庫重新索引。</p>
-<p>而截圖之後 JohnB1911 發現，程式會在大約 0.4 秒內連續算兩次校驗值，兩次的結果常常不同，偏偏又是存第一次過時的數字，因此下次啟動一比對時，數字也對不上，就會誤以為媒體庫有變動，導致整個重建。</p>
-<p>更麻煩的是重建方式。UGCTracker.json 只有 5.3MB 左右，但程式每處理完一個檔案，就會把整份索引重寫一次，不是只更新那一筆。他用監測工具觀察 10 分鐘左右，光這個檔案就被寫入 20.7GB，換算下來等於重寫約 3,900 次。</p>
-<p>也因此，截圖和錄影存得越多，問題就越嚴重。10 月底時，他每次啟動大約寫入 57GB，到了 12 月 18 日已經增加到 158GB。</p>
-<p>這是他的電腦配備和測試結果：</p>
-<div>
-<table>
-<thead>
-<tr>
-<th>項目</th>
-<th>內容</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>處理器</td>
-<td>Intel Core i9-14900K</td>
-</tr>
-<tr>
-<td>顯示卡</td>
-<td>NVIDIA GeForce RTX 3080 10GB</td>
-</tr>
-<tr>
-<td>作業系統</td>
-<td>Windows 11</td>
-</tr>
-<tr>
-<td>NVIDIA App 版本</td>
-<td>11.0.9.603</td>
-</tr>
-<tr>
-<td>GeForce 驅動版本</td>
-<td>621.47</td>
-</tr>
-<tr>
-<td>截圖與錄影數量</td>
-<td>約 27,000 個</td>
-</tr>
-<tr>
-<td>索引重建時間</td>
-<td>約 30～40 分鐘</td>
-</tr>
-<tr>
-<td><strong>7 週累積程式寫入量</strong></td>
-<td><strong>約 7TB（6,971GB）</strong></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>不過要注意的是，所謂的 7TB，是 Windows 統計到的程式寫入量，不等於 SSD 真的被寫了 7TB。Windows 會先把零碎的寫入放在快取裡，很多重複的內容不會每次都寫進硬碟。</p>
-<p>JohnB1911 估計，單次啟動大約 157GB 的程式寫入，實際寫進 SSD 約 30GB。外媒 TalkEsport 用同樣的比例推算，7 週下來大概是 1.3TB，以 1TB 版的 Samsung 990 PRO 來說，約占保固寫入量 600TB 的 0.2%。</p>
-<p>所以不用太擔心 SSD 會因此壞掉，比較有感的反而是每次開機後，CPU 和風扇都要忙上一陣子。</p>
-<p>至於怎麼避開，最後一次截圖之後，只需用 NVIDIA Overlay 錄一段 1 秒鐘的影片就好。叫出 NVIDIA Overlay 後，截圖和錄影就在同一個選單裡，預設快捷鍵分別是 Alt+F1 和 Alt+F9：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224094929_0_d9c7ea.png" alt="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" title="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" data-lazy-sizes="(max-width: 1023px) 100vw, 1023px"></p><div role="region" aria-label="贊助商連結"></div>
-<p>JohnB1911 測試了幾種操作，結果如下：</p>
-<div>
-<table>
-<thead>
-<tr>
-<th>操作</th>
-<th>前後校驗值</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>沒有截圖，只重開 NVIDIA Overlay</td>
-<td>一致</td>
-</tr>
-<tr>
-<td>桌面截圖（PNG）</td>
-<td>不一致</td>
-</tr>
-<tr>
-<td>HDR 截圖（JXR）</td>
-<td>不一致</td>
-</tr>
-<tr>
-<td>NVIDIA Overlay 執行中刪除檔案</td>
-<td>不一致</td>
-</tr>
-<tr>
-<td>HDR 錄影（MP4）</td>
-<td>一致</td>
-</tr>
-<tr>
-<td><strong>1 秒桌面錄影（MP4）</strong></td>
-<td><strong>一致</strong></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>也就是說，不只截圖，NVIDIA Overlay 開著時刪除媒體庫裡的檔案，也可能觸發重建。而錄一段影片，似乎能讓程式重新存一次正確的數字，下次啟動就不會誤判。</p>
-<p>如果你平常根本用不到這些功能，也可以直接把 NVIDIA Overlay 關掉，位置在 NVIDIA App 的「Settings &gt; Features &gt; NVIDIA overlay」。JohnB1911 也提到，關掉之後 UGCTracker.json 的寫入就立刻停了，只是截圖、錄影、即時重播也不能用：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224095024_0_95743c.png" alt="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" title="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" data-lazy-sizes="(max-width: 1600px) 100vw, 1600px"></p>
-<p>想知道自己的電腦有沒有這問題，可以先用 NVIDIA Overlay 截一張圖，等個幾秒，再到「%LOCALAPPDATA%\NVIDIA Corporation\NVIDIA Overlay」資料夾，打開「CxNative_NVIDIA Overlay.log」這個紀錄檔，找到最後兩行有「CRC:」的內容。後面的數字不一樣，就代表你也遇到同樣的狀況。有時候兩個數字會剛好相同，所以建議每隔 10 秒左右截一張，多試幾次：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224095119_0_0f714b.png" alt="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" title="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" data-lazy-sizes="(max-width: 1304px) 100vw, 1304px"></p>
-<p>截至目前，NVIDIA 還沒有公開回應，也沒有釋出修正版本，錄 1 秒影片只是網友找到的暫時解法。在官方更新之前，平常會用 NVIDIA Overlay 截圖的人，可以先養成最後補錄一段影片的習慣。</p>]]>
-    </itunes:summary>
-    <description>
-      <![CDATA[<p>上個月 NVIDIA 才被抓到顯示卡驅動程式在背景狂寫 SSD，好不容易推出更新處理，現在換成 NVIDIA App 出問題。有網友發現，截完圖之後，下次開機 NVIDIA App 可能會把整個媒體庫重新整理一遍，這也導致 CPU 資源被佔用半小時以上，7 週下來累積的寫入量將近 7TB。不過，目前已經有人找到暫時避開的方法，有在用 NVIDIA App 截圖功能的人可以試試看。</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224094321_0_7cdb2c.jpg" alt="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" title="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" data-lazy-sizes="(max-width: 1920px) 100vw, 1920px"></p>
-<h2>NVIDIA App 截圖疑似觸發媒體庫重建！2.7 萬個檔案要跑 40 分鐘，7 週寫入近 7TB，錄 1 秒影片可暫時避開</h2>
-<p>網友 JohnB1911 近日在 Reddit 和 NVIDIA 官方論壇發文指出，NVIDIA App 的 NVIDIA Overlay 有異常。</p>
-<blockquote><p><a href="https://www.reddit.com/r/nvidia/comments/1yrfshs/i_traced_nvidia_overlays_high_cpu_after_boot_to_a/" target="_blank">I traced NVIDIA Overlay's high CPU after boot to a wrong checksum saved after each screenshot (1-minute check inside)</a><br> by<a href="https://www.reddit.com/user/JohnMarston191153/" target="_blank">u/JohnMarston191153</a> in<a href="https://www.reddit.com/r/nvidia/" target="_blank">nvidia</a></p></blockquote>
-<p>NVIDIA Overlay 是按下 Alt+Z 會跳出來的遊戲內選單，截圖、錄影、即時重播都會需要使用到它。而他的電腦每次開機或從睡眠喚醒後，明明什麼都沒做，CPU 使用率和風扇轉速卻一直往上衝。於是他檢查 Windows 的資源使用紀錄，從 10 月 28 日到 12 月 18 日，光是 NVIDIA Overlay 這支程式就寫入 6,971GB，占整台電腦所有應用程式寫入量的 62% 左右。</p>
-<p>這是他在官方論壇貼出的紀錄：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224094309_0_9025b9.png" alt="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" title="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" data-lazy-sizes="(max-width: 1304px) 100vw, 1304px"></p>
-<p>一直被寫入的是一個叫 UGCTracker.json 的檔案，NVIDIA Overlay 用它來記錄你有哪些截圖和錄影，裡面還存了一組校驗值，每次啟動時，程式會重算一次，跟存起來的數字比對，一樣就代表資料夾沒變，不一樣就會把整個媒體庫重新索引。</p>
-<p>而截圖之後 JohnB1911 發現，程式會在大約 0.4 秒內連續算兩次校驗值，兩次的結果常常不同，偏偏又是存第一次過時的數字，因此下次啟動一比對時，數字也對不上，就會誤以為媒體庫有變動，導致整個重建。</p>
-<p>更麻煩的是重建方式。UGCTracker.json 只有 5.3MB 左右，但程式每處理完一個檔案，就會把整份索引重寫一次，不是只更新那一筆。他用監測工具觀察 10 分鐘左右，光這個檔案就被寫入 20.7GB，換算下來等於重寫約 3,900 次。</p>
-<p>也因此，截圖和錄影存得越多，問題就越嚴重。10 月底時，他每次啟動大約寫入 57GB，到了 12 月 18 日已經增加到 158GB。</p>
-<p>這是他的電腦配備和測試結果：</p>
-<div>
-<table>
-<thead>
-<tr>
-<th>項目</th>
-<th>內容</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>處理器</td>
-<td>Intel Core i9-14900K</td>
-</tr>
-<tr>
-<td>顯示卡</td>
-<td>NVIDIA GeForce RTX 3080 10GB</td>
-</tr>
-<tr>
-<td>作業系統</td>
-<td>Windows 11</td>
-</tr>
-<tr>
-<td>NVIDIA App 版本</td>
-<td>11.0.9.603</td>
-</tr>
-<tr>
-<td>GeForce 驅動版本</td>
-<td>621.47</td>
-</tr>
-<tr>
-<td>截圖與錄影數量</td>
-<td>約 27,000 個</td>
-</tr>
-<tr>
-<td>索引重建時間</td>
-<td>約 30～40 分鐘</td>
-</tr>
-<tr>
-<td><strong>7 週累積程式寫入量</strong></td>
-<td><strong>約 7TB（6,971GB）</strong></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>不過要注意的是，所謂的 7TB，是 Windows 統計到的程式寫入量，不等於 SSD 真的被寫了 7TB。Windows 會先把零碎的寫入放在快取裡，很多重複的內容不會每次都寫進硬碟。</p>
-<p>JohnB1911 估計，單次啟動大約 157GB 的程式寫入，實際寫進 SSD 約 30GB。外媒 TalkEsport 用同樣的比例推算，7 週下來大概是 1.3TB，以 1TB 版的 Samsung 990 PRO 來說，約占保固寫入量 600TB 的 0.2%。</p>
-<p>所以不用太擔心 SSD 會因此壞掉，比較有感的反而是每次開機後，CPU 和風扇都要忙上一陣子。</p>
-<p>至於怎麼避開，最後一次截圖之後，只需用 NVIDIA Overlay 錄一段 1 秒鐘的影片就好。叫出 NVIDIA Overlay 後，截圖和錄影就在同一個選單裡，預設快捷鍵分別是 Alt+F1 和 Alt+F9：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224094929_0_d9c7ea.png" alt="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" title="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" data-lazy-sizes="(max-width: 1023px) 100vw, 1023px"></p><div role="region" aria-label="贊助商連結"></div>
-<p>JohnB1911 測試了幾種操作，結果如下：</p>
-<div>
-<table>
-<thead>
-<tr>
-<th>操作</th>
-<th>前後校驗值</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>沒有截圖，只重開 NVIDIA Overlay</td>
-<td>一致</td>
-</tr>
-<tr>
-<td>桌面截圖（PNG）</td>
-<td>不一致</td>
-</tr>
-<tr>
-<td>HDR 截圖（JXR）</td>
-<td>不一致</td>
-</tr>
-<tr>
-<td>NVIDIA Overlay 執行中刪除檔案</td>
-<td>不一致</td>
-</tr>
-<tr>
-<td>HDR 錄影（MP4）</td>
-<td>一致</td>
-</tr>
-<tr>
-<td><strong>1 秒桌面錄影（MP4）</strong></td>
-<td><strong>一致</strong></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>也就是說，不只截圖，NVIDIA Overlay 開著時刪除媒體庫裡的檔案，也可能觸發重建。而錄一段影片，似乎能讓程式重新存一次正確的數字，下次啟動就不會誤判。</p>
-<p>如果你平常根本用不到這些功能，也可以直接把 NVIDIA Overlay 關掉，位置在 NVIDIA App 的「Settings &gt; Features &gt; NVIDIA overlay」。JohnB1911 也提到，關掉之後 UGCTracker.json 的寫入就立刻停了，只是截圖、錄影、即時重播也不能用：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224095024_0_95743c.png" alt="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" title="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" data-lazy-sizes="(max-width: 1600px) 100vw, 1600px"></p>
-<p>想知道自己的電腦有沒有這問題，可以先用 NVIDIA Overlay 截一張圖，等個幾秒，再到「%LOCALAPPDATA%\NVIDIA Corporation\NVIDIA Overlay」資料夾，打開「CxNative_NVIDIA Overlay.log」這個紀錄檔，找到最後兩行有「CRC:」的內容。後面的數字不一樣，就代表你也遇到同樣的狀況。有時候兩個數字會剛好相同，所以建議每隔 10 秒左右截一張，多試幾次：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224095119_0_0f714b.png" alt="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" title="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" data-lazy-sizes="(max-width: 1304px) 100vw, 1304px"></p>
-<p>截至目前，NVIDIA 還沒有公開回應，也沒有釋出修正版本，錄 1 秒影片只是網友找到的暫時解法。在官方更新之前，平常會用 NVIDIA Overlay 截圖的人，可以先養成最後補錄一段影片的習慣。</p>]]>
-    </description>
-    <content:encoded><![CDATA[<p>上個月 NVIDIA 才被抓到顯示卡驅動程式在背景狂寫 SSD，好不容易推出更新處理，現在換成 NVIDIA App 出問題。有網友發現，截完圖之後，下次開機 NVIDIA App 可能會把整個媒體庫重新整理一遍，這也導致 CPU 資源被佔用半小時以上，7 週下來累積的寫入量將近 7TB。不過，目前已經有人找到暫時避開的方法，有在用 NVIDIA App 截圖功能的人可以試試看。</p>
-<p><img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224094321_0_7cdb2c.jpg" alt="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" title="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" data-lazy-sizes="(max-width: 1920px) 100vw, 1920px"></p>
-<h2>NVIDIA App 截圖疑似觸發媒體庫重建！2.7 萬個檔案要跑 40 分鐘，7 週寫入近 7TB，錄 1 秒影片可暫時避開</h2>
-<p>網友 JohnB1911 近日在 Reddit 和 NVIDIA 官方論壇發文指出，NVIDIA App 的 NVIDIA Overlay 有異常。</p>
-<blockquote><p><a href="https://www.reddit.com/r/nvidia/comments/1yrfshs/i_traced_nvidia_overlays_high_cpu_after_boot_to_a/" target="_blank">I traced NVIDIA Overlay's high CPU after boot to a wrong checksum saved after each screenshot (1-minute check inside)</a><br> by<a href="https://www.reddit.com/user/JohnMarston191153/" target="_blank">u/JohnMarston191153</a> in<a href="https://www.reddit.com/r/nvidia/" target="_blank">nvidia</a></p></blockquote>
-<p>NVIDIA Overlay 是按下 Alt+Z 會跳出來的遊戲內選單，截圖、錄影、即時重播都會需要使用到它。而他的電腦每次開機或從睡眠喚醒後，明明什麼都沒做，CPU 使用率和風扇轉速卻一直往上衝。於是他檢查 Windows 的資源使用紀錄，從 10 月 28 日到 12 月 18 日，光是 NVIDIA Overlay 這支程式就寫入 6,971GB，占整台電腦所有應用程式寫入量的 62% 左右。</p>
-<p>這是他在官方論壇貼出的紀錄：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224094309_0_9025b9.png" alt="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" title="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" data-lazy-sizes="(max-width: 1304px) 100vw, 1304px"></p>
-<p>一直被寫入的是一個叫 UGCTracker.json 的檔案，NVIDIA Overlay 用它來記錄你有哪些截圖和錄影，裡面還存了一組校驗值，每次啟動時，程式會重算一次，跟存起來的數字比對，一樣就代表資料夾沒變，不一樣就會把整個媒體庫重新索引。</p>
-<p>而截圖之後 JohnB1911 發現，程式會在大約 0.4 秒內連續算兩次校驗值，兩次的結果常常不同，偏偏又是存第一次過時的數字，因此下次啟動一比對時，數字也對不上，就會誤以為媒體庫有變動，導致整個重建。</p>
-<p>更麻煩的是重建方式。UGCTracker.json 只有 5.3MB 左右，但程式每處理完一個檔案，就會把整份索引重寫一次，不是只更新那一筆。他用監測工具觀察 10 分鐘左右，光這個檔案就被寫入 20.7GB，換算下來等於重寫約 3,900 次。</p>
-<p>也因此，截圖和錄影存得越多，問題就越嚴重。10 月底時，他每次啟動大約寫入 57GB，到了 12 月 18 日已經增加到 158GB。</p>
-<p>這是他的電腦配備和測試結果：</p>
-<div>
-<table>
-<thead>
-<tr>
-<th>項目</th>
-<th>內容</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>處理器</td>
-<td>Intel Core i9-14900K</td>
-</tr>
-<tr>
-<td>顯示卡</td>
-<td>NVIDIA GeForce RTX 3080 10GB</td>
-</tr>
-<tr>
-<td>作業系統</td>
-<td>Windows 11</td>
-</tr>
-<tr>
-<td>NVIDIA App 版本</td>
-<td>11.0.9.603</td>
-</tr>
-<tr>
-<td>GeForce 驅動版本</td>
-<td>621.47</td>
-</tr>
-<tr>
-<td>截圖與錄影數量</td>
-<td>約 27,000 個</td>
-</tr>
-<tr>
-<td>索引重建時間</td>
-<td>約 30～40 分鐘</td>
-</tr>
-<tr>
-<td><strong>7 週累積程式寫入量</strong></td>
-<td><strong>約 7TB（6,971GB）</strong></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>不過要注意的是，所謂的 7TB，是 Windows 統計到的程式寫入量，不等於 SSD 真的被寫了 7TB。Windows 會先把零碎的寫入放在快取裡，很多重複的內容不會每次都寫進硬碟。</p>
-<p>JohnB1911 估計，單次啟動大約 157GB 的程式寫入，實際寫進 SSD 約 30GB。外媒 TalkEsport 用同樣的比例推算，7 週下來大概是 1.3TB，以 1TB 版的 Samsung 990 PRO 來說，約占保固寫入量 600TB 的 0.2%。</p>
-<p>所以不用太擔心 SSD 會因此壞掉，比較有感的反而是每次開機後，CPU 和風扇都要忙上一陣子。</p>
-<p>至於怎麼避開，最後一次截圖之後，只需用 NVIDIA Overlay 錄一段 1 秒鐘的影片就好。叫出 NVIDIA Overlay 後，截圖和錄影就在同一個選單裡，預設快捷鍵分別是 Alt+F1 和 Alt+F9：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224094929_0_d9c7ea.png" alt="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" title="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" data-lazy-sizes="(max-width: 1023px) 100vw, 1023px"></p><div role="region" aria-label="贊助商連結"></div>
-<p>JohnB1911 測試了幾種操作，結果如下：</p>
-<div>
-<table>
-<thead>
-<tr>
-<th>操作</th>
-<th>前後校驗值</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>沒有截圖，只重開 NVIDIA Overlay</td>
-<td>一致</td>
-</tr>
-<tr>
-<td>桌面截圖（PNG）</td>
-<td>不一致</td>
-</tr>
-<tr>
-<td>HDR 截圖（JXR）</td>
-<td>不一致</td>
-</tr>
-<tr>
-<td>NVIDIA Overlay 執行中刪除檔案</td>
-<td>不一致</td>
-</tr>
-<tr>
-<td>HDR 錄影（MP4）</td>
-<td>一致</td>
-</tr>
-<tr>
-<td><strong>1 秒桌面錄影（MP4）</strong></td>
-<td><strong>一致</strong></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>也就是說，不只截圖，NVIDIA Overlay 開著時刪除媒體庫裡的檔案，也可能觸發重建。而錄一段影片，似乎能讓程式重新存一次正確的數字，下次啟動就不會誤判。</p>
-<p>如果你平常根本用不到這些功能，也可以直接把 NVIDIA Overlay 關掉，位置在 NVIDIA App 的「Settings &gt; Features &gt; NVIDIA overlay」。JohnB1911 也提到，關掉之後 UGCTracker.json 的寫入就立刻停了，只是截圖、錄影、即時重播也不能用：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224095024_0_95743c.png" alt="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" title="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" data-lazy-sizes="(max-width: 1600px) 100vw, 1600px"></p>
-<p>想知道自己的電腦有沒有這問題，可以先用 NVIDIA Overlay 截一張圖，等個幾秒，再到「%LOCALAPPDATA%\NVIDIA Corporation\NVIDIA Overlay」資料夾，打開「CxNative_NVIDIA Overlay.log」這個紀錄檔，找到最後兩行有「CRC:」的內容。後面的數字不一樣，就代表你也遇到同樣的狀況。有時候兩個數字會剛好相同，所以建議每隔 10 秒左右截一張，多試幾次：<br>
-<img src="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224095119_0_0f714b.png" alt="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" title="NVIDIA App 又出事！截圖功能疑有 Bug，網友 7 週累積 7TB 寫入量，還吃掉 CPU 資源 - 電腦王阿達" data-lazy-sizes="(max-width: 1304px) 100vw, 1304px"></p>
-<p>截至目前，NVIDIA 還沒有公開回應，也沒有釋出修正版本，錄 1 秒影片只是網友找到的暫時解法。在官方更新之前，平常會用 NVIDIA Overlay 截圖的人，可以先養成最後補錄一段影片的習慣。</p>]]></content:encoded>
-    <itunes:image href="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224094321_0_7cdb2c.jpg"/>
-          <media:content url="https://www.kocpc.com.tw/wp-content/uploads/2026/12/20261224094321_0_7cdb2c.jpg" medium="image"/>
-    <pubDate>Thu, 24 Dec 2026 01:53:44 +0000</pubDate>
   </item></channel>
 </rss>
