@@ -30,754 +30,562 @@
     </itunes:owner>
     <itunes:image href="http://www.linuxeden.com/image/logonew2009.gif"/>
 <item>
-    <title><![CDATA[Gooseberry OS：搭载 SliTaz 团队 Cocon 桌面的轻量级 Debian 发行版]]></title>
-    <link>http://www.linuxeden.com/a/170069</link>
-    <itunes:title><![CDATA[Gooseberry OS：搭载 SliTaz 团队 Cocon 桌面的轻量级 Debian 发行版]]></itunes:title>
+    <title><![CDATA[‌Linux 7.5 删除 67 行代码，改善了 AMD Zen 4 及更早平台的性能‌]]></title>
+    <link>http://www.linuxeden.com/a/170100</link>
+    <itunes:title><![CDATA[‌Linux 7.5 删除 67 行代码，改善了 AMD Zen 4 及更早平台的性能‌]]></itunes:title>
     <itunes:author><![CDATA[Linuxeden开源社区[RSS+]]]></itunes:author>
     <itunes:summary>
-      <![CDATA[<p>Gooseberry OS 是一款基于 Debian 的轻量级 Linux 发行版，围绕 Cocon 桌面环境构建。Cocon 由 Christophe Lincoln 与 SliTaz 社区的贡献者开发，而 Gooseberry OS 把它打包到了 Debian 之上，并配上自己的主题、配置和补丁，让 GNOME 用户无需 GNOME Shell 和 Mutter 也能获得熟悉的桌面体验。</p>
-<img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-b75858e5cf.jpg" alt="Gooseberry OS：搭载 SliTaz 团队 Cocon 桌面的轻量级 Debian 发行版">
-<figcaption>Gooseberry OS 桌面（Cocon 环境的应用视图）</figcaption>
-<p>降低内存占用是该发行版的一大重点。它还提供首次运行的欢迎导览，可按软件开发、办公、教育、创作和游戏等用途选择预装应用组合。</p>
-<p><strong>主要特性：</strong></p>
-<ul>
-<li>桌面环境包含顶部面板、活动概览、应用网格、Dock 和快捷设置。</li>
-<li>把窗口拖到屏幕边缘即可实现窗口贴靠分屏。</li>
-<li>内置浅色和深色桌面主题。</li>
-<li>首次运行欢迎导览，提供面向软件开发、办公、教育、创作与游戏的定制化应用选择。</li>
-<li>集成蓝牙配对，无需单独的蓝牙小程序。</li>
-<li>后台服务按实际硬件情况按需激活。</li>
-<li>使用 zram 提供压缩交换空间。</li>
-<li>自动检查软件更新并附带桌面通知。</li>
-<li>软件仓库带签名。</li>
-<li>使用 Debian 签名的 shim 和 GRUB 引导器支持 Secure Boot。</li>
-<li>可选基于 LUKS 的全盘加密。</li>
-<li>同时支持传统 BIOS 和 UEFI 固件。</li>
-<li>提供 Live 桌面环境和图形化 Calamares 安装器。</li>
-</ul>
-<p><strong>基本信息：</strong>目前活跃开发中；桌面环境为 Cocon；init 系统为 systemd；包管理采用 APT/dpkg；固定版本发布模式；支持 x86_64 平台；开发者为 Niyas C；官网 gooseberryos.org。</p>
-<p>本文属于 LinuxLinks”活跃 Linux 发行版与开源操作系统大全”系列的一部分。</p>
-<p>转自&nbsp;<a href="https://www.linuxlinks.com/gooseberry-os-lightweight-debian-based-linux-distribution/">Gooseberry OS – lightweight Debian-based Linux distribution</a></p>]]>
+      <![CDATA[<p>提交给正在进行的 Linux 7.5 的 x86/mm Git 分支补丁只有少量几个，但其中有一个因性能方面的原因而格外引人注目。</p>
+<p>Linux 7.5 中一项有趣的 x86/mm 改动由 Meta 的 Kiryl Shutsemau 提交，内容是移除 zapped-entry（已清除条目）检查。这一改动最终为 AMD Zen 1 至 Zen 4 处理器带来了性能收益，在这些处理器上 SafeRET 缓解措施默认启用。SafeRET 是针对推测性返回栈溢出（Speculative Return Stack Overflow，SRSO，也被称为 Inception 漏洞）的默认软件缓解措施，Linux 7.5 中移除这些不必要的检查让它受益匪浅。</p>
+<p>Shutsemau 在补丁中解释道：</p>
+<p>“清除（zapping）一个范围时，会为每一批 PTE 调用 arch_check_zapped_pte()——对于小 folio 来说就是每一页——并为每个 huge leaf 调用 arch_check_zapped_pmd() 或 arch_check_zapped_pud()。只有 x86 实现了这些函数，它们是非内联函数，用于对没有 VM_SHADOW_STACK 的 VMA 中的影子栈条目（Write=0, Dirty=1）发出警告。</p>
+<p>该警告是 VM_WARN_ON_ONCE()，因此未启用 CONFIG_DEBUG_VM 时这些函数是空的，但调用仍然存在。在 SRSO 的 “Safe RET” 缓解措施下，每次此类调用的返回都会被错误预测。</p>
+<p>x86 的辅助函数已经避免了此类条目出现在其他 VMA 中。pte_wrprotect()、pte_mkdirty()、pte_modify() 及其 PMD 版本都会经过 SavedDirty，只有对 VM_SHADOW_STACK VMA 调用 pte_mkwrite() 和 pmd_mkwrite() 才会产生这种组合。</p>
+<p>移除这些检查、它们的调用者以及没有其他用户的 pud_shstk()。”</p>
+<p>而在 Zen 4 及更早处理器上的性能收益如下：</p>
+<p>“在启用 Safe RET 的 Zen 4 KVM 客户机中，清除 4K 页面时每页少一次分支未命中。对 1 GiB 大小执行 MADV_DONTNEED，在匿名内存上快了 6%，在 shmem 上快了 8%，munmap() 快了 5%。THP 没有变化。未启用 Safe RET 时，差异在噪声范围之内。”</p>
+<p>相当不错，不过原文没有提供其他性能数据来量化实际影响。同样，这对 Zen 5 或 Zen 6 没有用处，因为它们不需要 SafeRET；或者如果你已经把内核运行在 mitigations=off 状态下，也同样没有用处。该补丁只是删除了这些 zapped-entry 检查的 67 行代码，不需要新增代码。</p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-121a870144.png" alt="‌Linux 7.5 删除 67 行代码，改善了 AMD Zen 4 及更早平台的性能‌"></p>
+<p>x86/mm 的拉取请求已经进入 Linux 7.5 Git。该拉取还将 Rik van Riel 增补为今后的另一位 x86/mm 代码审查者。</p>
+<p>转自&nbsp;<a href="https://www.phoronix.com/news/Linux-7.5-x86-mm">67 Lines Of Code Deleted In Linux 7.5 Helps Performance For AMD Zen 4 &amp; Older – Phoronix</a></p>]]>
     </itunes:summary>
     <description>
-      <![CDATA[<p>Gooseberry OS 是一款基于 Debian 的轻量级 Linux 发行版，围绕 Cocon 桌面环境构建。Cocon 由 Christophe Lincoln 与 SliTaz 社区的贡献者开发，而 Gooseberry OS 把它打包到了 Debian 之上，并配上自己的主题、配置和补丁，让 GNOME 用户无需 GNOME Shell 和 Mutter 也能获得熟悉的桌面体验。</p>
-<img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-b75858e5cf.jpg" alt="Gooseberry OS：搭载 SliTaz 团队 Cocon 桌面的轻量级 Debian 发行版">
-<figcaption>Gooseberry OS 桌面（Cocon 环境的应用视图）</figcaption>
-<p>降低内存占用是该发行版的一大重点。它还提供首次运行的欢迎导览，可按软件开发、办公、教育、创作和游戏等用途选择预装应用组合。</p>
-<p><strong>主要特性：</strong></p>
-<ul>
-<li>桌面环境包含顶部面板、活动概览、应用网格、Dock 和快捷设置。</li>
-<li>把窗口拖到屏幕边缘即可实现窗口贴靠分屏。</li>
-<li>内置浅色和深色桌面主题。</li>
-<li>首次运行欢迎导览，提供面向软件开发、办公、教育、创作与游戏的定制化应用选择。</li>
-<li>集成蓝牙配对，无需单独的蓝牙小程序。</li>
-<li>后台服务按实际硬件情况按需激活。</li>
-<li>使用 zram 提供压缩交换空间。</li>
-<li>自动检查软件更新并附带桌面通知。</li>
-<li>软件仓库带签名。</li>
-<li>使用 Debian 签名的 shim 和 GRUB 引导器支持 Secure Boot。</li>
-<li>可选基于 LUKS 的全盘加密。</li>
-<li>同时支持传统 BIOS 和 UEFI 固件。</li>
-<li>提供 Live 桌面环境和图形化 Calamares 安装器。</li>
-</ul>
-<p><strong>基本信息：</strong>目前活跃开发中；桌面环境为 Cocon；init 系统为 systemd；包管理采用 APT/dpkg；固定版本发布模式；支持 x86_64 平台；开发者为 Niyas C；官网 gooseberryos.org。</p>
-<p>本文属于 LinuxLinks”活跃 Linux 发行版与开源操作系统大全”系列的一部分。</p>
-<p>转自&nbsp;<a href="https://www.linuxlinks.com/gooseberry-os-lightweight-debian-based-linux-distribution/">Gooseberry OS – lightweight Debian-based Linux distribution</a></p>]]>
+      <![CDATA[<p>提交给正在进行的 Linux 7.5 的 x86/mm Git 分支补丁只有少量几个，但其中有一个因性能方面的原因而格外引人注目。</p>
+<p>Linux 7.5 中一项有趣的 x86/mm 改动由 Meta 的 Kiryl Shutsemau 提交，内容是移除 zapped-entry（已清除条目）检查。这一改动最终为 AMD Zen 1 至 Zen 4 处理器带来了性能收益，在这些处理器上 SafeRET 缓解措施默认启用。SafeRET 是针对推测性返回栈溢出（Speculative Return Stack Overflow，SRSO，也被称为 Inception 漏洞）的默认软件缓解措施，Linux 7.5 中移除这些不必要的检查让它受益匪浅。</p>
+<p>Shutsemau 在补丁中解释道：</p>
+<p>“清除（zapping）一个范围时，会为每一批 PTE 调用 arch_check_zapped_pte()——对于小 folio 来说就是每一页——并为每个 huge leaf 调用 arch_check_zapped_pmd() 或 arch_check_zapped_pud()。只有 x86 实现了这些函数，它们是非内联函数，用于对没有 VM_SHADOW_STACK 的 VMA 中的影子栈条目（Write=0, Dirty=1）发出警告。</p>
+<p>该警告是 VM_WARN_ON_ONCE()，因此未启用 CONFIG_DEBUG_VM 时这些函数是空的，但调用仍然存在。在 SRSO 的 “Safe RET” 缓解措施下，每次此类调用的返回都会被错误预测。</p>
+<p>x86 的辅助函数已经避免了此类条目出现在其他 VMA 中。pte_wrprotect()、pte_mkdirty()、pte_modify() 及其 PMD 版本都会经过 SavedDirty，只有对 VM_SHADOW_STACK VMA 调用 pte_mkwrite() 和 pmd_mkwrite() 才会产生这种组合。</p>
+<p>移除这些检查、它们的调用者以及没有其他用户的 pud_shstk()。”</p>
+<p>而在 Zen 4 及更早处理器上的性能收益如下：</p>
+<p>“在启用 Safe RET 的 Zen 4 KVM 客户机中，清除 4K 页面时每页少一次分支未命中。对 1 GiB 大小执行 MADV_DONTNEED，在匿名内存上快了 6%，在 shmem 上快了 8%，munmap() 快了 5%。THP 没有变化。未启用 Safe RET 时，差异在噪声范围之内。”</p>
+<p>相当不错，不过原文没有提供其他性能数据来量化实际影响。同样，这对 Zen 5 或 Zen 6 没有用处，因为它们不需要 SafeRET；或者如果你已经把内核运行在 mitigations=off 状态下，也同样没有用处。该补丁只是删除了这些 zapped-entry 检查的 67 行代码，不需要新增代码。</p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-121a870144.png" alt="‌Linux 7.5 删除 67 行代码，改善了 AMD Zen 4 及更早平台的性能‌"></p>
+<p>x86/mm 的拉取请求已经进入 Linux 7.5 Git。该拉取还将 Rik van Riel 增补为今后的另一位 x86/mm 代码审查者。</p>
+<p>转自&nbsp;<a href="https://www.phoronix.com/news/Linux-7.5-x86-mm">67 Lines Of Code Deleted In Linux 7.5 Helps Performance For AMD Zen 4 &amp; Older – Phoronix</a></p>]]>
     </description>
-    <content:encoded><![CDATA[<p>Gooseberry OS 是一款基于 Debian 的轻量级 Linux 发行版，围绕 Cocon 桌面环境构建。Cocon 由 Christophe Lincoln 与 SliTaz 社区的贡献者开发，而 Gooseberry OS 把它打包到了 Debian 之上，并配上自己的主题、配置和补丁，让 GNOME 用户无需 GNOME Shell 和 Mutter 也能获得熟悉的桌面体验。</p>
-<img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-b75858e5cf.jpg" alt="Gooseberry OS：搭载 SliTaz 团队 Cocon 桌面的轻量级 Debian 发行版">
-<figcaption>Gooseberry OS 桌面（Cocon 环境的应用视图）</figcaption>
-<p>降低内存占用是该发行版的一大重点。它还提供首次运行的欢迎导览，可按软件开发、办公、教育、创作和游戏等用途选择预装应用组合。</p>
-<p><strong>主要特性：</strong></p>
-<ul>
-<li>桌面环境包含顶部面板、活动概览、应用网格、Dock 和快捷设置。</li>
-<li>把窗口拖到屏幕边缘即可实现窗口贴靠分屏。</li>
-<li>内置浅色和深色桌面主题。</li>
-<li>首次运行欢迎导览，提供面向软件开发、办公、教育、创作与游戏的定制化应用选择。</li>
-<li>集成蓝牙配对，无需单独的蓝牙小程序。</li>
-<li>后台服务按实际硬件情况按需激活。</li>
-<li>使用 zram 提供压缩交换空间。</li>
-<li>自动检查软件更新并附带桌面通知。</li>
-<li>软件仓库带签名。</li>
-<li>使用 Debian 签名的 shim 和 GRUB 引导器支持 Secure Boot。</li>
-<li>可选基于 LUKS 的全盘加密。</li>
-<li>同时支持传统 BIOS 和 UEFI 固件。</li>
-<li>提供 Live 桌面环境和图形化 Calamares 安装器。</li>
-</ul>
-<p><strong>基本信息：</strong>目前活跃开发中；桌面环境为 Cocon；init 系统为 systemd；包管理采用 APT/dpkg；固定版本发布模式；支持 x86_64 平台；开发者为 Niyas C；官网 gooseberryos.org。</p>
-<p>本文属于 LinuxLinks”活跃 Linux 发行版与开源操作系统大全”系列的一部分。</p>
-<p>转自&nbsp;<a href="https://www.linuxlinks.com/gooseberry-os-lightweight-debian-based-linux-distribution/">Gooseberry OS – lightweight Debian-based Linux distribution</a></p>]]></content:encoded>
+    <content:encoded><![CDATA[<p>提交给正在进行的 Linux 7.5 的 x86/mm Git 分支补丁只有少量几个，但其中有一个因性能方面的原因而格外引人注目。</p>
+<p>Linux 7.5 中一项有趣的 x86/mm 改动由 Meta 的 Kiryl Shutsemau 提交，内容是移除 zapped-entry（已清除条目）检查。这一改动最终为 AMD Zen 1 至 Zen 4 处理器带来了性能收益，在这些处理器上 SafeRET 缓解措施默认启用。SafeRET 是针对推测性返回栈溢出（Speculative Return Stack Overflow，SRSO，也被称为 Inception 漏洞）的默认软件缓解措施，Linux 7.5 中移除这些不必要的检查让它受益匪浅。</p>
+<p>Shutsemau 在补丁中解释道：</p>
+<p>“清除（zapping）一个范围时，会为每一批 PTE 调用 arch_check_zapped_pte()——对于小 folio 来说就是每一页——并为每个 huge leaf 调用 arch_check_zapped_pmd() 或 arch_check_zapped_pud()。只有 x86 实现了这些函数，它们是非内联函数，用于对没有 VM_SHADOW_STACK 的 VMA 中的影子栈条目（Write=0, Dirty=1）发出警告。</p>
+<p>该警告是 VM_WARN_ON_ONCE()，因此未启用 CONFIG_DEBUG_VM 时这些函数是空的，但调用仍然存在。在 SRSO 的 “Safe RET” 缓解措施下，每次此类调用的返回都会被错误预测。</p>
+<p>x86 的辅助函数已经避免了此类条目出现在其他 VMA 中。pte_wrprotect()、pte_mkdirty()、pte_modify() 及其 PMD 版本都会经过 SavedDirty，只有对 VM_SHADOW_STACK VMA 调用 pte_mkwrite() 和 pmd_mkwrite() 才会产生这种组合。</p>
+<p>移除这些检查、它们的调用者以及没有其他用户的 pud_shstk()。”</p>
+<p>而在 Zen 4 及更早处理器上的性能收益如下：</p>
+<p>“在启用 Safe RET 的 Zen 4 KVM 客户机中，清除 4K 页面时每页少一次分支未命中。对 1 GiB 大小执行 MADV_DONTNEED，在匿名内存上快了 6%，在 shmem 上快了 8%，munmap() 快了 5%。THP 没有变化。未启用 Safe RET 时，差异在噪声范围之内。”</p>
+<p>相当不错，不过原文没有提供其他性能数据来量化实际影响。同样，这对 Zen 5 或 Zen 6 没有用处，因为它们不需要 SafeRET；或者如果你已经把内核运行在 mitigations=off 状态下，也同样没有用处。该补丁只是删除了这些 zapped-entry 检查的 67 行代码，不需要新增代码。</p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-121a870144.png" alt="‌Linux 7.5 删除 67 行代码，改善了 AMD Zen 4 及更早平台的性能‌"></p>
+<p>x86/mm 的拉取请求已经进入 Linux 7.5 Git。该拉取还将 Rik van Riel 增补为今后的另一位 x86/mm 代码审查者。</p>
+<p>转自&nbsp;<a href="https://www.phoronix.com/news/Linux-7.5-x86-mm">67 Lines Of Code Deleted In Linux 7.5 Helps Performance For AMD Zen 4 &amp; Older – Phoronix</a></p>]]></content:encoded>
     
-    <pubDate>Thu, 24 Dec 2026 14:22:41 +0000</pubDate>
+    <pubDate>Thu, 24 Dec 2026 23:20:44 +0000</pubDate>
   </item><item>
-    <title><![CDATA[Ubuntu 26.10 更新内核后 Firefox 无法启动？临时解决办法来了]]></title>
-    <link>http://www.linuxeden.com/a/170067</link>
-    <itunes:title><![CDATA[Ubuntu 26.10 更新内核后 Firefox 无法启动？临时解决办法来了]]></itunes:title>
+    <title><![CDATA[‌Coreboot 26.12 发布，更新 AI 规则，新增 AMD EPYC 主板支持‌]]></title>
+    <link>http://www.linuxeden.com/a/170096</link>
+    <itunes:title><![CDATA[‌Coreboot 26.12 发布，更新 AI 规则，新增 AMD EPYC 主板支持‌]]></itunes:title>
     <itunes:author><![CDATA[Linuxeden开源社区[RSS+]]]></itunes:author>
     <itunes:summary>
-      <![CDATA[<p><strong>一些 Ubuntu 26.10 用户反映，安装最新的 7.3 内核更新后，Firefox（以及基于 Firefox 的其他浏览器）打不开了。</strong></p>
-<p>受影响的用户表示，在安装并重启进入 <em>7.3.0-23-generic</em> 内核更新后，<em>Firefox</em>、<em>Zen Browser</em> 和 <em>LibreWolf</em> 等浏览器会在启动时崩溃；而如果启动到较早的内核版本（如 7.3.0-15-generic），三者都能正常工作。</p>
-<p>崩溃<a href="https://bugs.launchpad.net/ubuntu/+source/linux/+bug/2193793">看起来</a>是由这次内核更新引起的——在终端中尝试运行 Firefox 时，错误输出中出现了 glibc 地址解析代码的致命错误。</p>
-<p>目前尚不清楚有多少人受影响，也不知道是否只出现在特定的硬件或软件组合上。在原作者的 26.10 系统上，安装 <code>7.3.0-23-generic</code> 内核更新并重启后，Firefox 一切正常：</p>
-<img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-4a8e1e59d9.jpg" alt="Ubuntu 26.10 更新内核后 Firefox 无法启动？临时解决办法来了">
-<figcaption>原作者机器上并未触发崩溃——你中招了吗？</figcaption>
-<p>对于受影响的用户，临时解决办法要么是启动较早的内核版本（可能缺少最新安全补丁），要么是禁用 IPv6。</p>
-<p>根据用户反馈，关闭 IPv6 后 Firefox（及其他受影响的浏览器）就能在问题内核上正常打开，而重新开启 IPv6 问题就会复现——这也印证了它是一次回退（regression）。</p>
-<p>要在 Ubuntu 上全局禁用 IPv6，可打开 <em>设置 &gt; 网络</em>（或 <em>WiFi</em>），选中当前连接，进入 <em>IPv6</em> 标签页，将 <em>IPv6 方法</em> 设为<em>禁用</em>。</p>
-<p>长期全局关闭 IPv6 并不明智，但它能让你打开 Firefox。系统级 IPv6 关闭后，你还可以在 Firefox 的 <code>about:config</code> 中找到 <code>network.dns.disableIPv6</code> 设置，双击改为 <code>true</code>（问题修复后改回即可）。也可以直接编辑浏览器配置目录里的 <code>prefs.js</code>，只是稍微繁琐一些。</p>
-<p>多数网站都支持 IPv4，因此临时在 Firefox（或系统层面）禁用 IPv6 不会影响日常浏览，只有纯 IPv6 的网站或服务会无法访问。但反过来说，不禁用的话，现在连整个网络都上不去。</p>
-<p>另一个没那么极端的办法（在原因查明、修复发布之前），是换用非 Firefox 内核的浏览器：<em>Google Chrome</em>、<em>GNOME Web</em>、<em>Blanc</em> 等众多浏览器目前都没有收到受影响的报告。</p>
-<p>升级到最新内核后 Firefox 也打不开了？欢迎在评论中分享你的情况。</p>
-<p>转自&nbsp;<a href="https://www.omgubuntu.co.uk/2026/12/firefox-crash-on-launch-ubuntu">Firefox crashes on launch in Ubuntu 26.10 after kernel update</a></p>]]>
+      <![CDATA[<p>作为送给开源固件爱好者的一份美妙圣诞礼物，Coreboot 26.12 于今日发布，为这套开源系统固件代码带来了多项增强，并更新了有关 AI/LLM 使用的规则。</p>
+<p>首先，Coreboot 26.12 终于为 Ampere Altra 和 Ampere Altra 处理器提供了上游支持……此时距离这些 CPU 首次出货已过去六年，而自去年被软银收购以来，Ampere Computing 在公开的 CPU 方面并无太多新动作。AmpereOne 及更新的产品仍然稀少，但至少对于那些使用这些日渐老旧的 DDR4 ARM64 服务器处理器的用户来说，Coreboot 26.12 已经提供了上游支持。</p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-45d297bce3.png" alt="‌Coreboot 26.12 发布，更新 AI 规则，新增 AMD EPYC 主板支持‌"></p>
+<p>Coreboot 26.12 还新增了对 Qualcomm “Dougie” SoC 的支持，并开始支持 Google Dougie 主板。Dougie 是 Qualcomm 面向 Chromebook 推出的一款新入门级 SoC。搭载 Qualcomm Dougie 的 Chromebook 要到 2027 年才会上市，但 Coreboot 的支持正在为这些即将推出的产品做准备。</p>
+<p>Coreboot 对 AMD EPYC Turin 的支持也得到了改进。Coreboot 26.12 包含多项 AMD EPYC Turin 改进，包括新增对更多主板的支持。在零售市场上可以买到的 ASRock Rack TURIND8UD 现在可以在 Coreboot 26.12 上运行，AMD 的单路 Purico 和双路 Titanite 参考板也可以。AMD Titanite 主板仍在 Phoronix 继续使用，它是 AMD 一款相当可靠的参考板。它还运行 OpenBMC。</p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-bbaf8d48c6.png" alt="‌Coreboot 26.12 发布，更新 AI 规则，新增 AMD EPYC 主板支持‌"></p>
+<p>Coreboot 26.12 还带来了更多安全加固、Windows 支持改进、对部分 Dell Latitude 笔记本电脑的 ACPI 支持，以及各种其他改动。它还新增了对更多 Framework Laptop 13 型号、更多 Google Chromebook、一些老旧的 Intel NUC，以及其他一些较老的主板和系统的支持：</p>
+<ul>
+<li>ADLINK Alva（Ampere Altra）</li>
+<li>AMD Purico（AMD EPYC Turin）</li>
+<li>AMD Titanite（AMD EPYC Turin，开发用）</li>
+<li>ASRock Rack TURIND8UD-2T/X550（AMD EPYC Turin）</li>
+<li>ASRock Z97 Extreme4（Intel Haswell/Broadwell）</li>
+<li>ASUS H81M-C（Intel Haswell）</li>
+<li>Dell Precision M4800（Intel Haswell）</li>
+<li>Framework Dahlia（Intel Wildcat Lake）</li>
+<li>Framework Laptop 13（第 11 代 Intel Core）</li>
+<li>Framework Laptop 13（第 12 代 Intel Core）</li>
+<li>Google Bandit（Qualcomm Dougie）</li>
+<li>Google Bianco（Intel Wildcat Lake）</li>
+<li>Google Blanc（Intel Wildcat Lake）</li>
+<li>Google C1nvs（Qualcomm Calypso）</li>
+<li>Google Coolum（Intel Wildcat Lake）</li>
+<li>Google Dougie（Qualcomm Dougie）</li>
+<li>Google Heklas（Intel Wildcat Lake）</li>
+<li>Google Libra（Intel Wildcat Lake）</li>
+<li>Google Pelion（Intel Wildcat Lake）</li>
+<li>Google Pics（Qualcomm X1P42100）</li>
+<li>Hardkernel ODROID-H5（Intel Alder Lake-N）</li>
+<li>HP EliteDesk 800 G1 SFF（Intel Haswell）</li>
+<li>HP Z230 Tower Workstation（Intel Haswell）</li>
+<li>Intel NUC D34010WYK（Intel Haswell，Core i3-4010U）</li>
+<li>Intel NUC D34010WYKH（Intel Haswell，Core i3-4010U）</li>
+<li>Intel NUC D54250WYK（Intel Haswell，Core i5-4250U）</li>
+<li>Intel NUC D54250WYKH（Intel Haswell，Core i5-4250U）</li>
+<li>Lenovo ThinkPad R61（Intel Core 2 / GM965）</li>
+<li>Lenovo ThinkPad T560（Intel Skylake-U）</li>
+<li>Lenovo ThinkPad T61 / T61p（Intel Core 2 / GM965）</li>
+<li>MSI Z87-G43（Intel Haswell）</li>
+<li>Qotom Q10821G5-S08（Intel Elkhart Lake，J6412）</li>
+<li>Star Labs StarBook Mk VIII（Intel Raptor Lake，i5-1334U）</li>
+</ul>
+<p>Coreboot 还更新了有关 AI/LLM 贡献的规则：提交信息中不再允许出现注明或提及 AI 工具、智能体、模型或供应商的 trailer 及其他行。Coreboot 此前要求添加 AI 生成标签的规定已被取消。开发者现在还可以指示 AI 智能体在逐条确认后，使用简单的 “Done” 或 “Ack” 来关闭单个 Gerrit 评审意见。</p>
+<p>有关 Coreboot 26.12 在平安夜发布的更多细节，请访问 Coreboot.org。</p>
+<p>转自&nbsp;<a href="https://www.phoronix.com/news/Coreboot-26.12-Released">Coreboot 26.12 Released With Updated AI Rules, New AMD EPYC Motherboards – Phoronix</a></p>]]>
     </itunes:summary>
     <description>
-      <![CDATA[<p><strong>一些 Ubuntu 26.10 用户反映，安装最新的 7.3 内核更新后，Firefox（以及基于 Firefox 的其他浏览器）打不开了。</strong></p>
-<p>受影响的用户表示，在安装并重启进入 <em>7.3.0-23-generic</em> 内核更新后，<em>Firefox</em>、<em>Zen Browser</em> 和 <em>LibreWolf</em> 等浏览器会在启动时崩溃；而如果启动到较早的内核版本（如 7.3.0-15-generic），三者都能正常工作。</p>
-<p>崩溃<a href="https://bugs.launchpad.net/ubuntu/+source/linux/+bug/2193793">看起来</a>是由这次内核更新引起的——在终端中尝试运行 Firefox 时，错误输出中出现了 glibc 地址解析代码的致命错误。</p>
-<p>目前尚不清楚有多少人受影响，也不知道是否只出现在特定的硬件或软件组合上。在原作者的 26.10 系统上，安装 <code>7.3.0-23-generic</code> 内核更新并重启后，Firefox 一切正常：</p>
-<img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-4a8e1e59d9.jpg" alt="Ubuntu 26.10 更新内核后 Firefox 无法启动？临时解决办法来了">
-<figcaption>原作者机器上并未触发崩溃——你中招了吗？</figcaption>
-<p>对于受影响的用户，临时解决办法要么是启动较早的内核版本（可能缺少最新安全补丁），要么是禁用 IPv6。</p>
-<p>根据用户反馈，关闭 IPv6 后 Firefox（及其他受影响的浏览器）就能在问题内核上正常打开，而重新开启 IPv6 问题就会复现——这也印证了它是一次回退（regression）。</p>
-<p>要在 Ubuntu 上全局禁用 IPv6，可打开 <em>设置 &gt; 网络</em>（或 <em>WiFi</em>），选中当前连接，进入 <em>IPv6</em> 标签页，将 <em>IPv6 方法</em> 设为<em>禁用</em>。</p>
-<p>长期全局关闭 IPv6 并不明智，但它能让你打开 Firefox。系统级 IPv6 关闭后，你还可以在 Firefox 的 <code>about:config</code> 中找到 <code>network.dns.disableIPv6</code> 设置，双击改为 <code>true</code>（问题修复后改回即可）。也可以直接编辑浏览器配置目录里的 <code>prefs.js</code>，只是稍微繁琐一些。</p>
-<p>多数网站都支持 IPv4，因此临时在 Firefox（或系统层面）禁用 IPv6 不会影响日常浏览，只有纯 IPv6 的网站或服务会无法访问。但反过来说，不禁用的话，现在连整个网络都上不去。</p>
-<p>另一个没那么极端的办法（在原因查明、修复发布之前），是换用非 Firefox 内核的浏览器：<em>Google Chrome</em>、<em>GNOME Web</em>、<em>Blanc</em> 等众多浏览器目前都没有收到受影响的报告。</p>
-<p>升级到最新内核后 Firefox 也打不开了？欢迎在评论中分享你的情况。</p>
-<p>转自&nbsp;<a href="https://www.omgubuntu.co.uk/2026/12/firefox-crash-on-launch-ubuntu">Firefox crashes on launch in Ubuntu 26.10 after kernel update</a></p>]]>
+      <![CDATA[<p>作为送给开源固件爱好者的一份美妙圣诞礼物，Coreboot 26.12 于今日发布，为这套开源系统固件代码带来了多项增强，并更新了有关 AI/LLM 使用的规则。</p>
+<p>首先，Coreboot 26.12 终于为 Ampere Altra 和 Ampere Altra 处理器提供了上游支持……此时距离这些 CPU 首次出货已过去六年，而自去年被软银收购以来，Ampere Computing 在公开的 CPU 方面并无太多新动作。AmpereOne 及更新的产品仍然稀少，但至少对于那些使用这些日渐老旧的 DDR4 ARM64 服务器处理器的用户来说，Coreboot 26.12 已经提供了上游支持。</p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-45d297bce3.png" alt="‌Coreboot 26.12 发布，更新 AI 规则，新增 AMD EPYC 主板支持‌"></p>
+<p>Coreboot 26.12 还新增了对 Qualcomm “Dougie” SoC 的支持，并开始支持 Google Dougie 主板。Dougie 是 Qualcomm 面向 Chromebook 推出的一款新入门级 SoC。搭载 Qualcomm Dougie 的 Chromebook 要到 2027 年才会上市，但 Coreboot 的支持正在为这些即将推出的产品做准备。</p>
+<p>Coreboot 对 AMD EPYC Turin 的支持也得到了改进。Coreboot 26.12 包含多项 AMD EPYC Turin 改进，包括新增对更多主板的支持。在零售市场上可以买到的 ASRock Rack TURIND8UD 现在可以在 Coreboot 26.12 上运行，AMD 的单路 Purico 和双路 Titanite 参考板也可以。AMD Titanite 主板仍在 Phoronix 继续使用，它是 AMD 一款相当可靠的参考板。它还运行 OpenBMC。</p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-bbaf8d48c6.png" alt="‌Coreboot 26.12 发布，更新 AI 规则，新增 AMD EPYC 主板支持‌"></p>
+<p>Coreboot 26.12 还带来了更多安全加固、Windows 支持改进、对部分 Dell Latitude 笔记本电脑的 ACPI 支持，以及各种其他改动。它还新增了对更多 Framework Laptop 13 型号、更多 Google Chromebook、一些老旧的 Intel NUC，以及其他一些较老的主板和系统的支持：</p>
+<ul>
+<li>ADLINK Alva（Ampere Altra）</li>
+<li>AMD Purico（AMD EPYC Turin）</li>
+<li>AMD Titanite（AMD EPYC Turin，开发用）</li>
+<li>ASRock Rack TURIND8UD-2T/X550（AMD EPYC Turin）</li>
+<li>ASRock Z97 Extreme4（Intel Haswell/Broadwell）</li>
+<li>ASUS H81M-C（Intel Haswell）</li>
+<li>Dell Precision M4800（Intel Haswell）</li>
+<li>Framework Dahlia（Intel Wildcat Lake）</li>
+<li>Framework Laptop 13（第 11 代 Intel Core）</li>
+<li>Framework Laptop 13（第 12 代 Intel Core）</li>
+<li>Google Bandit（Qualcomm Dougie）</li>
+<li>Google Bianco（Intel Wildcat Lake）</li>
+<li>Google Blanc（Intel Wildcat Lake）</li>
+<li>Google C1nvs（Qualcomm Calypso）</li>
+<li>Google Coolum（Intel Wildcat Lake）</li>
+<li>Google Dougie（Qualcomm Dougie）</li>
+<li>Google Heklas（Intel Wildcat Lake）</li>
+<li>Google Libra（Intel Wildcat Lake）</li>
+<li>Google Pelion（Intel Wildcat Lake）</li>
+<li>Google Pics（Qualcomm X1P42100）</li>
+<li>Hardkernel ODROID-H5（Intel Alder Lake-N）</li>
+<li>HP EliteDesk 800 G1 SFF（Intel Haswell）</li>
+<li>HP Z230 Tower Workstation（Intel Haswell）</li>
+<li>Intel NUC D34010WYK（Intel Haswell，Core i3-4010U）</li>
+<li>Intel NUC D34010WYKH（Intel Haswell，Core i3-4010U）</li>
+<li>Intel NUC D54250WYK（Intel Haswell，Core i5-4250U）</li>
+<li>Intel NUC D54250WYKH（Intel Haswell，Core i5-4250U）</li>
+<li>Lenovo ThinkPad R61（Intel Core 2 / GM965）</li>
+<li>Lenovo ThinkPad T560（Intel Skylake-U）</li>
+<li>Lenovo ThinkPad T61 / T61p（Intel Core 2 / GM965）</li>
+<li>MSI Z87-G43（Intel Haswell）</li>
+<li>Qotom Q10821G5-S08（Intel Elkhart Lake，J6412）</li>
+<li>Star Labs StarBook Mk VIII（Intel Raptor Lake，i5-1334U）</li>
+</ul>
+<p>Coreboot 还更新了有关 AI/LLM 贡献的规则：提交信息中不再允许出现注明或提及 AI 工具、智能体、模型或供应商的 trailer 及其他行。Coreboot 此前要求添加 AI 生成标签的规定已被取消。开发者现在还可以指示 AI 智能体在逐条确认后，使用简单的 “Done” 或 “Ack” 来关闭单个 Gerrit 评审意见。</p>
+<p>有关 Coreboot 26.12 在平安夜发布的更多细节，请访问 Coreboot.org。</p>
+<p>转自&nbsp;<a href="https://www.phoronix.com/news/Coreboot-26.12-Released">Coreboot 26.12 Released With Updated AI Rules, New AMD EPYC Motherboards – Phoronix</a></p>]]>
     </description>
-    <content:encoded><![CDATA[<p><strong>一些 Ubuntu 26.10 用户反映，安装最新的 7.3 内核更新后，Firefox（以及基于 Firefox 的其他浏览器）打不开了。</strong></p>
-<p>受影响的用户表示，在安装并重启进入 <em>7.3.0-23-generic</em> 内核更新后，<em>Firefox</em>、<em>Zen Browser</em> 和 <em>LibreWolf</em> 等浏览器会在启动时崩溃；而如果启动到较早的内核版本（如 7.3.0-15-generic），三者都能正常工作。</p>
-<p>崩溃<a href="https://bugs.launchpad.net/ubuntu/+source/linux/+bug/2193793">看起来</a>是由这次内核更新引起的——在终端中尝试运行 Firefox 时，错误输出中出现了 glibc 地址解析代码的致命错误。</p>
-<p>目前尚不清楚有多少人受影响，也不知道是否只出现在特定的硬件或软件组合上。在原作者的 26.10 系统上，安装 <code>7.3.0-23-generic</code> 内核更新并重启后，Firefox 一切正常：</p>
-<img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-4a8e1e59d9.jpg" alt="Ubuntu 26.10 更新内核后 Firefox 无法启动？临时解决办法来了">
-<figcaption>原作者机器上并未触发崩溃——你中招了吗？</figcaption>
-<p>对于受影响的用户，临时解决办法要么是启动较早的内核版本（可能缺少最新安全补丁），要么是禁用 IPv6。</p>
-<p>根据用户反馈，关闭 IPv6 后 Firefox（及其他受影响的浏览器）就能在问题内核上正常打开，而重新开启 IPv6 问题就会复现——这也印证了它是一次回退（regression）。</p>
-<p>要在 Ubuntu 上全局禁用 IPv6，可打开 <em>设置 &gt; 网络</em>（或 <em>WiFi</em>），选中当前连接，进入 <em>IPv6</em> 标签页，将 <em>IPv6 方法</em> 设为<em>禁用</em>。</p>
-<p>长期全局关闭 IPv6 并不明智，但它能让你打开 Firefox。系统级 IPv6 关闭后，你还可以在 Firefox 的 <code>about:config</code> 中找到 <code>network.dns.disableIPv6</code> 设置，双击改为 <code>true</code>（问题修复后改回即可）。也可以直接编辑浏览器配置目录里的 <code>prefs.js</code>，只是稍微繁琐一些。</p>
-<p>多数网站都支持 IPv4，因此临时在 Firefox（或系统层面）禁用 IPv6 不会影响日常浏览，只有纯 IPv6 的网站或服务会无法访问。但反过来说，不禁用的话，现在连整个网络都上不去。</p>
-<p>另一个没那么极端的办法（在原因查明、修复发布之前），是换用非 Firefox 内核的浏览器：<em>Google Chrome</em>、<em>GNOME Web</em>、<em>Blanc</em> 等众多浏览器目前都没有收到受影响的报告。</p>
-<p>升级到最新内核后 Firefox 也打不开了？欢迎在评论中分享你的情况。</p>
-<p>转自&nbsp;<a href="https://www.omgubuntu.co.uk/2026/12/firefox-crash-on-launch-ubuntu">Firefox crashes on launch in Ubuntu 26.10 after kernel update</a></p>]]></content:encoded>
+    <content:encoded><![CDATA[<p>作为送给开源固件爱好者的一份美妙圣诞礼物，Coreboot 26.12 于今日发布，为这套开源系统固件代码带来了多项增强，并更新了有关 AI/LLM 使用的规则。</p>
+<p>首先，Coreboot 26.12 终于为 Ampere Altra 和 Ampere Altra 处理器提供了上游支持……此时距离这些 CPU 首次出货已过去六年，而自去年被软银收购以来，Ampere Computing 在公开的 CPU 方面并无太多新动作。AmpereOne 及更新的产品仍然稀少，但至少对于那些使用这些日渐老旧的 DDR4 ARM64 服务器处理器的用户来说，Coreboot 26.12 已经提供了上游支持。</p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-45d297bce3.png" alt="‌Coreboot 26.12 发布，更新 AI 规则，新增 AMD EPYC 主板支持‌"></p>
+<p>Coreboot 26.12 还新增了对 Qualcomm “Dougie” SoC 的支持，并开始支持 Google Dougie 主板。Dougie 是 Qualcomm 面向 Chromebook 推出的一款新入门级 SoC。搭载 Qualcomm Dougie 的 Chromebook 要到 2027 年才会上市，但 Coreboot 的支持正在为这些即将推出的产品做准备。</p>
+<p>Coreboot 对 AMD EPYC Turin 的支持也得到了改进。Coreboot 26.12 包含多项 AMD EPYC Turin 改进，包括新增对更多主板的支持。在零售市场上可以买到的 ASRock Rack TURIND8UD 现在可以在 Coreboot 26.12 上运行，AMD 的单路 Purico 和双路 Titanite 参考板也可以。AMD Titanite 主板仍在 Phoronix 继续使用，它是 AMD 一款相当可靠的参考板。它还运行 OpenBMC。</p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-bbaf8d48c6.png" alt="‌Coreboot 26.12 发布，更新 AI 规则，新增 AMD EPYC 主板支持‌"></p>
+<p>Coreboot 26.12 还带来了更多安全加固、Windows 支持改进、对部分 Dell Latitude 笔记本电脑的 ACPI 支持，以及各种其他改动。它还新增了对更多 Framework Laptop 13 型号、更多 Google Chromebook、一些老旧的 Intel NUC，以及其他一些较老的主板和系统的支持：</p>
+<ul>
+<li>ADLINK Alva（Ampere Altra）</li>
+<li>AMD Purico（AMD EPYC Turin）</li>
+<li>AMD Titanite（AMD EPYC Turin，开发用）</li>
+<li>ASRock Rack TURIND8UD-2T/X550（AMD EPYC Turin）</li>
+<li>ASRock Z97 Extreme4（Intel Haswell/Broadwell）</li>
+<li>ASUS H81M-C（Intel Haswell）</li>
+<li>Dell Precision M4800（Intel Haswell）</li>
+<li>Framework Dahlia（Intel Wildcat Lake）</li>
+<li>Framework Laptop 13（第 11 代 Intel Core）</li>
+<li>Framework Laptop 13（第 12 代 Intel Core）</li>
+<li>Google Bandit（Qualcomm Dougie）</li>
+<li>Google Bianco（Intel Wildcat Lake）</li>
+<li>Google Blanc（Intel Wildcat Lake）</li>
+<li>Google C1nvs（Qualcomm Calypso）</li>
+<li>Google Coolum（Intel Wildcat Lake）</li>
+<li>Google Dougie（Qualcomm Dougie）</li>
+<li>Google Heklas（Intel Wildcat Lake）</li>
+<li>Google Libra（Intel Wildcat Lake）</li>
+<li>Google Pelion（Intel Wildcat Lake）</li>
+<li>Google Pics（Qualcomm X1P42100）</li>
+<li>Hardkernel ODROID-H5（Intel Alder Lake-N）</li>
+<li>HP EliteDesk 800 G1 SFF（Intel Haswell）</li>
+<li>HP Z230 Tower Workstation（Intel Haswell）</li>
+<li>Intel NUC D34010WYK（Intel Haswell，Core i3-4010U）</li>
+<li>Intel NUC D34010WYKH（Intel Haswell，Core i3-4010U）</li>
+<li>Intel NUC D54250WYK（Intel Haswell，Core i5-4250U）</li>
+<li>Intel NUC D54250WYKH（Intel Haswell，Core i5-4250U）</li>
+<li>Lenovo ThinkPad R61（Intel Core 2 / GM965）</li>
+<li>Lenovo ThinkPad T560（Intel Skylake-U）</li>
+<li>Lenovo ThinkPad T61 / T61p（Intel Core 2 / GM965）</li>
+<li>MSI Z87-G43（Intel Haswell）</li>
+<li>Qotom Q10821G5-S08（Intel Elkhart Lake，J6412）</li>
+<li>Star Labs StarBook Mk VIII（Intel Raptor Lake，i5-1334U）</li>
+</ul>
+<p>Coreboot 还更新了有关 AI/LLM 贡献的规则：提交信息中不再允许出现注明或提及 AI 工具、智能体、模型或供应商的 trailer 及其他行。Coreboot 此前要求添加 AI 生成标签的规定已被取消。开发者现在还可以指示 AI 智能体在逐条确认后，使用简单的 “Done” 或 “Ack” 来关闭单个 Gerrit 评审意见。</p>
+<p>有关 Coreboot 26.12 在平安夜发布的更多细节，请访问 Coreboot.org。</p>
+<p>转自&nbsp;<a href="https://www.phoronix.com/news/Coreboot-26.12-Released">Coreboot 26.12 Released With Updated AI Rules, New AMD EPYC Motherboards – Phoronix</a></p>]]></content:encoded>
     
-    <pubDate>Thu, 24 Dec 2026 14:20:35 +0000</pubDate>
+    <pubDate>Thu, 24 Dec 2026 23:18:10 +0000</pubDate>
   </item><item>
-    <title><![CDATA[《RuneScape》登陆 Linux：官方 Beta 启动器正式上线]]></title>
-    <link>http://www.linuxeden.com/a/170065</link>
-    <itunes:title><![CDATA[《RuneScape》登陆 Linux：官方 Beta 启动器正式上线]]></itunes:title>
+    <title><![CDATA[‌Linux 7.5 合入新的 ARM/ARM64 CRC 优化‌]]></title>
+    <link>http://www.linuxeden.com/a/170094</link>
+    <itunes:title><![CDATA[‌Linux 7.5 合入新的 ARM/ARM64 CRC 优化‌]]></itunes:title>
     <itunes:author><![CDATA[Linuxeden开源社区[RSS+]]]></itunes:author>
     <itunes:summary>
-      <![CDATA[<p>在旧版《RuneScape》（Old School RuneScape）Linux 启动器 Beta 之上，Jagex 现在也为当前的新版《RuneScape》带来了官方支持！看到越来越多厂商直接支持 Linux，实在是再好不过了。</p>
-<p>官方在新闻公告中表示：</p>
-<blockquote>
-<p>其实我们昨天就把这个启动器悄悄放了出来，作为一次软启动来观察它的稳定性。我们对目前的运行状况相当满意，所以决定今天正式上线——也要感谢所有昨天就发现它并分享使用体验的玩家，你们的反馈已经帮到了我们，并将继续影响启动器的演进方向。</p>
-<p>这次上线是我们在更好地支持 Linux 等平台漫长道路上的一座里程碑，我们将其定位为 Beta。这是启动器的最新迭代，我们会继续在它之上构建和改进，就像我们持续完善 Vulkan 全量支持的工作一样。我们的第一步是在 2026 年让 Linux 启动器跑起来；2027 年的下一步，是对 Linux 玩家反馈的问题进行分类和攻坚，比如 NVIDIA/Wayland 的问题。</p>
-</blockquote>
-<p>现在打开官方下载页面，你会看到一个 Linux 按钮，提供可在大多数发行版上运行的 AppImage。</p>
-<img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-de999d7172.jpg" alt="《RuneScape》登陆 Linux：官方 Beta 启动器正式上线">
-<figcaption>《RuneScape》Linux 官方启动器</figcaption>
-<p>在 Fedora KDE 45 上简单试用：登录和载入一切正常，但音频似乎有比较严重的爆音和奇怪的失真——不愧是 Beta！相信这类问题会随着时间解决，但对这款热门 MMORPG 来说，这已经是一个不错的开端。</p>
-<img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-985db24351.jpg" alt="《RuneScape》登陆 Linux：官方 Beta 启动器正式上线">
-<figcaption>启动器载入画面</figcaption>
-<img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-d1be7a6432.jpg" alt="《RuneScape》登陆 Linux：官方 Beta 启动器正式上线">
-<figcaption>游戏内教程画面</figcaption>
-<p>目前 Jagex 仍在打磨 Windows 端的 Vulkan API 支持，并表示就绪后也会同步到 Linux。也就是说，Linux 版最终也将获得那套更加现代的渲染系统。</p>
-<p>总体而言，对这款经典 MMORPG 的粉丝来说是个大好消息。Steam 页面显示《RuneScape》好评率 81%（27,802 条评价），Steam Deck 评级为”可玩”，通过 Proton 运行。</p>
-<p>转自&nbsp;<a href="https://www.gamingonlinux.com/2026/12/runescape-for-linux-gets-an-official-beta/">Runescape for Linux gets an official Beta</a></p>]]>
+      <![CDATA[<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-30a192f38c.png" alt="‌Linux 7.5 合入新的 ARM/ARM64 CRC 优化‌"></p>
+<p>为 Linux 7.5 合并的 CRC 更新带来了若干新的 ARM 和 ARM64 性能优化。</p>
+<p>对于 Linux 中用于 NVMe 存储的循环冗余校验（CRC）代码 crc64_nvme，新增 NEON PMULL+EOR3 实现后，在 Arm Cortex-X925 上性能提升了 20%。</p>
+<p>此外还有一项针对 ARM/ARM64 的补丁，在 NEON crc64_nvme 实现中引入四路折叠（4-way folding），在 Arm Cortex-X925 上处理 512 字节数据时性能提升约 2 倍。</p>
+<p>第三项 ARM/ARM64 改进是参照 x86 实现改进 CRC-T10DIF 中的 Barrett 约减（Barrett reduction）；上述三项改进均由 Shreesh Adiga 编写。</p>
+<p>有关这些为 Linux 7.5 合并的 CRC 改进的更多细节，可以通过这份拉取请求查看。</p>
+<p>转自&nbsp;<a href="https://www.phoronix.com/news/Linux-7.5-CRC">New ARM/ARM64 CRC Optimizations Merged For Linux 7.5 – Phoronix</a></p>]]>
     </itunes:summary>
     <description>
-      <![CDATA[<p>在旧版《RuneScape》（Old School RuneScape）Linux 启动器 Beta 之上，Jagex 现在也为当前的新版《RuneScape》带来了官方支持！看到越来越多厂商直接支持 Linux，实在是再好不过了。</p>
-<p>官方在新闻公告中表示：</p>
-<blockquote>
-<p>其实我们昨天就把这个启动器悄悄放了出来，作为一次软启动来观察它的稳定性。我们对目前的运行状况相当满意，所以决定今天正式上线——也要感谢所有昨天就发现它并分享使用体验的玩家，你们的反馈已经帮到了我们，并将继续影响启动器的演进方向。</p>
-<p>这次上线是我们在更好地支持 Linux 等平台漫长道路上的一座里程碑，我们将其定位为 Beta。这是启动器的最新迭代，我们会继续在它之上构建和改进，就像我们持续完善 Vulkan 全量支持的工作一样。我们的第一步是在 2026 年让 Linux 启动器跑起来；2027 年的下一步，是对 Linux 玩家反馈的问题进行分类和攻坚，比如 NVIDIA/Wayland 的问题。</p>
-</blockquote>
-<p>现在打开官方下载页面，你会看到一个 Linux 按钮，提供可在大多数发行版上运行的 AppImage。</p>
-<img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-de999d7172.jpg" alt="《RuneScape》登陆 Linux：官方 Beta 启动器正式上线">
-<figcaption>《RuneScape》Linux 官方启动器</figcaption>
-<p>在 Fedora KDE 45 上简单试用：登录和载入一切正常，但音频似乎有比较严重的爆音和奇怪的失真——不愧是 Beta！相信这类问题会随着时间解决，但对这款热门 MMORPG 来说，这已经是一个不错的开端。</p>
-<img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-985db24351.jpg" alt="《RuneScape》登陆 Linux：官方 Beta 启动器正式上线">
-<figcaption>启动器载入画面</figcaption>
-<img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-d1be7a6432.jpg" alt="《RuneScape》登陆 Linux：官方 Beta 启动器正式上线">
-<figcaption>游戏内教程画面</figcaption>
-<p>目前 Jagex 仍在打磨 Windows 端的 Vulkan API 支持，并表示就绪后也会同步到 Linux。也就是说，Linux 版最终也将获得那套更加现代的渲染系统。</p>
-<p>总体而言，对这款经典 MMORPG 的粉丝来说是个大好消息。Steam 页面显示《RuneScape》好评率 81%（27,802 条评价），Steam Deck 评级为”可玩”，通过 Proton 运行。</p>
-<p>转自&nbsp;<a href="https://www.gamingonlinux.com/2026/12/runescape-for-linux-gets-an-official-beta/">Runescape for Linux gets an official Beta</a></p>]]>
+      <![CDATA[<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-30a192f38c.png" alt="‌Linux 7.5 合入新的 ARM/ARM64 CRC 优化‌"></p>
+<p>为 Linux 7.5 合并的 CRC 更新带来了若干新的 ARM 和 ARM64 性能优化。</p>
+<p>对于 Linux 中用于 NVMe 存储的循环冗余校验（CRC）代码 crc64_nvme，新增 NEON PMULL+EOR3 实现后，在 Arm Cortex-X925 上性能提升了 20%。</p>
+<p>此外还有一项针对 ARM/ARM64 的补丁，在 NEON crc64_nvme 实现中引入四路折叠（4-way folding），在 Arm Cortex-X925 上处理 512 字节数据时性能提升约 2 倍。</p>
+<p>第三项 ARM/ARM64 改进是参照 x86 实现改进 CRC-T10DIF 中的 Barrett 约减（Barrett reduction）；上述三项改进均由 Shreesh Adiga 编写。</p>
+<p>有关这些为 Linux 7.5 合并的 CRC 改进的更多细节，可以通过这份拉取请求查看。</p>
+<p>转自&nbsp;<a href="https://www.phoronix.com/news/Linux-7.5-CRC">New ARM/ARM64 CRC Optimizations Merged For Linux 7.5 – Phoronix</a></p>]]>
     </description>
-    <content:encoded><![CDATA[<p>在旧版《RuneScape》（Old School RuneScape）Linux 启动器 Beta 之上，Jagex 现在也为当前的新版《RuneScape》带来了官方支持！看到越来越多厂商直接支持 Linux，实在是再好不过了。</p>
-<p>官方在新闻公告中表示：</p>
-<blockquote>
-<p>其实我们昨天就把这个启动器悄悄放了出来，作为一次软启动来观察它的稳定性。我们对目前的运行状况相当满意，所以决定今天正式上线——也要感谢所有昨天就发现它并分享使用体验的玩家，你们的反馈已经帮到了我们，并将继续影响启动器的演进方向。</p>
-<p>这次上线是我们在更好地支持 Linux 等平台漫长道路上的一座里程碑，我们将其定位为 Beta。这是启动器的最新迭代，我们会继续在它之上构建和改进，就像我们持续完善 Vulkan 全量支持的工作一样。我们的第一步是在 2026 年让 Linux 启动器跑起来；2027 年的下一步，是对 Linux 玩家反馈的问题进行分类和攻坚，比如 NVIDIA/Wayland 的问题。</p>
-</blockquote>
-<p>现在打开官方下载页面，你会看到一个 Linux 按钮，提供可在大多数发行版上运行的 AppImage。</p>
-<img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-de999d7172.jpg" alt="《RuneScape》登陆 Linux：官方 Beta 启动器正式上线">
-<figcaption>《RuneScape》Linux 官方启动器</figcaption>
-<p>在 Fedora KDE 45 上简单试用：登录和载入一切正常，但音频似乎有比较严重的爆音和奇怪的失真——不愧是 Beta！相信这类问题会随着时间解决，但对这款热门 MMORPG 来说，这已经是一个不错的开端。</p>
-<img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-985db24351.jpg" alt="《RuneScape》登陆 Linux：官方 Beta 启动器正式上线">
-<figcaption>启动器载入画面</figcaption>
-<img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-d1be7a6432.jpg" alt="《RuneScape》登陆 Linux：官方 Beta 启动器正式上线">
-<figcaption>游戏内教程画面</figcaption>
-<p>目前 Jagex 仍在打磨 Windows 端的 Vulkan API 支持，并表示就绪后也会同步到 Linux。也就是说，Linux 版最终也将获得那套更加现代的渲染系统。</p>
-<p>总体而言，对这款经典 MMORPG 的粉丝来说是个大好消息。Steam 页面显示《RuneScape》好评率 81%（27,802 条评价），Steam Deck 评级为”可玩”，通过 Proton 运行。</p>
-<p>转自&nbsp;<a href="https://www.gamingonlinux.com/2026/12/runescape-for-linux-gets-an-official-beta/">Runescape for Linux gets an official Beta</a></p>]]></content:encoded>
+    <content:encoded><![CDATA[<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-30a192f38c.png" alt="‌Linux 7.5 合入新的 ARM/ARM64 CRC 优化‌"></p>
+<p>为 Linux 7.5 合并的 CRC 更新带来了若干新的 ARM 和 ARM64 性能优化。</p>
+<p>对于 Linux 中用于 NVMe 存储的循环冗余校验（CRC）代码 crc64_nvme，新增 NEON PMULL+EOR3 实现后，在 Arm Cortex-X925 上性能提升了 20%。</p>
+<p>此外还有一项针对 ARM/ARM64 的补丁，在 NEON crc64_nvme 实现中引入四路折叠（4-way folding），在 Arm Cortex-X925 上处理 512 字节数据时性能提升约 2 倍。</p>
+<p>第三项 ARM/ARM64 改进是参照 x86 实现改进 CRC-T10DIF 中的 Barrett 约减（Barrett reduction）；上述三项改进均由 Shreesh Adiga 编写。</p>
+<p>有关这些为 Linux 7.5 合并的 CRC 改进的更多细节，可以通过这份拉取请求查看。</p>
+<p>转自&nbsp;<a href="https://www.phoronix.com/news/Linux-7.5-CRC">New ARM/ARM64 CRC Optimizations Merged For Linux 7.5 – Phoronix</a></p>]]></content:encoded>
     
-    <pubDate>Thu, 24 Dec 2026 14:17:51 +0000</pubDate>
+    <pubDate>Thu, 24 Dec 2026 23:13:57 +0000</pubDate>
   </item><item>
-    <title><![CDATA[SteamOS 3.9.10 稳定版与 3.10.3 Beta 发布，带来多项重大升级]]></title>
-    <link>http://www.linuxeden.com/a/170063</link>
-    <itunes:title><![CDATA[SteamOS 3.9.10 稳定版与 3.10.3 Beta 发布，带来多项重大升级]]></itunes:title>
+    <title><![CDATA[Arch Linux 将在下一版 GCC 发布时移除 gcc-libs]]></title>
+    <link>http://www.linuxeden.com/a/170091</link>
+    <itunes:title><![CDATA[Arch Linux 将在下一版 GCC 发布时移除 gcc-libs]]></itunes:title>
     <itunes:author><![CDATA[Linuxeden开源社区[RSS+]]]></itunes:author>
     <itunes:summary>
-      <![CDATA[<p>Valve 刚刚将 SteamOS 3.9.10 作为稳定版更新发布，同时还带来了 SteamOS 3.10.3 Beta 供进一步测试。看来假期又有得折腾了——SteamOS 3.10 这个版本又是相当有分量的一次。</p>
-<p>两个更新的全部内容如下。</p>
-<p><strong>SteamOS 3.9.10（稳定版）</strong></p>
-<ul>
-<li>修复多种场景下不必要的”充电器功率不足”警告，尤其是设置了充电上限或适配器功率刚好够用的情况。</li>
-<li>修复 3.9.8 中导致部分 Victrix Xbox 手柄出问题的回退。</li>
-<li>安全性与稳定性更新。</li>
-</ul>
-<p><strong>SteamOS 3.10.3（Beta，可在 设置 &gt; 系统 &gt; 系统更新通道 中加入）</strong></p>
-<p><em>常规：</em></p>
-<ul>
-<li>更新 Arch Linux 基础系统。</li>
-<li>改进 Steam Frame 的无线区域检测、吞吐量与延迟。</li>
-<li>改进部分网络从挂起恢复时的 WiFi 连接速度。</li>
-<li>改进开启 IOMMU 的 AMD APU 设备（包括 Legion Go 2）上的 GPU 性能。</li>
-<li>新增 MSI Claw A8 内置麦克风支持。</li>
-<li>修复部分游戏（如《我的世界》）中移动镜头时的画面破损。</li>
-<li>修复部分游戏（如《七日世界》的 EULA 弹窗）中弹窗无法显示的问题。</li>
-<li>修复某些缩放模式下出现的 1 像素边缘瑕疵。</li>
-<li>修复通过远程同乐（Remote Play）串流到其他设备时性能悬浮层不可见的问题。</li>
-<li>改进对 EDID 损坏的部分外接显示器的支持与色彩准确度。</li>
-<li>修复显示器不提供 EDID 的掌机上刷新率调节缺失的问题。</li>
-<li>修复华硕 ROG Xbox Ally X20 上的音频输出。</li>
-<li>修复部分设备开机动画前出现的一帧黑屏。</li>
-<li>修复外接显示器以 240Hz 或更高刷新率运行时被限制在略低于目标刷新率的问题。</li>
-<li>修复多种场景下不必要的”充电器功率不足”警告（同 3.9.10）。</li>
-<li>修复在桌面模式与游戏模式之间切换时蓝牙音频断开的问题。</li>
-<li>更新古巴及加拿大西北地区、马尼托巴的时区数据。</li>
-<li>修复 Steam Machine 上部分配置关机时间过长的问题。</li>
-<li>大量安全性与稳定性改进。</li>
-</ul>
-<p><em>游戏模式：</em></p>
-<ul>
-<li>新增华硕 ROG Xbox Ally X20 的 HDR 与亮度调节支持。</li>
-<li>改进对第三方覆盖层（如新版 Discord 覆盖层）的支持。</li>
-<li>改进 VRR 下使用帧率限制器的帧时序表现。</li>
-<li>减少 VRR 开启时浏览 Steam 界面或闲置状态下的画面闪烁。</li>
-<li>改进 VRR 下的光标移动：光标帧率现可在 30FPS 以上跟随游戏帧率，不再把屏幕刷新率顶到最大值。</li>
-<li>修复分辨率列表中错误出现的 4096×2160 模式。</li>
-<li>修复部分应用（包括 Firefox）无法正常铺满屏幕的问题。</li>
-<li>修复 VRR 生效时光标可能卡顿或冻结的情况。</li>
-<li>修复缩放导致部分 HDR 游戏（如《控制》）过曝的问题。</li>
-<li>修复部分游戏（如《UBOAT》《灰色的果实》）在游戏模式下画面闪烁、显示过期帧的问题。</li>
-</ul>
-<p><em>桌面模式：</em></p>
-<ul>
-<li>桌面模式从 Plasma 6.7.3 更新到 Plasma 6.8.2（详见 KDE 官方公告）。</li>
-<li>改进按键说话类全局快捷键的处理。</li>
-<li>快捷键现在可以是单独的修饰键（如 Ctrl、Alt）。</li>
-<li>修复按下其他按键时快捷键提前释放的问题。</li>
-<li>修复所选 KDE 键盘布局不含某些字符时，Steam 屏幕键盘无法向部分应用输入这些字符的问题。</li>
-<li>修复系统托盘蓝牙组件不显示部分设备（含 DualShock 4 与 DualSense 手柄）电量的问题。</li>
-<li>修复触屏快速点按面板时桌面模式提示卡住的问题。</li>
-<li>修复切换到桌面模式时可能出现的崩溃。</li>
-</ul>
-<p><em>音频：</em></p>
-<ul>
-<li>修复单声道音频开关偶尔导致所有音频输出失效、需重启 Steam 的问题。</li>
-<li>改进 Steam Machine 与部分 HDMI ARC/eARC 设备的兼容性。</li>
-</ul>
-<p><em>Steam Deck 底座固件：</em></p>
-<ul>
-<li>改进底座未接外接供电时 DisplayPort 输出的稳定性。</li>
-</ul>
-<p><em>AMD 显卡：</em></p>
-<ul>
-<li>新增 HDMI 2.1 VRR、FRL 和 ALLM 支持。</li>
-</ul>
-<p><em>NVIDIA 显卡：</em></p>
-<ul>
-<li>常规稳定性与性能改进。</li>
-<li>新增 Turing 及更新架构上的网格着色器（Mesh Shaders）支持。</li>
-<li>修复《古墓丽影：暗影》和《掠夺者 2》（The Surge 2）中的画面破损。</li>
-</ul>
-<p><em>开发者相关：</em></p>
-<ul>
-<li>手动启用或配合实验性 dirlock 加密时，登录界面现在使用 Wayland。</li>
-<li>修复部分配置下的旋转与输入问题。</li>
-<li>Linux 内核变基到 Linux 7.3。</li>
-<li>改进实验性的主目录加密（dirlock）。</li>
-<li>移除 ntfs-3g 驱动，改用更新的内核原生 NTFS 支持。</li>
-<li>RenderDoc 更新到 1.47。</li>
-<li>新增 VK_EXT_present_timing 扩展支持。</li>
-<li>包含安全公告修复（可能不完全，不含内核 CVE）：CVE-2026-85091、CVE-2026-120749、CVE-2026-128886、CVE-2026-128987、CVE-2026-133842、CVE-2026-133845、CVE-2026-143951、CVE-2026-143952。</li>
-</ul>
-<p>转自&nbsp;<a href="https://www.gamingonlinux.com/2026/12/steamos-3-9-10-and-steamos-3-10-3-beta-released-with-major-upgrades/">SteamOS 3.9.10 and SteamOS 3.10.3 Beta released with major upgrades</a></p>]]>
+      <![CDATA[<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-ca14b4f633.png" alt="Arch Linux 将在下一版 GCC 发布时移除 gcc-libs"></p>
+<p>Arch Linux 将在下一个 GCC 版本发布时移除沿用已久的 gcc-libs 软件包，此前其官方仓库已完成了向独立 GCC 运行时库软件包的迁移。</p>
+<p>此前，gcc-libs 将 GNU 编译器集合（GCC）中的多个运行时库打包在同一个软件包中。因此，比如安装一个只需要 C++ 标准库（libstdc++）的应用程序时，也会一并拉入 Fortran、Objective-C、OpenMP 的运行时库以及各种该应用可能永远不会用到的清理器（sanitizer）库。</p>
+<p>将这些库拆分为独立软件包后，维护者可以精确指定其软件所需的库。虽然在普通桌面上节省的磁盘空间可能微不足道，但这一改动对于保持容器和虚拟机镜像小巧尤其有用。</p>
+<p>取代 gcc-libs 的 11 个软件包分别是 libasan、libatomic、libgfortran、libgcc、libgomp、liblsan、libobjc、libquadmath、libstdc++、libtsan 和 libubsan。</p>
+<p>Arch Linux 暂时保留了 gcc-libs 以简化过渡。随着官方仓库的迁移完成，现在的注意力转向了 Arch 用户仓库（AUR）中的软件包。</p>
+<p>在一则简短公告中，Arch Linux 开发者 Frederik Schwan 请用户运行&nbsp;<code>pacman -Qi gcc-libs</code>&nbsp;命令，检查是否有已安装的软件包仍然依赖 gcc-libs。</p>
+<p>请查看输出中的 “Required By” 字段。如果列出了任何 AUR 软件包，用户被敦促通知相应的维护者，并向他们指出官方公告，以便他们能在 gcc-libs 被移除之前更新依赖关系。</p>
+<p>对于仅使用 Arch 官方仓库软件包的用户来说，这一过渡应当是无缝的。</p>
+<p>转自&nbsp;<a href="https://linuxiac.com/arch-linux-to-drop-gcc-libs-with-the-next-gcc-release/">Arch Linux to Drop gcc-libs With the Next GCC Release</a></p>]]>
     </itunes:summary>
     <description>
-      <![CDATA[<p>Valve 刚刚将 SteamOS 3.9.10 作为稳定版更新发布，同时还带来了 SteamOS 3.10.3 Beta 供进一步测试。看来假期又有得折腾了——SteamOS 3.10 这个版本又是相当有分量的一次。</p>
-<p>两个更新的全部内容如下。</p>
-<p><strong>SteamOS 3.9.10（稳定版）</strong></p>
-<ul>
-<li>修复多种场景下不必要的”充电器功率不足”警告，尤其是设置了充电上限或适配器功率刚好够用的情况。</li>
-<li>修复 3.9.8 中导致部分 Victrix Xbox 手柄出问题的回退。</li>
-<li>安全性与稳定性更新。</li>
-</ul>
-<p><strong>SteamOS 3.10.3（Beta，可在 设置 &gt; 系统 &gt; 系统更新通道 中加入）</strong></p>
-<p><em>常规：</em></p>
-<ul>
-<li>更新 Arch Linux 基础系统。</li>
-<li>改进 Steam Frame 的无线区域检测、吞吐量与延迟。</li>
-<li>改进部分网络从挂起恢复时的 WiFi 连接速度。</li>
-<li>改进开启 IOMMU 的 AMD APU 设备（包括 Legion Go 2）上的 GPU 性能。</li>
-<li>新增 MSI Claw A8 内置麦克风支持。</li>
-<li>修复部分游戏（如《我的世界》）中移动镜头时的画面破损。</li>
-<li>修复部分游戏（如《七日世界》的 EULA 弹窗）中弹窗无法显示的问题。</li>
-<li>修复某些缩放模式下出现的 1 像素边缘瑕疵。</li>
-<li>修复通过远程同乐（Remote Play）串流到其他设备时性能悬浮层不可见的问题。</li>
-<li>改进对 EDID 损坏的部分外接显示器的支持与色彩准确度。</li>
-<li>修复显示器不提供 EDID 的掌机上刷新率调节缺失的问题。</li>
-<li>修复华硕 ROG Xbox Ally X20 上的音频输出。</li>
-<li>修复部分设备开机动画前出现的一帧黑屏。</li>
-<li>修复外接显示器以 240Hz 或更高刷新率运行时被限制在略低于目标刷新率的问题。</li>
-<li>修复多种场景下不必要的”充电器功率不足”警告（同 3.9.10）。</li>
-<li>修复在桌面模式与游戏模式之间切换时蓝牙音频断开的问题。</li>
-<li>更新古巴及加拿大西北地区、马尼托巴的时区数据。</li>
-<li>修复 Steam Machine 上部分配置关机时间过长的问题。</li>
-<li>大量安全性与稳定性改进。</li>
-</ul>
-<p><em>游戏模式：</em></p>
-<ul>
-<li>新增华硕 ROG Xbox Ally X20 的 HDR 与亮度调节支持。</li>
-<li>改进对第三方覆盖层（如新版 Discord 覆盖层）的支持。</li>
-<li>改进 VRR 下使用帧率限制器的帧时序表现。</li>
-<li>减少 VRR 开启时浏览 Steam 界面或闲置状态下的画面闪烁。</li>
-<li>改进 VRR 下的光标移动：光标帧率现可在 30FPS 以上跟随游戏帧率，不再把屏幕刷新率顶到最大值。</li>
-<li>修复分辨率列表中错误出现的 4096×2160 模式。</li>
-<li>修复部分应用（包括 Firefox）无法正常铺满屏幕的问题。</li>
-<li>修复 VRR 生效时光标可能卡顿或冻结的情况。</li>
-<li>修复缩放导致部分 HDR 游戏（如《控制》）过曝的问题。</li>
-<li>修复部分游戏（如《UBOAT》《灰色的果实》）在游戏模式下画面闪烁、显示过期帧的问题。</li>
-</ul>
-<p><em>桌面模式：</em></p>
-<ul>
-<li>桌面模式从 Plasma 6.7.3 更新到 Plasma 6.8.2（详见 KDE 官方公告）。</li>
-<li>改进按键说话类全局快捷键的处理。</li>
-<li>快捷键现在可以是单独的修饰键（如 Ctrl、Alt）。</li>
-<li>修复按下其他按键时快捷键提前释放的问题。</li>
-<li>修复所选 KDE 键盘布局不含某些字符时，Steam 屏幕键盘无法向部分应用输入这些字符的问题。</li>
-<li>修复系统托盘蓝牙组件不显示部分设备（含 DualShock 4 与 DualSense 手柄）电量的问题。</li>
-<li>修复触屏快速点按面板时桌面模式提示卡住的问题。</li>
-<li>修复切换到桌面模式时可能出现的崩溃。</li>
-</ul>
-<p><em>音频：</em></p>
-<ul>
-<li>修复单声道音频开关偶尔导致所有音频输出失效、需重启 Steam 的问题。</li>
-<li>改进 Steam Machine 与部分 HDMI ARC/eARC 设备的兼容性。</li>
-</ul>
-<p><em>Steam Deck 底座固件：</em></p>
-<ul>
-<li>改进底座未接外接供电时 DisplayPort 输出的稳定性。</li>
-</ul>
-<p><em>AMD 显卡：</em></p>
-<ul>
-<li>新增 HDMI 2.1 VRR、FRL 和 ALLM 支持。</li>
-</ul>
-<p><em>NVIDIA 显卡：</em></p>
-<ul>
-<li>常规稳定性与性能改进。</li>
-<li>新增 Turing 及更新架构上的网格着色器（Mesh Shaders）支持。</li>
-<li>修复《古墓丽影：暗影》和《掠夺者 2》（The Surge 2）中的画面破损。</li>
-</ul>
-<p><em>开发者相关：</em></p>
-<ul>
-<li>手动启用或配合实验性 dirlock 加密时，登录界面现在使用 Wayland。</li>
-<li>修复部分配置下的旋转与输入问题。</li>
-<li>Linux 内核变基到 Linux 7.3。</li>
-<li>改进实验性的主目录加密（dirlock）。</li>
-<li>移除 ntfs-3g 驱动，改用更新的内核原生 NTFS 支持。</li>
-<li>RenderDoc 更新到 1.47。</li>
-<li>新增 VK_EXT_present_timing 扩展支持。</li>
-<li>包含安全公告修复（可能不完全，不含内核 CVE）：CVE-2026-85091、CVE-2026-120749、CVE-2026-128886、CVE-2026-128987、CVE-2026-133842、CVE-2026-133845、CVE-2026-143951、CVE-2026-143952。</li>
-</ul>
-<p>转自&nbsp;<a href="https://www.gamingonlinux.com/2026/12/steamos-3-9-10-and-steamos-3-10-3-beta-released-with-major-upgrades/">SteamOS 3.9.10 and SteamOS 3.10.3 Beta released with major upgrades</a></p>]]>
+      <![CDATA[<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-ca14b4f633.png" alt="Arch Linux 将在下一版 GCC 发布时移除 gcc-libs"></p>
+<p>Arch Linux 将在下一个 GCC 版本发布时移除沿用已久的 gcc-libs 软件包，此前其官方仓库已完成了向独立 GCC 运行时库软件包的迁移。</p>
+<p>此前，gcc-libs 将 GNU 编译器集合（GCC）中的多个运行时库打包在同一个软件包中。因此，比如安装一个只需要 C++ 标准库（libstdc++）的应用程序时，也会一并拉入 Fortran、Objective-C、OpenMP 的运行时库以及各种该应用可能永远不会用到的清理器（sanitizer）库。</p>
+<p>将这些库拆分为独立软件包后，维护者可以精确指定其软件所需的库。虽然在普通桌面上节省的磁盘空间可能微不足道，但这一改动对于保持容器和虚拟机镜像小巧尤其有用。</p>
+<p>取代 gcc-libs 的 11 个软件包分别是 libasan、libatomic、libgfortran、libgcc、libgomp、liblsan、libobjc、libquadmath、libstdc++、libtsan 和 libubsan。</p>
+<p>Arch Linux 暂时保留了 gcc-libs 以简化过渡。随着官方仓库的迁移完成，现在的注意力转向了 Arch 用户仓库（AUR）中的软件包。</p>
+<p>在一则简短公告中，Arch Linux 开发者 Frederik Schwan 请用户运行&nbsp;<code>pacman -Qi gcc-libs</code>&nbsp;命令，检查是否有已安装的软件包仍然依赖 gcc-libs。</p>
+<p>请查看输出中的 “Required By” 字段。如果列出了任何 AUR 软件包，用户被敦促通知相应的维护者，并向他们指出官方公告，以便他们能在 gcc-libs 被移除之前更新依赖关系。</p>
+<p>对于仅使用 Arch 官方仓库软件包的用户来说，这一过渡应当是无缝的。</p>
+<p>转自&nbsp;<a href="https://linuxiac.com/arch-linux-to-drop-gcc-libs-with-the-next-gcc-release/">Arch Linux to Drop gcc-libs With the Next GCC Release</a></p>]]>
     </description>
-    <content:encoded><![CDATA[<p>Valve 刚刚将 SteamOS 3.9.10 作为稳定版更新发布，同时还带来了 SteamOS 3.10.3 Beta 供进一步测试。看来假期又有得折腾了——SteamOS 3.10 这个版本又是相当有分量的一次。</p>
-<p>两个更新的全部内容如下。</p>
-<p><strong>SteamOS 3.9.10（稳定版）</strong></p>
-<ul>
-<li>修复多种场景下不必要的”充电器功率不足”警告，尤其是设置了充电上限或适配器功率刚好够用的情况。</li>
-<li>修复 3.9.8 中导致部分 Victrix Xbox 手柄出问题的回退。</li>
-<li>安全性与稳定性更新。</li>
-</ul>
-<p><strong>SteamOS 3.10.3（Beta，可在 设置 &gt; 系统 &gt; 系统更新通道 中加入）</strong></p>
-<p><em>常规：</em></p>
-<ul>
-<li>更新 Arch Linux 基础系统。</li>
-<li>改进 Steam Frame 的无线区域检测、吞吐量与延迟。</li>
-<li>改进部分网络从挂起恢复时的 WiFi 连接速度。</li>
-<li>改进开启 IOMMU 的 AMD APU 设备（包括 Legion Go 2）上的 GPU 性能。</li>
-<li>新增 MSI Claw A8 内置麦克风支持。</li>
-<li>修复部分游戏（如《我的世界》）中移动镜头时的画面破损。</li>
-<li>修复部分游戏（如《七日世界》的 EULA 弹窗）中弹窗无法显示的问题。</li>
-<li>修复某些缩放模式下出现的 1 像素边缘瑕疵。</li>
-<li>修复通过远程同乐（Remote Play）串流到其他设备时性能悬浮层不可见的问题。</li>
-<li>改进对 EDID 损坏的部分外接显示器的支持与色彩准确度。</li>
-<li>修复显示器不提供 EDID 的掌机上刷新率调节缺失的问题。</li>
-<li>修复华硕 ROG Xbox Ally X20 上的音频输出。</li>
-<li>修复部分设备开机动画前出现的一帧黑屏。</li>
-<li>修复外接显示器以 240Hz 或更高刷新率运行时被限制在略低于目标刷新率的问题。</li>
-<li>修复多种场景下不必要的”充电器功率不足”警告（同 3.9.10）。</li>
-<li>修复在桌面模式与游戏模式之间切换时蓝牙音频断开的问题。</li>
-<li>更新古巴及加拿大西北地区、马尼托巴的时区数据。</li>
-<li>修复 Steam Machine 上部分配置关机时间过长的问题。</li>
-<li>大量安全性与稳定性改进。</li>
-</ul>
-<p><em>游戏模式：</em></p>
-<ul>
-<li>新增华硕 ROG Xbox Ally X20 的 HDR 与亮度调节支持。</li>
-<li>改进对第三方覆盖层（如新版 Discord 覆盖层）的支持。</li>
-<li>改进 VRR 下使用帧率限制器的帧时序表现。</li>
-<li>减少 VRR 开启时浏览 Steam 界面或闲置状态下的画面闪烁。</li>
-<li>改进 VRR 下的光标移动：光标帧率现可在 30FPS 以上跟随游戏帧率，不再把屏幕刷新率顶到最大值。</li>
-<li>修复分辨率列表中错误出现的 4096×2160 模式。</li>
-<li>修复部分应用（包括 Firefox）无法正常铺满屏幕的问题。</li>
-<li>修复 VRR 生效时光标可能卡顿或冻结的情况。</li>
-<li>修复缩放导致部分 HDR 游戏（如《控制》）过曝的问题。</li>
-<li>修复部分游戏（如《UBOAT》《灰色的果实》）在游戏模式下画面闪烁、显示过期帧的问题。</li>
-</ul>
-<p><em>桌面模式：</em></p>
-<ul>
-<li>桌面模式从 Plasma 6.7.3 更新到 Plasma 6.8.2（详见 KDE 官方公告）。</li>
-<li>改进按键说话类全局快捷键的处理。</li>
-<li>快捷键现在可以是单独的修饰键（如 Ctrl、Alt）。</li>
-<li>修复按下其他按键时快捷键提前释放的问题。</li>
-<li>修复所选 KDE 键盘布局不含某些字符时，Steam 屏幕键盘无法向部分应用输入这些字符的问题。</li>
-<li>修复系统托盘蓝牙组件不显示部分设备（含 DualShock 4 与 DualSense 手柄）电量的问题。</li>
-<li>修复触屏快速点按面板时桌面模式提示卡住的问题。</li>
-<li>修复切换到桌面模式时可能出现的崩溃。</li>
-</ul>
-<p><em>音频：</em></p>
-<ul>
-<li>修复单声道音频开关偶尔导致所有音频输出失效、需重启 Steam 的问题。</li>
-<li>改进 Steam Machine 与部分 HDMI ARC/eARC 设备的兼容性。</li>
-</ul>
-<p><em>Steam Deck 底座固件：</em></p>
-<ul>
-<li>改进底座未接外接供电时 DisplayPort 输出的稳定性。</li>
-</ul>
-<p><em>AMD 显卡：</em></p>
-<ul>
-<li>新增 HDMI 2.1 VRR、FRL 和 ALLM 支持。</li>
-</ul>
-<p><em>NVIDIA 显卡：</em></p>
-<ul>
-<li>常规稳定性与性能改进。</li>
-<li>新增 Turing 及更新架构上的网格着色器（Mesh Shaders）支持。</li>
-<li>修复《古墓丽影：暗影》和《掠夺者 2》（The Surge 2）中的画面破损。</li>
-</ul>
-<p><em>开发者相关：</em></p>
-<ul>
-<li>手动启用或配合实验性 dirlock 加密时，登录界面现在使用 Wayland。</li>
-<li>修复部分配置下的旋转与输入问题。</li>
-<li>Linux 内核变基到 Linux 7.3。</li>
-<li>改进实验性的主目录加密（dirlock）。</li>
-<li>移除 ntfs-3g 驱动，改用更新的内核原生 NTFS 支持。</li>
-<li>RenderDoc 更新到 1.47。</li>
-<li>新增 VK_EXT_present_timing 扩展支持。</li>
-<li>包含安全公告修复（可能不完全，不含内核 CVE）：CVE-2026-85091、CVE-2026-120749、CVE-2026-128886、CVE-2026-128987、CVE-2026-133842、CVE-2026-133845、CVE-2026-143951、CVE-2026-143952。</li>
-</ul>
-<p>转自&nbsp;<a href="https://www.gamingonlinux.com/2026/12/steamos-3-9-10-and-steamos-3-10-3-beta-released-with-major-upgrades/">SteamOS 3.9.10 and SteamOS 3.10.3 Beta released with major upgrades</a></p>]]></content:encoded>
+    <content:encoded><![CDATA[<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-ca14b4f633.png" alt="Arch Linux 将在下一版 GCC 发布时移除 gcc-libs"></p>
+<p>Arch Linux 将在下一个 GCC 版本发布时移除沿用已久的 gcc-libs 软件包，此前其官方仓库已完成了向独立 GCC 运行时库软件包的迁移。</p>
+<p>此前，gcc-libs 将 GNU 编译器集合（GCC）中的多个运行时库打包在同一个软件包中。因此，比如安装一个只需要 C++ 标准库（libstdc++）的应用程序时，也会一并拉入 Fortran、Objective-C、OpenMP 的运行时库以及各种该应用可能永远不会用到的清理器（sanitizer）库。</p>
+<p>将这些库拆分为独立软件包后，维护者可以精确指定其软件所需的库。虽然在普通桌面上节省的磁盘空间可能微不足道，但这一改动对于保持容器和虚拟机镜像小巧尤其有用。</p>
+<p>取代 gcc-libs 的 11 个软件包分别是 libasan、libatomic、libgfortran、libgcc、libgomp、liblsan、libobjc、libquadmath、libstdc++、libtsan 和 libubsan。</p>
+<p>Arch Linux 暂时保留了 gcc-libs 以简化过渡。随着官方仓库的迁移完成，现在的注意力转向了 Arch 用户仓库（AUR）中的软件包。</p>
+<p>在一则简短公告中，Arch Linux 开发者 Frederik Schwan 请用户运行&nbsp;<code>pacman -Qi gcc-libs</code>&nbsp;命令，检查是否有已安装的软件包仍然依赖 gcc-libs。</p>
+<p>请查看输出中的 “Required By” 字段。如果列出了任何 AUR 软件包，用户被敦促通知相应的维护者，并向他们指出官方公告，以便他们能在 gcc-libs 被移除之前更新依赖关系。</p>
+<p>对于仅使用 Arch 官方仓库软件包的用户来说，这一过渡应当是无缝的。</p>
+<p>转自&nbsp;<a href="https://linuxiac.com/arch-linux-to-drop-gcc-libs-with-the-next-gcc-release/">Arch Linux to Drop gcc-libs With the Next GCC Release</a></p>]]></content:encoded>
     
-    <pubDate>Thu, 24 Dec 2026 14:15:23 +0000</pubDate>
+    <pubDate>Thu, 24 Dec 2026 23:05:54 +0000</pubDate>
   </item><item>
-    <title><![CDATA[Linux 7.4 正式发布：AMD 显卡默认启用 HDMI 2.1，带来大量游戏掌机改进]]></title>
-    <link>http://www.linuxeden.com/a/170061</link>
-    <itunes:title><![CDATA[Linux 7.4 正式发布：AMD 显卡默认启用 HDMI 2.1，带来大量游戏掌机改进]]></itunes:title>
+    <title><![CDATA[‌Rust 1.101 发布，带来按函数粒度的优化控制‌]]></title>
+    <link>http://www.linuxeden.com/a/170088</link>
+    <itunes:title><![CDATA[‌Rust 1.101 发布，带来按函数粒度的优化控制‌]]></itunes:title>
     <itunes:author><![CDATA[Linuxeden开源社区[RSS+]]]></itunes:author>
     <itunes:summary>
-      <![CDATA[<p>Linux 内核 7.4 现已正式发布，随之而来的还有数千项改进，其中不少是 Linux 玩家喜闻乐见的内容。</p>
-<p>Linus Torvalds 在<a href="https://lore.kernel.org/lkml/CAHk-=wjv+K2fdecBN=0Sv4dVO2ycdBzM=dHT96_zQk9w7rkzhg@mail.gmail.com/">发布公告</a>中写道：</p>
-<blockquote>
-<p>好家伙，用一个相当大的收官周为一个大型版本画上句号（毫不意外，linux-next 显示下一个版本也会很大）。</p>
-<p>但没什么特别吓人的东西，只是”一如既往地更多”而已，所以没有理由推迟 7.4 的发布。</p>
-<p>最后一周的提交以驱动程序为主（照例是网络和 GPU），外加一批迟到的 KVM 修复（及相关自测试），其他地方也有各种零散的改动。</p>
-<p>完整 shortlog 附在文末（显然只是最后一周的，不是整个 7.4 的）。</p>
-<p>虽然这意味着合并窗口明天就会开启，但我很高兴地看到，很多人确实按要求早早提交了大量 pull request。我的邮箱里已经积压了大约一百个 pull request，不过我会随机乱序合并。大家都该休几周假，我自己的节奏也会是”穿插在各种假期事务之间”。走着瞧吧。</p>
-</blockquote>
-<p>老规矩提醒一下：和其他开源项目不同，内核新版本发布时你不会得到官方团队精心整理的亮点汇总——这主要是因为内核规模大得离谱，我们都只能自己从一堆合并请求里淘金。下面是其中一小部分有意思的内容：</p>
-<p><strong>Linux 7.4 关键变化——游戏向亮点：</strong></p>
-<ul>
-<li>AMD 显卡终于默认启用 HDMI 2.1，在兼容显示器上可实现 4K@120Hz 等规格，同时支持 HDMI VRR、FreeSync 和自动低延迟模式（ALLM）。</li>
-<li>支持 Nintendo Switch 2 手柄（含 Joy-Con 2、Pro 手柄和 GameCube 手柄），这项工作由 Valve 出资资助，目前仅限 USB 连接。</li>
-<li>初步支持 Valve 的 Steam Frame VR 头显，包括 Wi-Fi 7、蓝牙和存储。</li>
-<li>更多游戏掌机改进：ROG Xbox Ally X 的电源控制、AYANEO 2S 与 OneXPlayer Apex 的充电控制，并新增对 OneXPlayer 3 的支持。</li>
-<li>GameSir 手柄改进：Nova Lite 支持震动，G7 Pro 在 Xbox 模式下通过无线接收器的 Share 按键恢复正常工作。</li>
-<li>新增 Pulsar 游戏鼠标驱动，可为多个型号提供电量与充电信息。</li>
-<li>AMD PerfOpt 现在会在支持的 Radeon 核显上自动启用，降低访问系统内存的开销。</li>
-</ul>
-<p><strong>其他亮点：</strong></p>
-<ul>
-<li>CPU 调度器多项改进，包括修复部分负载卡在较慢的 Ryzen 核心上、而较快的核心却在闲置的问题。</li>
-<li>Btrfs 的文件克隆更快、Zstd 解压略有提速，Ext4 则为大块写入带来可选的性能提升。</li>
-<li>改进休眠时的电源管理，让更多硬件在休眠中正确断电。</li>
-<li>为受支持的 Acer 笔记本提供充电上限与温度监控，改进 Surface Pro 11 的风扇与性能配置文件支持。</li>
-<li>更多 ASUS 与 MSI 主板硬件监控支持，以及 AMD 600 系列芯片组温度监控。</li>
-<li>为 AMD Zen 6、更多骁龙 X2 笔记本做进一步准备，并加入对 Apple M4 与 A18 Pro 芯片的早期支持。</li>
-</ul>
-<p>完整的技术变更记录可查看官方 changelog。你会立刻升级，还是等几个补丁版本求稳？</p>
-<p>转自&nbsp;<a href="https://www.gamingonlinux.com/2026/12/linux-kernel-7-4-is-out-now-with-amd-hdmi-2-1-enabled-by-default-and-more-gaming-handheld-improvements/">Linux kernel 7.4 is out now with AMD HDMI 2.1 enabled by default and more gaming handheld improvements</a></p>]]>
+      <![CDATA[<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-cfe9a52a68.png" alt="‌Rust 1.101 发布，带来按函数粒度的优化控制‌"></p>
+<p>Rust 1.101 现已发布，这是这门内存安全编程语言的最新稳定版本，带来了按函数粒度的优化控制、对可重现构建的更好支持，以及对 Rust 的包管理器和构建系统 Cargo 的多项改动。</p>
+<p>此版本的亮点是稳定了&nbsp;<code>#[optimize]</code>&nbsp;属性，它让开发者可以指定编译器如何优化单个函数，而不必受整个程序所选优化策略的限制。</p>
+<p>有三种选项可用。开发者可以使用&nbsp;<code>#[optimize(size)]</code>&nbsp;尽量减小代码体积，使用&nbsp;<code>#[optimize(speed)]</code>&nbsp;优先追求执行速度，或使用&nbsp;<code>#[optimize(none)]</code>&nbsp;对特定函数禁用大部分优化。</p>
+<p>最后一种选项在调试单个函数而不牺牲其他部分性能时特别有用。请记住，这些属性只是编译器提示，当全局禁用优化时不会产生任何效果。</p>
+<p>与此同时，在相关功能首次被提出近十年后，Cargo 现在可以清理嵌入在构建产物中的绝对文件系统路径。</p>
+<p>新稳定的&nbsp;<code>trim-paths</code>&nbsp;配置项有助于防止用户名和主目录路径等个人信息出现在分发的二进制文件中。它还消除了在不同机器上生成可重现构建的一项障碍。</p>
+<p>目前该功能需要主动启用，但 Rust 开发者正在考虑在未来的版本中为某些内置配置默认启用它。</p>
+<p>Cargo 还新增了两个配置选项，<code>build.profile</code>&nbsp;和&nbsp;<code>install.profile</code>，分别让开发者能够为大多数构建命令和&nbsp;<code>cargo install</code>&nbsp;指定默认的编译配置。</p>
+<p>另一个值得一提的变化是，Cargo 在获取 Git 依赖时现在默认使用系统的 Git 命令行客户端。这使它能够更好地遵循现有的 SSH 配置和身份验证设置。</p>
+<p>如果 Git 不可用，Cargo 会回退到其内置实现。不过，开发者计划在未来的版本中将 Git 设为获取 Git 依赖的必需条件。</p>
+<p>在编译器方面，Rust 1.101 稳定了&nbsp;<code>-Cembed-metadata</code>&nbsp;标志，它有助于减小生成的 Rust 库文件占用的磁盘空间。此版本还稳定了 WebAssembly 的宽算术特性，以及若干新的标准库 API。</p>
+<p>更多信息请参阅发布公告和详细的<a href="https://blog.rust-lang.org/2026/12/24/Rust-1.101.0/">发布说明</a>，以获取完整的<a href="https://doc.rust-lang.org/stable/releases.html#version-11010-2026-12-24">变更列表</a>。</p>
+<p>通过 Rustup 安装 Rust 的用户可以运行&nbsp;<code>rustup update stable</code>&nbsp;进行升级。依赖 Linux 发行版软件仓库的用户将通过常规的软件包管理渠道收到更新。</p>
+<p>转自&nbsp;<a href="https://linuxiac.com/rust-1-101-released-with-per-function-optimization-controls/">Rust 1.101 Released With Per-Function Optimization Controls</a></p>]]>
     </itunes:summary>
     <description>
-      <![CDATA[<p>Linux 内核 7.4 现已正式发布，随之而来的还有数千项改进，其中不少是 Linux 玩家喜闻乐见的内容。</p>
-<p>Linus Torvalds 在<a href="https://lore.kernel.org/lkml/CAHk-=wjv+K2fdecBN=0Sv4dVO2ycdBzM=dHT96_zQk9w7rkzhg@mail.gmail.com/">发布公告</a>中写道：</p>
-<blockquote>
-<p>好家伙，用一个相当大的收官周为一个大型版本画上句号（毫不意外，linux-next 显示下一个版本也会很大）。</p>
-<p>但没什么特别吓人的东西，只是”一如既往地更多”而已，所以没有理由推迟 7.4 的发布。</p>
-<p>最后一周的提交以驱动程序为主（照例是网络和 GPU），外加一批迟到的 KVM 修复（及相关自测试），其他地方也有各种零散的改动。</p>
-<p>完整 shortlog 附在文末（显然只是最后一周的，不是整个 7.4 的）。</p>
-<p>虽然这意味着合并窗口明天就会开启，但我很高兴地看到，很多人确实按要求早早提交了大量 pull request。我的邮箱里已经积压了大约一百个 pull request，不过我会随机乱序合并。大家都该休几周假，我自己的节奏也会是”穿插在各种假期事务之间”。走着瞧吧。</p>
-</blockquote>
-<p>老规矩提醒一下：和其他开源项目不同，内核新版本发布时你不会得到官方团队精心整理的亮点汇总——这主要是因为内核规模大得离谱，我们都只能自己从一堆合并请求里淘金。下面是其中一小部分有意思的内容：</p>
-<p><strong>Linux 7.4 关键变化——游戏向亮点：</strong></p>
-<ul>
-<li>AMD 显卡终于默认启用 HDMI 2.1，在兼容显示器上可实现 4K@120Hz 等规格，同时支持 HDMI VRR、FreeSync 和自动低延迟模式（ALLM）。</li>
-<li>支持 Nintendo Switch 2 手柄（含 Joy-Con 2、Pro 手柄和 GameCube 手柄），这项工作由 Valve 出资资助，目前仅限 USB 连接。</li>
-<li>初步支持 Valve 的 Steam Frame VR 头显，包括 Wi-Fi 7、蓝牙和存储。</li>
-<li>更多游戏掌机改进：ROG Xbox Ally X 的电源控制、AYANEO 2S 与 OneXPlayer Apex 的充电控制，并新增对 OneXPlayer 3 的支持。</li>
-<li>GameSir 手柄改进：Nova Lite 支持震动，G7 Pro 在 Xbox 模式下通过无线接收器的 Share 按键恢复正常工作。</li>
-<li>新增 Pulsar 游戏鼠标驱动，可为多个型号提供电量与充电信息。</li>
-<li>AMD PerfOpt 现在会在支持的 Radeon 核显上自动启用，降低访问系统内存的开销。</li>
-</ul>
-<p><strong>其他亮点：</strong></p>
-<ul>
-<li>CPU 调度器多项改进，包括修复部分负载卡在较慢的 Ryzen 核心上、而较快的核心却在闲置的问题。</li>
-<li>Btrfs 的文件克隆更快、Zstd 解压略有提速，Ext4 则为大块写入带来可选的性能提升。</li>
-<li>改进休眠时的电源管理，让更多硬件在休眠中正确断电。</li>
-<li>为受支持的 Acer 笔记本提供充电上限与温度监控，改进 Surface Pro 11 的风扇与性能配置文件支持。</li>
-<li>更多 ASUS 与 MSI 主板硬件监控支持，以及 AMD 600 系列芯片组温度监控。</li>
-<li>为 AMD Zen 6、更多骁龙 X2 笔记本做进一步准备，并加入对 Apple M4 与 A18 Pro 芯片的早期支持。</li>
-</ul>
-<p>完整的技术变更记录可查看官方 changelog。你会立刻升级，还是等几个补丁版本求稳？</p>
-<p>转自&nbsp;<a href="https://www.gamingonlinux.com/2026/12/linux-kernel-7-4-is-out-now-with-amd-hdmi-2-1-enabled-by-default-and-more-gaming-handheld-improvements/">Linux kernel 7.4 is out now with AMD HDMI 2.1 enabled by default and more gaming handheld improvements</a></p>]]>
+      <![CDATA[<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-cfe9a52a68.png" alt="‌Rust 1.101 发布，带来按函数粒度的优化控制‌"></p>
+<p>Rust 1.101 现已发布，这是这门内存安全编程语言的最新稳定版本，带来了按函数粒度的优化控制、对可重现构建的更好支持，以及对 Rust 的包管理器和构建系统 Cargo 的多项改动。</p>
+<p>此版本的亮点是稳定了&nbsp;<code>#[optimize]</code>&nbsp;属性，它让开发者可以指定编译器如何优化单个函数，而不必受整个程序所选优化策略的限制。</p>
+<p>有三种选项可用。开发者可以使用&nbsp;<code>#[optimize(size)]</code>&nbsp;尽量减小代码体积，使用&nbsp;<code>#[optimize(speed)]</code>&nbsp;优先追求执行速度，或使用&nbsp;<code>#[optimize(none)]</code>&nbsp;对特定函数禁用大部分优化。</p>
+<p>最后一种选项在调试单个函数而不牺牲其他部分性能时特别有用。请记住，这些属性只是编译器提示，当全局禁用优化时不会产生任何效果。</p>
+<p>与此同时，在相关功能首次被提出近十年后，Cargo 现在可以清理嵌入在构建产物中的绝对文件系统路径。</p>
+<p>新稳定的&nbsp;<code>trim-paths</code>&nbsp;配置项有助于防止用户名和主目录路径等个人信息出现在分发的二进制文件中。它还消除了在不同机器上生成可重现构建的一项障碍。</p>
+<p>目前该功能需要主动启用，但 Rust 开发者正在考虑在未来的版本中为某些内置配置默认启用它。</p>
+<p>Cargo 还新增了两个配置选项，<code>build.profile</code>&nbsp;和&nbsp;<code>install.profile</code>，分别让开发者能够为大多数构建命令和&nbsp;<code>cargo install</code>&nbsp;指定默认的编译配置。</p>
+<p>另一个值得一提的变化是，Cargo 在获取 Git 依赖时现在默认使用系统的 Git 命令行客户端。这使它能够更好地遵循现有的 SSH 配置和身份验证设置。</p>
+<p>如果 Git 不可用，Cargo 会回退到其内置实现。不过，开发者计划在未来的版本中将 Git 设为获取 Git 依赖的必需条件。</p>
+<p>在编译器方面，Rust 1.101 稳定了&nbsp;<code>-Cembed-metadata</code>&nbsp;标志，它有助于减小生成的 Rust 库文件占用的磁盘空间。此版本还稳定了 WebAssembly 的宽算术特性，以及若干新的标准库 API。</p>
+<p>更多信息请参阅发布公告和详细的<a href="https://blog.rust-lang.org/2026/12/24/Rust-1.101.0/">发布说明</a>，以获取完整的<a href="https://doc.rust-lang.org/stable/releases.html#version-11010-2026-12-24">变更列表</a>。</p>
+<p>通过 Rustup 安装 Rust 的用户可以运行&nbsp;<code>rustup update stable</code>&nbsp;进行升级。依赖 Linux 发行版软件仓库的用户将通过常规的软件包管理渠道收到更新。</p>
+<p>转自&nbsp;<a href="https://linuxiac.com/rust-1-101-released-with-per-function-optimization-controls/">Rust 1.101 Released With Per-Function Optimization Controls</a></p>]]>
     </description>
-    <content:encoded><![CDATA[<p>Linux 内核 7.4 现已正式发布，随之而来的还有数千项改进，其中不少是 Linux 玩家喜闻乐见的内容。</p>
-<p>Linus Torvalds 在<a href="https://lore.kernel.org/lkml/CAHk-=wjv+K2fdecBN=0Sv4dVO2ycdBzM=dHT96_zQk9w7rkzhg@mail.gmail.com/">发布公告</a>中写道：</p>
-<blockquote>
-<p>好家伙，用一个相当大的收官周为一个大型版本画上句号（毫不意外，linux-next 显示下一个版本也会很大）。</p>
-<p>但没什么特别吓人的东西，只是”一如既往地更多”而已，所以没有理由推迟 7.4 的发布。</p>
-<p>最后一周的提交以驱动程序为主（照例是网络和 GPU），外加一批迟到的 KVM 修复（及相关自测试），其他地方也有各种零散的改动。</p>
-<p>完整 shortlog 附在文末（显然只是最后一周的，不是整个 7.4 的）。</p>
-<p>虽然这意味着合并窗口明天就会开启，但我很高兴地看到，很多人确实按要求早早提交了大量 pull request。我的邮箱里已经积压了大约一百个 pull request，不过我会随机乱序合并。大家都该休几周假，我自己的节奏也会是”穿插在各种假期事务之间”。走着瞧吧。</p>
-</blockquote>
-<p>老规矩提醒一下：和其他开源项目不同，内核新版本发布时你不会得到官方团队精心整理的亮点汇总——这主要是因为内核规模大得离谱，我们都只能自己从一堆合并请求里淘金。下面是其中一小部分有意思的内容：</p>
-<p><strong>Linux 7.4 关键变化——游戏向亮点：</strong></p>
-<ul>
-<li>AMD 显卡终于默认启用 HDMI 2.1，在兼容显示器上可实现 4K@120Hz 等规格，同时支持 HDMI VRR、FreeSync 和自动低延迟模式（ALLM）。</li>
-<li>支持 Nintendo Switch 2 手柄（含 Joy-Con 2、Pro 手柄和 GameCube 手柄），这项工作由 Valve 出资资助，目前仅限 USB 连接。</li>
-<li>初步支持 Valve 的 Steam Frame VR 头显，包括 Wi-Fi 7、蓝牙和存储。</li>
-<li>更多游戏掌机改进：ROG Xbox Ally X 的电源控制、AYANEO 2S 与 OneXPlayer Apex 的充电控制，并新增对 OneXPlayer 3 的支持。</li>
-<li>GameSir 手柄改进：Nova Lite 支持震动，G7 Pro 在 Xbox 模式下通过无线接收器的 Share 按键恢复正常工作。</li>
-<li>新增 Pulsar 游戏鼠标驱动，可为多个型号提供电量与充电信息。</li>
-<li>AMD PerfOpt 现在会在支持的 Radeon 核显上自动启用，降低访问系统内存的开销。</li>
-</ul>
-<p><strong>其他亮点：</strong></p>
-<ul>
-<li>CPU 调度器多项改进，包括修复部分负载卡在较慢的 Ryzen 核心上、而较快的核心却在闲置的问题。</li>
-<li>Btrfs 的文件克隆更快、Zstd 解压略有提速，Ext4 则为大块写入带来可选的性能提升。</li>
-<li>改进休眠时的电源管理，让更多硬件在休眠中正确断电。</li>
-<li>为受支持的 Acer 笔记本提供充电上限与温度监控，改进 Surface Pro 11 的风扇与性能配置文件支持。</li>
-<li>更多 ASUS 与 MSI 主板硬件监控支持，以及 AMD 600 系列芯片组温度监控。</li>
-<li>为 AMD Zen 6、更多骁龙 X2 笔记本做进一步准备，并加入对 Apple M4 与 A18 Pro 芯片的早期支持。</li>
-</ul>
-<p>完整的技术变更记录可查看官方 changelog。你会立刻升级，还是等几个补丁版本求稳？</p>
-<p>转自&nbsp;<a href="https://www.gamingonlinux.com/2026/12/linux-kernel-7-4-is-out-now-with-amd-hdmi-2-1-enabled-by-default-and-more-gaming-handheld-improvements/">Linux kernel 7.4 is out now with AMD HDMI 2.1 enabled by default and more gaming handheld improvements</a></p>]]></content:encoded>
+    <content:encoded><![CDATA[<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-cfe9a52a68.png" alt="‌Rust 1.101 发布，带来按函数粒度的优化控制‌"></p>
+<p>Rust 1.101 现已发布，这是这门内存安全编程语言的最新稳定版本，带来了按函数粒度的优化控制、对可重现构建的更好支持，以及对 Rust 的包管理器和构建系统 Cargo 的多项改动。</p>
+<p>此版本的亮点是稳定了&nbsp;<code>#[optimize]</code>&nbsp;属性，它让开发者可以指定编译器如何优化单个函数，而不必受整个程序所选优化策略的限制。</p>
+<p>有三种选项可用。开发者可以使用&nbsp;<code>#[optimize(size)]</code>&nbsp;尽量减小代码体积，使用&nbsp;<code>#[optimize(speed)]</code>&nbsp;优先追求执行速度，或使用&nbsp;<code>#[optimize(none)]</code>&nbsp;对特定函数禁用大部分优化。</p>
+<p>最后一种选项在调试单个函数而不牺牲其他部分性能时特别有用。请记住，这些属性只是编译器提示，当全局禁用优化时不会产生任何效果。</p>
+<p>与此同时，在相关功能首次被提出近十年后，Cargo 现在可以清理嵌入在构建产物中的绝对文件系统路径。</p>
+<p>新稳定的&nbsp;<code>trim-paths</code>&nbsp;配置项有助于防止用户名和主目录路径等个人信息出现在分发的二进制文件中。它还消除了在不同机器上生成可重现构建的一项障碍。</p>
+<p>目前该功能需要主动启用，但 Rust 开发者正在考虑在未来的版本中为某些内置配置默认启用它。</p>
+<p>Cargo 还新增了两个配置选项，<code>build.profile</code>&nbsp;和&nbsp;<code>install.profile</code>，分别让开发者能够为大多数构建命令和&nbsp;<code>cargo install</code>&nbsp;指定默认的编译配置。</p>
+<p>另一个值得一提的变化是，Cargo 在获取 Git 依赖时现在默认使用系统的 Git 命令行客户端。这使它能够更好地遵循现有的 SSH 配置和身份验证设置。</p>
+<p>如果 Git 不可用，Cargo 会回退到其内置实现。不过，开发者计划在未来的版本中将 Git 设为获取 Git 依赖的必需条件。</p>
+<p>在编译器方面，Rust 1.101 稳定了&nbsp;<code>-Cembed-metadata</code>&nbsp;标志，它有助于减小生成的 Rust 库文件占用的磁盘空间。此版本还稳定了 WebAssembly 的宽算术特性，以及若干新的标准库 API。</p>
+<p>更多信息请参阅发布公告和详细的<a href="https://blog.rust-lang.org/2026/12/24/Rust-1.101.0/">发布说明</a>，以获取完整的<a href="https://doc.rust-lang.org/stable/releases.html#version-11010-2026-12-24">变更列表</a>。</p>
+<p>通过 Rustup 安装 Rust 的用户可以运行&nbsp;<code>rustup update stable</code>&nbsp;进行升级。依赖 Linux 发行版软件仓库的用户将通过常规的软件包管理渠道收到更新。</p>
+<p>转自&nbsp;<a href="https://linuxiac.com/rust-1-101-released-with-per-function-optimization-controls/">Rust 1.101 Released With Per-Function Optimization Controls</a></p>]]></content:encoded>
     
-    <pubDate>Thu, 24 Dec 2026 14:13:07 +0000</pubDate>
+    <pubDate>Thu, 24 Dec 2026 23:02:29 +0000</pubDate>
   </item><item>
-    <title><![CDATA[‌Linux 7.5 新增了在内核 panic 时把数据转储到 SPI 存储器的能力]]></title>
-    <link>http://www.linuxeden.com/a/170046</link>
-    <itunes:title><![CDATA[‌Linux 7.5 新增了在内核 panic 时把数据转储到 SPI 存储器的能力]]></itunes:title>
+    <title><![CDATA[‌Linux 7.5 为文件去重工具带来改进‌]]></title>
+    <link>http://www.linuxeden.com/a/170085</link>
+    <itunes:title><![CDATA[‌Linux 7.5 为文件去重工具带来改进‌]]></itunes:title>
     <itunes:author><![CDATA[Linuxeden开源社区[RSS+]]]></itunes:author>
     <itunes:summary>
-      <![CDATA[<p>除了让动态调试（Dynamic Debug）变得更快，以及提供一个能让内核栈回溯始终更有用的选项之外，尚在开发中的 Linux 7.5 内核还加入了另一项调试改进：现在支持在内核发生 panic 时把数据转储到 SPI 存储器。</p>
-<p>Linux 中广泛用于嵌入式系统的串行外设接口（SPI）子系统，现已支持在内核发生 panic 时使用 SPI 存储设备转储数据。如果在生产环境中遇到内核 panic，这一功能可用于在嵌入式系统上捕获崩溃转储（crash dump）。</p>
-<p>Linux 7.5 的代码在核心基础设施中新增了对 SPI 存储设备的写入支持，这些设备的分区可以配置为持久化存储“pstore”。最初支持这项“panic_write”能力的是 Cadence-XSPI SPI 驱动。当处于 panic 写入状态时，SPI 驱动必须能够在不休眠、也不依赖中断（IRQ）的情况下完成写入。</p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-affae66393.png" alt="‌Linux 7.5 新增了在内核 panic 时把数据转储到 SPI 存储器的能力"></p>
-<p>Linux 7.5 的 SPI 更新还扩大了对更多硬件的支持，包括 Airoha AN7589、Ambarella CV75、龙芯 LS2K0300、MediaTek MT8189 和 MT6983、Qualcomm SA8787P，以及 Sigmastar SSD20xD QuadSPI。NVIDIA Tegra SPI 驱动在这个即将发布的下一版内核上性能也有所提升。</p>
-<p>关于 Linux 7.5 中这些 SPI 变更的更多细节，可以通过此拉取请求（pull request）查看。</p>
-<p>转自&nbsp;<a href="https://www.phoronix.com/news/Linux-7.5-SPI">Linux 7.5 Adds Ability To Dump Data To SPI Memory During Kernel Panic – Phoronix</a></p>]]>
+      <![CDATA[<p>‌<strong>本周早些时候，作为 Linux 7.5 的 VFS 改进的一部分，一个用于用户态文件去重工具所调用的 FIDEDUPERANGE ioctl 的新标志已被合入。</strong>‌</p>
+<ul>
+<li>‌<strong>核心变更</strong>‌：Linux 7.5 内核为 FIDEDUPERANGE 新增 ‌<strong>FILE_DEDUPE_RANGE_REPORT_PROGRESS</strong>‌ 标志</li>
+<li>‌<strong>原有问题</strong>‌：内核把请求截短到块边界时，仍按请求长度上报，去重工具因此漏掉尾部区间</li>
+<li>‌<strong>新行为</strong>‌：启用该标志后，返回‌<strong>实际完成去重的长度</strong>‌</li>
+</ul>
+<p>Matthias Goergens 在引入该标志的补丁中解释道：</p>
+<p>“duperemove、bees、rmlint 等去重工具会按内核每次 FIDEDUPERANGE 调用返回的 bytes_deduped 推进文件偏移。</p>
+<p>vfs_dedupe_file_range() 会传入 REMAP_FILE_CAN_SHORTEN，因此 generic_remap_checks() 可能把长度向下取整到块大小的整数倍，但 ioctl 仍按请求长度上报 bytes_deduped。调用方无法得知请求尾部未被处理：在 btrfs（4 KiB 块）上，rmlint 2.10.3 将一个 100000 字节文件与一个前缀相同的 250000 字节文件去重时，得到 bytes_deduped=100000、状态 SAME，而实际只共享了 98304 字节；其循环随即结束，并报告该文件对已完全去重。duperemove 和 bees 以同样方式推进，jdupes 则按自己请求的长度推进而不读取该字段；它们都会跳过这样的尾部。</p>
+<p>为 file_dedupe_range.flags 增加 FILE_DEDUPE_RANGE_REPORT_PROGRESS：启用后，当状态为 FILE_DEDUPE_RANGE_SAME 时，bytes_deduped 为文件系统实际去重的长度；状态为 FILE_DEDUPE_RANGE_DIFFERS 或出错时为 0。调用方仍按它推进，但必须把 0 视为“停止或细分”，而不是原样重试。SAME 且为 0 的一种成因是子块请求未同时结束于两个文件的 EOF，通用区间准备会将其截短为零。DIFFERS 时没有可靠的进度或不匹配偏移可上报，因此用 0 把细分交给调用方，rmlint 已如此处理。</p>
+<p>默认行为不能改变：提交 4a57a8400075（“vf/remap: return the amount of bytes actually deduplicated”）正是这么做的，次日即被回退；在已部署的调用方中，duperemove 会在状态为 0 时重新排队请求，从而永远重复发出同一个子块请求。</p>
+<p>不加该标志则一切不变。”</p>
+<p>因此，用户态工具需要更新才能用上 FILE_DEDUPE_RANGE_REPORT_PROGRESS 标志。</p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-125fbe703b.png" alt="‌Linux 7.5 为文件去重工具带来改进‌"></p>
+<p>该支持已通过 VFS 杂项拉取合入。Linux 7.5 还合入了另一项改动：把在 epoll_wait()、select() 和 poll() 中睡眠的任务标记为 TASK_FREEZABLE，从而使 ARM64 上的解冻延迟降低 ‌<strong>63%</strong>‌。另有一处对 anon_pipe_write() 的调整，使 UnixBench 管道测试性能提升约 ‌<strong>2%</strong>‌。</p>
+<p>转自&nbsp;<a href="https://www.phoronix.com/news/Linux-7.5-File-Dedupe">Linux 7.5 Lands Improvement For File Deduplication Tools – Phoronix</a></p>]]>
     </itunes:summary>
     <description>
-      <![CDATA[<p>除了让动态调试（Dynamic Debug）变得更快，以及提供一个能让内核栈回溯始终更有用的选项之外，尚在开发中的 Linux 7.5 内核还加入了另一项调试改进：现在支持在内核发生 panic 时把数据转储到 SPI 存储器。</p>
-<p>Linux 中广泛用于嵌入式系统的串行外设接口（SPI）子系统，现已支持在内核发生 panic 时使用 SPI 存储设备转储数据。如果在生产环境中遇到内核 panic，这一功能可用于在嵌入式系统上捕获崩溃转储（crash dump）。</p>
-<p>Linux 7.5 的代码在核心基础设施中新增了对 SPI 存储设备的写入支持，这些设备的分区可以配置为持久化存储“pstore”。最初支持这项“panic_write”能力的是 Cadence-XSPI SPI 驱动。当处于 panic 写入状态时，SPI 驱动必须能够在不休眠、也不依赖中断（IRQ）的情况下完成写入。</p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-affae66393.png" alt="‌Linux 7.5 新增了在内核 panic 时把数据转储到 SPI 存储器的能力"></p>
-<p>Linux 7.5 的 SPI 更新还扩大了对更多硬件的支持，包括 Airoha AN7589、Ambarella CV75、龙芯 LS2K0300、MediaTek MT8189 和 MT6983、Qualcomm SA8787P，以及 Sigmastar SSD20xD QuadSPI。NVIDIA Tegra SPI 驱动在这个即将发布的下一版内核上性能也有所提升。</p>
-<p>关于 Linux 7.5 中这些 SPI 变更的更多细节，可以通过此拉取请求（pull request）查看。</p>
-<p>转自&nbsp;<a href="https://www.phoronix.com/news/Linux-7.5-SPI">Linux 7.5 Adds Ability To Dump Data To SPI Memory During Kernel Panic – Phoronix</a></p>]]>
+      <![CDATA[<p>‌<strong>本周早些时候，作为 Linux 7.5 的 VFS 改进的一部分，一个用于用户态文件去重工具所调用的 FIDEDUPERANGE ioctl 的新标志已被合入。</strong>‌</p>
+<ul>
+<li>‌<strong>核心变更</strong>‌：Linux 7.5 内核为 FIDEDUPERANGE 新增 ‌<strong>FILE_DEDUPE_RANGE_REPORT_PROGRESS</strong>‌ 标志</li>
+<li>‌<strong>原有问题</strong>‌：内核把请求截短到块边界时，仍按请求长度上报，去重工具因此漏掉尾部区间</li>
+<li>‌<strong>新行为</strong>‌：启用该标志后，返回‌<strong>实际完成去重的长度</strong>‌</li>
+</ul>
+<p>Matthias Goergens 在引入该标志的补丁中解释道：</p>
+<p>“duperemove、bees、rmlint 等去重工具会按内核每次 FIDEDUPERANGE 调用返回的 bytes_deduped 推进文件偏移。</p>
+<p>vfs_dedupe_file_range() 会传入 REMAP_FILE_CAN_SHORTEN，因此 generic_remap_checks() 可能把长度向下取整到块大小的整数倍，但 ioctl 仍按请求长度上报 bytes_deduped。调用方无法得知请求尾部未被处理：在 btrfs（4 KiB 块）上，rmlint 2.10.3 将一个 100000 字节文件与一个前缀相同的 250000 字节文件去重时，得到 bytes_deduped=100000、状态 SAME，而实际只共享了 98304 字节；其循环随即结束，并报告该文件对已完全去重。duperemove 和 bees 以同样方式推进，jdupes 则按自己请求的长度推进而不读取该字段；它们都会跳过这样的尾部。</p>
+<p>为 file_dedupe_range.flags 增加 FILE_DEDUPE_RANGE_REPORT_PROGRESS：启用后，当状态为 FILE_DEDUPE_RANGE_SAME 时，bytes_deduped 为文件系统实际去重的长度；状态为 FILE_DEDUPE_RANGE_DIFFERS 或出错时为 0。调用方仍按它推进，但必须把 0 视为“停止或细分”，而不是原样重试。SAME 且为 0 的一种成因是子块请求未同时结束于两个文件的 EOF，通用区间准备会将其截短为零。DIFFERS 时没有可靠的进度或不匹配偏移可上报，因此用 0 把细分交给调用方，rmlint 已如此处理。</p>
+<p>默认行为不能改变：提交 4a57a8400075（“vf/remap: return the amount of bytes actually deduplicated”）正是这么做的，次日即被回退；在已部署的调用方中，duperemove 会在状态为 0 时重新排队请求，从而永远重复发出同一个子块请求。</p>
+<p>不加该标志则一切不变。”</p>
+<p>因此，用户态工具需要更新才能用上 FILE_DEDUPE_RANGE_REPORT_PROGRESS 标志。</p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-125fbe703b.png" alt="‌Linux 7.5 为文件去重工具带来改进‌"></p>
+<p>该支持已通过 VFS 杂项拉取合入。Linux 7.5 还合入了另一项改动：把在 epoll_wait()、select() 和 poll() 中睡眠的任务标记为 TASK_FREEZABLE，从而使 ARM64 上的解冻延迟降低 ‌<strong>63%</strong>‌。另有一处对 anon_pipe_write() 的调整，使 UnixBench 管道测试性能提升约 ‌<strong>2%</strong>‌。</p>
+<p>转自&nbsp;<a href="https://www.phoronix.com/news/Linux-7.5-File-Dedupe">Linux 7.5 Lands Improvement For File Deduplication Tools – Phoronix</a></p>]]>
     </description>
-    <content:encoded><![CDATA[<p>除了让动态调试（Dynamic Debug）变得更快，以及提供一个能让内核栈回溯始终更有用的选项之外，尚在开发中的 Linux 7.5 内核还加入了另一项调试改进：现在支持在内核发生 panic 时把数据转储到 SPI 存储器。</p>
-<p>Linux 中广泛用于嵌入式系统的串行外设接口（SPI）子系统，现已支持在内核发生 panic 时使用 SPI 存储设备转储数据。如果在生产环境中遇到内核 panic，这一功能可用于在嵌入式系统上捕获崩溃转储（crash dump）。</p>
-<p>Linux 7.5 的代码在核心基础设施中新增了对 SPI 存储设备的写入支持，这些设备的分区可以配置为持久化存储“pstore”。最初支持这项“panic_write”能力的是 Cadence-XSPI SPI 驱动。当处于 panic 写入状态时，SPI 驱动必须能够在不休眠、也不依赖中断（IRQ）的情况下完成写入。</p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-affae66393.png" alt="‌Linux 7.5 新增了在内核 panic 时把数据转储到 SPI 存储器的能力"></p>
-<p>Linux 7.5 的 SPI 更新还扩大了对更多硬件的支持，包括 Airoha AN7589、Ambarella CV75、龙芯 LS2K0300、MediaTek MT8189 和 MT6983、Qualcomm SA8787P，以及 Sigmastar SSD20xD QuadSPI。NVIDIA Tegra SPI 驱动在这个即将发布的下一版内核上性能也有所提升。</p>
-<p>关于 Linux 7.5 中这些 SPI 变更的更多细节，可以通过此拉取请求（pull request）查看。</p>
-<p>转自&nbsp;<a href="https://www.phoronix.com/news/Linux-7.5-SPI">Linux 7.5 Adds Ability To Dump Data To SPI Memory During Kernel Panic – Phoronix</a></p>]]></content:encoded>
+    <content:encoded><![CDATA[<p>‌<strong>本周早些时候，作为 Linux 7.5 的 VFS 改进的一部分，一个用于用户态文件去重工具所调用的 FIDEDUPERANGE ioctl 的新标志已被合入。</strong>‌</p>
+<ul>
+<li>‌<strong>核心变更</strong>‌：Linux 7.5 内核为 FIDEDUPERANGE 新增 ‌<strong>FILE_DEDUPE_RANGE_REPORT_PROGRESS</strong>‌ 标志</li>
+<li>‌<strong>原有问题</strong>‌：内核把请求截短到块边界时，仍按请求长度上报，去重工具因此漏掉尾部区间</li>
+<li>‌<strong>新行为</strong>‌：启用该标志后，返回‌<strong>实际完成去重的长度</strong>‌</li>
+</ul>
+<p>Matthias Goergens 在引入该标志的补丁中解释道：</p>
+<p>“duperemove、bees、rmlint 等去重工具会按内核每次 FIDEDUPERANGE 调用返回的 bytes_deduped 推进文件偏移。</p>
+<p>vfs_dedupe_file_range() 会传入 REMAP_FILE_CAN_SHORTEN，因此 generic_remap_checks() 可能把长度向下取整到块大小的整数倍，但 ioctl 仍按请求长度上报 bytes_deduped。调用方无法得知请求尾部未被处理：在 btrfs（4 KiB 块）上，rmlint 2.10.3 将一个 100000 字节文件与一个前缀相同的 250000 字节文件去重时，得到 bytes_deduped=100000、状态 SAME，而实际只共享了 98304 字节；其循环随即结束，并报告该文件对已完全去重。duperemove 和 bees 以同样方式推进，jdupes 则按自己请求的长度推进而不读取该字段；它们都会跳过这样的尾部。</p>
+<p>为 file_dedupe_range.flags 增加 FILE_DEDUPE_RANGE_REPORT_PROGRESS：启用后，当状态为 FILE_DEDUPE_RANGE_SAME 时，bytes_deduped 为文件系统实际去重的长度；状态为 FILE_DEDUPE_RANGE_DIFFERS 或出错时为 0。调用方仍按它推进，但必须把 0 视为“停止或细分”，而不是原样重试。SAME 且为 0 的一种成因是子块请求未同时结束于两个文件的 EOF，通用区间准备会将其截短为零。DIFFERS 时没有可靠的进度或不匹配偏移可上报，因此用 0 把细分交给调用方，rmlint 已如此处理。</p>
+<p>默认行为不能改变：提交 4a57a8400075（“vf/remap: return the amount of bytes actually deduplicated”）正是这么做的，次日即被回退；在已部署的调用方中，duperemove 会在状态为 0 时重新排队请求，从而永远重复发出同一个子块请求。</p>
+<p>不加该标志则一切不变。”</p>
+<p>因此，用户态工具需要更新才能用上 FILE_DEDUPE_RANGE_REPORT_PROGRESS 标志。</p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-125fbe703b.png" alt="‌Linux 7.5 为文件去重工具带来改进‌"></p>
+<p>该支持已通过 VFS 杂项拉取合入。Linux 7.5 还合入了另一项改动：把在 epoll_wait()、select() 和 poll() 中睡眠的任务标记为 TASK_FREEZABLE，从而使 ARM64 上的解冻延迟降低 ‌<strong>63%</strong>‌。另有一处对 anon_pipe_write() 的调整，使 UnixBench 管道测试性能提升约 ‌<strong>2%</strong>‌。</p>
+<p>转自&nbsp;<a href="https://www.phoronix.com/news/Linux-7.5-File-Dedupe">Linux 7.5 Lands Improvement For File Deduplication Tools – Phoronix</a></p>]]></content:encoded>
     
-    <pubDate>Thu, 24 Dec 2026 12:44:08 +0000</pubDate>
+    <pubDate>Thu, 24 Dec 2026 22:57:08 +0000</pubDate>
   </item><item>
-    <title><![CDATA[‌Linux 7.5 的电源供应代码新增了液体检测（Liquid Detection）支持]]></title>
-    <link>http://www.linuxeden.com/a/170042</link>
-    <itunes:title><![CDATA[‌Linux 7.5 的电源供应代码新增了液体检测（Liquid Detection）支持]]></itunes:title>
+    <title><![CDATA[CachyOS 首个服务器版镜像已悄然发布]]></title>
+    <link>http://www.linuxeden.com/a/170081</link>
+    <itunes:title><![CDATA[CachyOS 首个服务器版镜像已悄然发布]]></itunes:title>
     <itunes:author><![CDATA[Linuxeden开源社区[RSS+]]]></itunes:author>
     <itunes:summary>
-      <![CDATA[<p>‌<strong>现在市面上已有能检测 USB-C 接口液体或潮气的 USB-C 电池充电器。Linux 内核此前一直没有统一处理电源液体检测上报的方式，而 Linux 7.5 改变了这一点。</strong>‌</p>
-<p>Linux 标准电源属性中新增了“liquid detected”（检测到液体）选项，与过压/欠压、过流、需要校准、温热、过热、电芯失衡等属性并列，用于指示电源的健康状态。</p>
-<p>‌<img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-9023fc5586.png" alt="‌Linux 7.5 的电源供应代码新增了液体检测（Liquid Detection）支持">‌</p>
-<p>除属性之外，还新增了 <code>/sys/class/power_supply/[supply_name]/liquid_detection_control</code>，作为内置液体检测支持设备的 sysfs 接口。该 <code>liquid_detection_control</code> sysfs 可用于开关液体检测支持并确认其当前状态。</p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-42d2d9e566.png" alt="‌Linux 7.5 的电源供应代码新增了液体检测（Liquid Detection）支持">‌</p>
-<p>Linux 电源的这项“liquid detected”属性源于对德州仪器 BQ25630 的支持。TI BQ25630 是一款 I2C 控制的电池充电器与电源路径管理 IC，带 USB Type-C 检测，面向便携电子、嵌入式系统等硬件。BQ25630 能检测 USB-C 接口周围是否有液体/潮气。预计后续其他电源驱动也会支持该特性，但 Linux 7.5 中目前唯一的使用者是 bq25630 充电器驱动。</p>
-<p>这项支持是作为 Linux 7.5 电源相关变更的一部分，在夜间合并的。</p>
-<p>转自&nbsp;<a href="https://www.phoronix.com/news/Linux-Power-Liquid-Detection">Linux 7.5 Power Supply Code Introduces Liquid Detection – Phoronix</a></p>]]>
+      <![CDATA[<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-43ad791524.png" alt="CachyOS 首个服务器版镜像已悄然发布"></p>
+<p>差不多整整一年前，我们在圣诞节当天报道了 CachyOS 计划进军服务器领域的消息。一年后，这个以性能优化和游戏能力著称的 Arch 系 Linux 发行版兑现了承诺。</p>
+<p>在 2026 年的圣诞回顾中，该项目确认其首批 CachyOS Server Edition 镜像已经可用。它们于 11 月 29 日悄然出现在 GitHub 上，次日又发布了第二个版本，基本没有引起太多关注。那么，CachyOS 在服务器方面究竟提供了什么？</p>
+<p>首先，它没有传统的独立安装 ISO。取而代之的是，开发者提供预构建的 QCOW2 镜像和压缩 RAW 磁盘镜像，用于云和虚拟机部署，此外还提供适用于 Proxmox LXC、Incus、Docker 和 Podman 等容器环境的根文件系统归档。</p>
+<p>秉承 CachyOS 注重性能的理念，每种格式都提供四种变体：从通用 x86-64 构建，到优化过的 x86-64-v3 和 x86-64-v4 版本，以及专为 AMD Zen 4 和 Zen 5 处理器打造的 znver4 构建。</p>
+<p>在底层，虚拟机镜像搭载了专用的 linux-cachyos-server 内核和新的 cachyos-server-settings 软件包。后者启用了 BBR3 拥塞控制、服务器专用的 I/O 调度器，以及针对服务器工作负载调整的内存管理设置。</p>
+<p>有趣的是，虽然 Btrfs 是 CachyOS 桌面版的默认文件系统，但开发者为服务器镜像的根文件系统选择了 Ext4。GRUB 负责在传统 BIOS 和 UEFI 系统上引导启动，而 cloud-init 负责初始配置。</p>
+<p>在安全方面，root 账户处于锁定状态，SSH 密码认证默认禁用，另外还提供可选的额外 SSH 和 nftables 加固模板。</p>
+<p>这些镜像还支持在首次启动时自动扩展根文件系统，并默认启用 QEMU guest agent。该项目提供了针对 Proxmox VE、Hetzner Cloud 和 DigitalOcean 等平台的部署说明。</p>
+<p>当然，裸机安装也是一个选择。CachyOS 的命令行安装程序内置了四种服务器配置文件，分别覆盖最小化安装、Nginx Web 服务器、Docker 主机和受 Cockpit 管理的服务器。</p>
+<p>另有两种配置文件可通过在线配置文件列表获取，分别涵盖使用 WireGuard 和 Tailscale 的 VPN 服务器，以及远程开发和构建环境。安装程序会配置 SSH 密钥，并开放所选配置文件所需的防火墙端口。</p>
+<p>现在来说主要问题：滚动发布的发行版在多大程度上适合生产服务器环境？嗯，我仍然持怀疑态度。公告和项目文档都没有提到为 Server Edition 设立单独且更保守的软件包分支，或延长维护政策。</p>
+<p>不过，对于家庭实验室、开发环境，以及已经熟悉 Arch 的爱好者来说，它的吸引力是显而易见的。我尤其好奇托管服务商最终是否会将 CachyOS 加入其官方支持的操作系统列表。</p>
+<p>更多信息请查看<a href="https://github.com/CachyOS/Server-Edition">项目的 GitHub 仓库</a>，其中包含详细的部署和配置说明。首批 CachyOS Server Edition 镜像现在可以从 <a href="https://github.com/CachyOS/Server-Edition/releases">GitHub 下载</a>，提供全部四种 CPU 优化变体。</p>
+<p>转自&nbsp;<a href="https://linuxiac.com/cachyos-quietly-releases-its-first-server-edition-images/">CachyOS Quietly Releases Its First Server Edition Images</a></p>]]>
     </itunes:summary>
     <description>
-      <![CDATA[<p>‌<strong>现在市面上已有能检测 USB-C 接口液体或潮气的 USB-C 电池充电器。Linux 内核此前一直没有统一处理电源液体检测上报的方式，而 Linux 7.5 改变了这一点。</strong>‌</p>
-<p>Linux 标准电源属性中新增了“liquid detected”（检测到液体）选项，与过压/欠压、过流、需要校准、温热、过热、电芯失衡等属性并列，用于指示电源的健康状态。</p>
-<p>‌<img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-9023fc5586.png" alt="‌Linux 7.5 的电源供应代码新增了液体检测（Liquid Detection）支持">‌</p>
-<p>除属性之外，还新增了 <code>/sys/class/power_supply/[supply_name]/liquid_detection_control</code>，作为内置液体检测支持设备的 sysfs 接口。该 <code>liquid_detection_control</code> sysfs 可用于开关液体检测支持并确认其当前状态。</p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-42d2d9e566.png" alt="‌Linux 7.5 的电源供应代码新增了液体检测（Liquid Detection）支持">‌</p>
-<p>Linux 电源的这项“liquid detected”属性源于对德州仪器 BQ25630 的支持。TI BQ25630 是一款 I2C 控制的电池充电器与电源路径管理 IC，带 USB Type-C 检测，面向便携电子、嵌入式系统等硬件。BQ25630 能检测 USB-C 接口周围是否有液体/潮气。预计后续其他电源驱动也会支持该特性，但 Linux 7.5 中目前唯一的使用者是 bq25630 充电器驱动。</p>
-<p>这项支持是作为 Linux 7.5 电源相关变更的一部分，在夜间合并的。</p>
-<p>转自&nbsp;<a href="https://www.phoronix.com/news/Linux-Power-Liquid-Detection">Linux 7.5 Power Supply Code Introduces Liquid Detection – Phoronix</a></p>]]>
+      <![CDATA[<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-43ad791524.png" alt="CachyOS 首个服务器版镜像已悄然发布"></p>
+<p>差不多整整一年前，我们在圣诞节当天报道了 CachyOS 计划进军服务器领域的消息。一年后，这个以性能优化和游戏能力著称的 Arch 系 Linux 发行版兑现了承诺。</p>
+<p>在 2026 年的圣诞回顾中，该项目确认其首批 CachyOS Server Edition 镜像已经可用。它们于 11 月 29 日悄然出现在 GitHub 上，次日又发布了第二个版本，基本没有引起太多关注。那么，CachyOS 在服务器方面究竟提供了什么？</p>
+<p>首先，它没有传统的独立安装 ISO。取而代之的是，开发者提供预构建的 QCOW2 镜像和压缩 RAW 磁盘镜像，用于云和虚拟机部署，此外还提供适用于 Proxmox LXC、Incus、Docker 和 Podman 等容器环境的根文件系统归档。</p>
+<p>秉承 CachyOS 注重性能的理念，每种格式都提供四种变体：从通用 x86-64 构建，到优化过的 x86-64-v3 和 x86-64-v4 版本，以及专为 AMD Zen 4 和 Zen 5 处理器打造的 znver4 构建。</p>
+<p>在底层，虚拟机镜像搭载了专用的 linux-cachyos-server 内核和新的 cachyos-server-settings 软件包。后者启用了 BBR3 拥塞控制、服务器专用的 I/O 调度器，以及针对服务器工作负载调整的内存管理设置。</p>
+<p>有趣的是，虽然 Btrfs 是 CachyOS 桌面版的默认文件系统，但开发者为服务器镜像的根文件系统选择了 Ext4。GRUB 负责在传统 BIOS 和 UEFI 系统上引导启动，而 cloud-init 负责初始配置。</p>
+<p>在安全方面，root 账户处于锁定状态，SSH 密码认证默认禁用，另外还提供可选的额外 SSH 和 nftables 加固模板。</p>
+<p>这些镜像还支持在首次启动时自动扩展根文件系统，并默认启用 QEMU guest agent。该项目提供了针对 Proxmox VE、Hetzner Cloud 和 DigitalOcean 等平台的部署说明。</p>
+<p>当然，裸机安装也是一个选择。CachyOS 的命令行安装程序内置了四种服务器配置文件，分别覆盖最小化安装、Nginx Web 服务器、Docker 主机和受 Cockpit 管理的服务器。</p>
+<p>另有两种配置文件可通过在线配置文件列表获取，分别涵盖使用 WireGuard 和 Tailscale 的 VPN 服务器，以及远程开发和构建环境。安装程序会配置 SSH 密钥，并开放所选配置文件所需的防火墙端口。</p>
+<p>现在来说主要问题：滚动发布的发行版在多大程度上适合生产服务器环境？嗯，我仍然持怀疑态度。公告和项目文档都没有提到为 Server Edition 设立单独且更保守的软件包分支，或延长维护政策。</p>
+<p>不过，对于家庭实验室、开发环境，以及已经熟悉 Arch 的爱好者来说，它的吸引力是显而易见的。我尤其好奇托管服务商最终是否会将 CachyOS 加入其官方支持的操作系统列表。</p>
+<p>更多信息请查看<a href="https://github.com/CachyOS/Server-Edition">项目的 GitHub 仓库</a>，其中包含详细的部署和配置说明。首批 CachyOS Server Edition 镜像现在可以从 <a href="https://github.com/CachyOS/Server-Edition/releases">GitHub 下载</a>，提供全部四种 CPU 优化变体。</p>
+<p>转自&nbsp;<a href="https://linuxiac.com/cachyos-quietly-releases-its-first-server-edition-images/">CachyOS Quietly Releases Its First Server Edition Images</a></p>]]>
     </description>
-    <content:encoded><![CDATA[<p>‌<strong>现在市面上已有能检测 USB-C 接口液体或潮气的 USB-C 电池充电器。Linux 内核此前一直没有统一处理电源液体检测上报的方式，而 Linux 7.5 改变了这一点。</strong>‌</p>
-<p>Linux 标准电源属性中新增了“liquid detected”（检测到液体）选项，与过压/欠压、过流、需要校准、温热、过热、电芯失衡等属性并列，用于指示电源的健康状态。</p>
-<p>‌<img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-9023fc5586.png" alt="‌Linux 7.5 的电源供应代码新增了液体检测（Liquid Detection）支持">‌</p>
-<p>除属性之外，还新增了 <code>/sys/class/power_supply/[supply_name]/liquid_detection_control</code>，作为内置液体检测支持设备的 sysfs 接口。该 <code>liquid_detection_control</code> sysfs 可用于开关液体检测支持并确认其当前状态。</p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-42d2d9e566.png" alt="‌Linux 7.5 的电源供应代码新增了液体检测（Liquid Detection）支持">‌</p>
-<p>Linux 电源的这项“liquid detected”属性源于对德州仪器 BQ25630 的支持。TI BQ25630 是一款 I2C 控制的电池充电器与电源路径管理 IC，带 USB Type-C 检测，面向便携电子、嵌入式系统等硬件。BQ25630 能检测 USB-C 接口周围是否有液体/潮气。预计后续其他电源驱动也会支持该特性，但 Linux 7.5 中目前唯一的使用者是 bq25630 充电器驱动。</p>
-<p>这项支持是作为 Linux 7.5 电源相关变更的一部分，在夜间合并的。</p>
-<p>转自&nbsp;<a href="https://www.phoronix.com/news/Linux-Power-Liquid-Detection">Linux 7.5 Power Supply Code Introduces Liquid Detection – Phoronix</a></p>]]></content:encoded>
+    <content:encoded><![CDATA[<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-43ad791524.png" alt="CachyOS 首个服务器版镜像已悄然发布"></p>
+<p>差不多整整一年前，我们在圣诞节当天报道了 CachyOS 计划进军服务器领域的消息。一年后，这个以性能优化和游戏能力著称的 Arch 系 Linux 发行版兑现了承诺。</p>
+<p>在 2026 年的圣诞回顾中，该项目确认其首批 CachyOS Server Edition 镜像已经可用。它们于 11 月 29 日悄然出现在 GitHub 上，次日又发布了第二个版本，基本没有引起太多关注。那么，CachyOS 在服务器方面究竟提供了什么？</p>
+<p>首先，它没有传统的独立安装 ISO。取而代之的是，开发者提供预构建的 QCOW2 镜像和压缩 RAW 磁盘镜像，用于云和虚拟机部署，此外还提供适用于 Proxmox LXC、Incus、Docker 和 Podman 等容器环境的根文件系统归档。</p>
+<p>秉承 CachyOS 注重性能的理念，每种格式都提供四种变体：从通用 x86-64 构建，到优化过的 x86-64-v3 和 x86-64-v4 版本，以及专为 AMD Zen 4 和 Zen 5 处理器打造的 znver4 构建。</p>
+<p>在底层，虚拟机镜像搭载了专用的 linux-cachyos-server 内核和新的 cachyos-server-settings 软件包。后者启用了 BBR3 拥塞控制、服务器专用的 I/O 调度器，以及针对服务器工作负载调整的内存管理设置。</p>
+<p>有趣的是，虽然 Btrfs 是 CachyOS 桌面版的默认文件系统，但开发者为服务器镜像的根文件系统选择了 Ext4。GRUB 负责在传统 BIOS 和 UEFI 系统上引导启动，而 cloud-init 负责初始配置。</p>
+<p>在安全方面，root 账户处于锁定状态，SSH 密码认证默认禁用，另外还提供可选的额外 SSH 和 nftables 加固模板。</p>
+<p>这些镜像还支持在首次启动时自动扩展根文件系统，并默认启用 QEMU guest agent。该项目提供了针对 Proxmox VE、Hetzner Cloud 和 DigitalOcean 等平台的部署说明。</p>
+<p>当然，裸机安装也是一个选择。CachyOS 的命令行安装程序内置了四种服务器配置文件，分别覆盖最小化安装、Nginx Web 服务器、Docker 主机和受 Cockpit 管理的服务器。</p>
+<p>另有两种配置文件可通过在线配置文件列表获取，分别涵盖使用 WireGuard 和 Tailscale 的 VPN 服务器，以及远程开发和构建环境。安装程序会配置 SSH 密钥，并开放所选配置文件所需的防火墙端口。</p>
+<p>现在来说主要问题：滚动发布的发行版在多大程度上适合生产服务器环境？嗯，我仍然持怀疑态度。公告和项目文档都没有提到为 Server Edition 设立单独且更保守的软件包分支，或延长维护政策。</p>
+<p>不过，对于家庭实验室、开发环境，以及已经熟悉 Arch 的爱好者来说，它的吸引力是显而易见的。我尤其好奇托管服务商最终是否会将 CachyOS 加入其官方支持的操作系统列表。</p>
+<p>更多信息请查看<a href="https://github.com/CachyOS/Server-Edition">项目的 GitHub 仓库</a>，其中包含详细的部署和配置说明。首批 CachyOS Server Edition 镜像现在可以从 <a href="https://github.com/CachyOS/Server-Edition/releases">GitHub 下载</a>，提供全部四种 CPU 优化变体。</p>
+<p>转自&nbsp;<a href="https://linuxiac.com/cachyos-quietly-releases-its-first-server-edition-images/">CachyOS Quietly Releases Its First Server Edition Images</a></p>]]></content:encoded>
     
-    <pubDate>Thu, 24 Dec 2026 12:32:34 +0000</pubDate>
+    <pubDate>Thu, 24 Dec 2026 22:52:51 +0000</pubDate>
   </item><item>
-    <title><![CDATA[‌Linux 7.5 删掉大部分 ARM32 板级文件，新增苹果 M4 Pro/Max、M5 和高通 Maili 支持]]></title>
-    <link>http://www.linuxeden.com/a/170037</link>
-    <itunes:title><![CDATA[‌Linux 7.5 删掉大部分 ARM32 板级文件，新增苹果 M4 Pro/Max、M5 和高通 Maili 支持]]></itunes:title>
+    <title><![CDATA[‌Kali Linux 2026.4 发布：搭载 Linux 内核 7.2、GNOME 51 及全新工具‌]]></title>
+    <link>http://www.linuxeden.com/a/170077</link>
+    <itunes:title><![CDATA[‌Kali Linux 2026.4 发布：搭载 Linux 内核 7.2、GNOME 51 及全新工具‌]]></itunes:title>
     <itunes:author><![CDATA[Linuxeden开源社区[RSS+]]]></itunes:author>
     <itunes:summary>
-      <![CDATA[<p>‌<strong>合并进 Linux 7.5 Git 的这次 SoC 树更新规模非常大，涵盖大量 ARM 与 RISC-V 设备树。这次合并比 Linux 7.4 周期进入 SoC 树的内容大约多出 50%，还删除了 5.4 万行旧 ARM 代码。这批 SoC 更新对 Linux 7.5 来说体量很大，同时影响 64 位 ARM 和 RISC-V。</strong>‌</p>
-<p>SoC 树带来了新的 ARM64 和 RISC-V 设备树文件、一些新 SoC，同时也移除了大量旧代码。既然 Linux 7.3 已被宣布为 2026 年 LTS 内核，酝酿已久的旧 ARM 代码与板级文件移除工作这次正式合并。除了删除大部分剩余的 ARM32 板级文件（设备树之前的旧目标），No MMU 平台以及基于 ARM1136r2 的 SoC 平台支持也在先前弃用后一并移除。</p>
-<p>所谓“大部分”被移除，是指 1994 年及之后的 m68k Coldfire 2/3，以及 SuperH J2 等 NOMMU 平台仍在维护。这次最新的旧 ARM 清理让代码树瘦身 5.4 万行。</p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-c568068c95.png" alt="‌Linux 7.5 删掉大部分 ARM32 板级文件，新增苹果 M4 Pro/Max、M5 和高通 Maili 支持">‌</p>
-<p>Linux 7.5 新增的 ARM SoC 包括苹果 M4 Pro / M4 Max / M5 的初始目标。但如前所述，这些 M4 Pro/Max 和 M5 目标只是为了促进主线内核的后续开发，目前只能启动到控制台，功能极为有限……对于持有 M4 / M5（或 M6）SoC 的用户，AI 驱动的 Aurora Silicon 在我对苹果 M6 Mac Mini 的初步测试中表现得出奇地好。</p>
-<p>其他新 SoC 包括三颗 Cortex-A7 核心的瑞芯微 RK3506、单颗 Cortex-A7 设计的高通 Kuno，以及目前最快的全志 A733。另一个新核心是高通 Maili，作为采用八颗 Oryon-3 核心的新 SoC。</p>
-<p>RISC-V 方面也有令人兴奋的新增：面向 P8700 RISC-V 核心的 FPGA 开发板 MIPS Boston、OpenHW Group 的 FPGA 版 RISC-V 实现 CVA6，以及搭载八颗高端 RISC-V Ascalon 核心的 Tenstorrent Atlantis SoC 平台。</p>
-<p>在新支持的板卡方面，华硕 Ascent QN10 和惠普 OmniBook Ultra kg0xxx 现已支持骁龙 X2 设计。</p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-504b2990d6.png" alt="‌Linux 7.5 删掉大部分 ARM32 板级文件，新增苹果 M4 Pro/Max、M5 和高通 Maili 支持"></p>
-<p>另一个值得注意的 SoC 新增是 Ambarella 的主线支持。Ambarella 自 2004 年起就是一家加州公司，专注计算机视觉与 AI 边缘应用的 SoC。Linux 7.5 最初合并的是其 CV75 平台。此前该厂商一直只在下游维护自己的 Linux 支持。</p>
-<p>‌ <img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-1c9269a664.png" alt="‌Linux 7.5 删掉大部分 ARM32 板级文件，新增苹果 M4 Pro/Max、M5 和高通 Maili 支持">‌</p>
-<p>对树莓派用户来说，Linux 7.5 还加入了一个重启模式支持补丁，用于与树莓派固件交互，处理 A/B 更新方案类用法。树莓派 PMIC 驱动也终于进入主线。</p>
-<p>Linux 7.5 全部 SoC 变更的完整长列表，可通过现已进入 Linux Git 的<a href="https://lore.kernel.org/lkml/9221c135-d5b2-47ed-bbc0-a226edc5ac10@app.fastmail.com/">这一组</a> pull request 查看。</p>
-<p>转自&nbsp;<a href="https://www.phoronix.com/news/Linux-7.5-SoC">Linux 7.5 Drops Most ARM32 Board Files, Adds Apple M4 Pro/Max + M5 &amp; Qualcomm Maili – Phoronix</a></p>]]>
+      <![CDATA[<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-660e04e931.png" alt="‌Kali Linux 2026.4 发布：搭载 Linux 内核 7.2、GNOME 51 及全新工具‌"></p>
+<p>‌<strong>Offensive Security 今日发布 Kali Linux 2026.4，这是这款基于 Debian 的 GNU/Linux 发行版面向渗透测试与道德黑客的最新稳定快照。</strong>‌</p>
+<ul>
+<li>‌<strong>发布节奏</strong>‌：距 Kali Linux 2026.3 约两个月</li>
+<li>‌<strong>内核</strong>‌：PC 端采用 Linux 7.2.15 内核系列，树莓派采用 Linux 6.12 LTS</li>
+<li>‌<strong>桌面环境</strong>‌：Live 会话默认 Xfce 4.20，同时提供 GNOME 51 与 KDE Plasma 6.7</li>
+</ul>
+<p>‌<strong>GNOME 51 版本</strong>‌带来全新外观，顶部面板重新设计，布局更清爽，每个类别与子类别均配有图标。子类别现在直接显示在所属类别内，查找所需工具更便捷，也更容易顺带发现相关工具。</p>
+<p>‌<strong>新增工具</strong>‌包括：cryptolyzer（加密协议与配置分析器）、koi（多会话反向 shell 处理器）、rekono（自动化攻击面发现工具）、scrappy（从 PDF 文档生成定向字典的工具）、zeditor（高性能多人协作代码编辑器）。</p>
+<p>‌<strong>Kali NetHunter 也有更新</strong>‌：所有 NetHunter 应用现已支持圆形屏幕，并首次可在 TicWatch Pro 3 系列上通过 NetHunter 商店安装与更新；对 Wardriving 和 EvilTwin 的支持更完善，内部芯片组也新增了无线注入的实现方式。</p>
+<p>更多变更细节可查看发布公告页。Kali Linux 2026.4 现已可从官网下载，提供 64 位、ARM、虚拟机、云、WSL 及移动平台的 Live 与可安装 ISO 镜像。</p>
+<p>‌<strong>已有 Kali Linux 2026.3 的用户</strong>‌只需在常用终端模拟器中执行 <code>sudo apt update &amp;&amp; sudo apt full-upgrade</code> 即可完成升级，无需下载新 ISO 镜像。</p>
+<p>文末的「Enjoyed the article? Buy Me a Coffee at ko-fi.com」为作者打赏邀请，意为：喜欢这篇文章的话，可在 ko-fi.com 请作者喝杯咖啡。</p>
+<p>转自&nbsp;<a href="https://9to5linux.com/kali-linux-2026-4-is-out-with-linux-kernel-7-2-gnome-51-and-new-tools">Kali Linux 2026.4 Is Out with Linux Kernel 7.2, GNOME 51, and New Tools – 9to5Linux</a></p>]]>
     </itunes:summary>
     <description>
-      <![CDATA[<p>‌<strong>合并进 Linux 7.5 Git 的这次 SoC 树更新规模非常大，涵盖大量 ARM 与 RISC-V 设备树。这次合并比 Linux 7.4 周期进入 SoC 树的内容大约多出 50%，还删除了 5.4 万行旧 ARM 代码。这批 SoC 更新对 Linux 7.5 来说体量很大，同时影响 64 位 ARM 和 RISC-V。</strong>‌</p>
-<p>SoC 树带来了新的 ARM64 和 RISC-V 设备树文件、一些新 SoC，同时也移除了大量旧代码。既然 Linux 7.3 已被宣布为 2026 年 LTS 内核，酝酿已久的旧 ARM 代码与板级文件移除工作这次正式合并。除了删除大部分剩余的 ARM32 板级文件（设备树之前的旧目标），No MMU 平台以及基于 ARM1136r2 的 SoC 平台支持也在先前弃用后一并移除。</p>
-<p>所谓“大部分”被移除，是指 1994 年及之后的 m68k Coldfire 2/3，以及 SuperH J2 等 NOMMU 平台仍在维护。这次最新的旧 ARM 清理让代码树瘦身 5.4 万行。</p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-c568068c95.png" alt="‌Linux 7.5 删掉大部分 ARM32 板级文件，新增苹果 M4 Pro/Max、M5 和高通 Maili 支持">‌</p>
-<p>Linux 7.5 新增的 ARM SoC 包括苹果 M4 Pro / M4 Max / M5 的初始目标。但如前所述，这些 M4 Pro/Max 和 M5 目标只是为了促进主线内核的后续开发，目前只能启动到控制台，功能极为有限……对于持有 M4 / M5（或 M6）SoC 的用户，AI 驱动的 Aurora Silicon 在我对苹果 M6 Mac Mini 的初步测试中表现得出奇地好。</p>
-<p>其他新 SoC 包括三颗 Cortex-A7 核心的瑞芯微 RK3506、单颗 Cortex-A7 设计的高通 Kuno，以及目前最快的全志 A733。另一个新核心是高通 Maili，作为采用八颗 Oryon-3 核心的新 SoC。</p>
-<p>RISC-V 方面也有令人兴奋的新增：面向 P8700 RISC-V 核心的 FPGA 开发板 MIPS Boston、OpenHW Group 的 FPGA 版 RISC-V 实现 CVA6，以及搭载八颗高端 RISC-V Ascalon 核心的 Tenstorrent Atlantis SoC 平台。</p>
-<p>在新支持的板卡方面，华硕 Ascent QN10 和惠普 OmniBook Ultra kg0xxx 现已支持骁龙 X2 设计。</p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-504b2990d6.png" alt="‌Linux 7.5 删掉大部分 ARM32 板级文件，新增苹果 M4 Pro/Max、M5 和高通 Maili 支持"></p>
-<p>另一个值得注意的 SoC 新增是 Ambarella 的主线支持。Ambarella 自 2004 年起就是一家加州公司，专注计算机视觉与 AI 边缘应用的 SoC。Linux 7.5 最初合并的是其 CV75 平台。此前该厂商一直只在下游维护自己的 Linux 支持。</p>
-<p>‌ <img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-1c9269a664.png" alt="‌Linux 7.5 删掉大部分 ARM32 板级文件，新增苹果 M4 Pro/Max、M5 和高通 Maili 支持">‌</p>
-<p>对树莓派用户来说，Linux 7.5 还加入了一个重启模式支持补丁，用于与树莓派固件交互，处理 A/B 更新方案类用法。树莓派 PMIC 驱动也终于进入主线。</p>
-<p>Linux 7.5 全部 SoC 变更的完整长列表，可通过现已进入 Linux Git 的<a href="https://lore.kernel.org/lkml/9221c135-d5b2-47ed-bbc0-a226edc5ac10@app.fastmail.com/">这一组</a> pull request 查看。</p>
-<p>转自&nbsp;<a href="https://www.phoronix.com/news/Linux-7.5-SoC">Linux 7.5 Drops Most ARM32 Board Files, Adds Apple M4 Pro/Max + M5 &amp; Qualcomm Maili – Phoronix</a></p>]]>
+      <![CDATA[<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-660e04e931.png" alt="‌Kali Linux 2026.4 发布：搭载 Linux 内核 7.2、GNOME 51 及全新工具‌"></p>
+<p>‌<strong>Offensive Security 今日发布 Kali Linux 2026.4，这是这款基于 Debian 的 GNU/Linux 发行版面向渗透测试与道德黑客的最新稳定快照。</strong>‌</p>
+<ul>
+<li>‌<strong>发布节奏</strong>‌：距 Kali Linux 2026.3 约两个月</li>
+<li>‌<strong>内核</strong>‌：PC 端采用 Linux 7.2.15 内核系列，树莓派采用 Linux 6.12 LTS</li>
+<li>‌<strong>桌面环境</strong>‌：Live 会话默认 Xfce 4.20，同时提供 GNOME 51 与 KDE Plasma 6.7</li>
+</ul>
+<p>‌<strong>GNOME 51 版本</strong>‌带来全新外观，顶部面板重新设计，布局更清爽，每个类别与子类别均配有图标。子类别现在直接显示在所属类别内，查找所需工具更便捷，也更容易顺带发现相关工具。</p>
+<p>‌<strong>新增工具</strong>‌包括：cryptolyzer（加密协议与配置分析器）、koi（多会话反向 shell 处理器）、rekono（自动化攻击面发现工具）、scrappy（从 PDF 文档生成定向字典的工具）、zeditor（高性能多人协作代码编辑器）。</p>
+<p>‌<strong>Kali NetHunter 也有更新</strong>‌：所有 NetHunter 应用现已支持圆形屏幕，并首次可在 TicWatch Pro 3 系列上通过 NetHunter 商店安装与更新；对 Wardriving 和 EvilTwin 的支持更完善，内部芯片组也新增了无线注入的实现方式。</p>
+<p>更多变更细节可查看发布公告页。Kali Linux 2026.4 现已可从官网下载，提供 64 位、ARM、虚拟机、云、WSL 及移动平台的 Live 与可安装 ISO 镜像。</p>
+<p>‌<strong>已有 Kali Linux 2026.3 的用户</strong>‌只需在常用终端模拟器中执行 <code>sudo apt update &amp;&amp; sudo apt full-upgrade</code> 即可完成升级，无需下载新 ISO 镜像。</p>
+<p>文末的「Enjoyed the article? Buy Me a Coffee at ko-fi.com」为作者打赏邀请，意为：喜欢这篇文章的话，可在 ko-fi.com 请作者喝杯咖啡。</p>
+<p>转自&nbsp;<a href="https://9to5linux.com/kali-linux-2026-4-is-out-with-linux-kernel-7-2-gnome-51-and-new-tools">Kali Linux 2026.4 Is Out with Linux Kernel 7.2, GNOME 51, and New Tools – 9to5Linux</a></p>]]>
     </description>
-    <content:encoded><![CDATA[<p>‌<strong>合并进 Linux 7.5 Git 的这次 SoC 树更新规模非常大，涵盖大量 ARM 与 RISC-V 设备树。这次合并比 Linux 7.4 周期进入 SoC 树的内容大约多出 50%，还删除了 5.4 万行旧 ARM 代码。这批 SoC 更新对 Linux 7.5 来说体量很大，同时影响 64 位 ARM 和 RISC-V。</strong>‌</p>
-<p>SoC 树带来了新的 ARM64 和 RISC-V 设备树文件、一些新 SoC，同时也移除了大量旧代码。既然 Linux 7.3 已被宣布为 2026 年 LTS 内核，酝酿已久的旧 ARM 代码与板级文件移除工作这次正式合并。除了删除大部分剩余的 ARM32 板级文件（设备树之前的旧目标），No MMU 平台以及基于 ARM1136r2 的 SoC 平台支持也在先前弃用后一并移除。</p>
-<p>所谓“大部分”被移除，是指 1994 年及之后的 m68k Coldfire 2/3，以及 SuperH J2 等 NOMMU 平台仍在维护。这次最新的旧 ARM 清理让代码树瘦身 5.4 万行。</p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-c568068c95.png" alt="‌Linux 7.5 删掉大部分 ARM32 板级文件，新增苹果 M4 Pro/Max、M5 和高通 Maili 支持">‌</p>
-<p>Linux 7.5 新增的 ARM SoC 包括苹果 M4 Pro / M4 Max / M5 的初始目标。但如前所述，这些 M4 Pro/Max 和 M5 目标只是为了促进主线内核的后续开发，目前只能启动到控制台，功能极为有限……对于持有 M4 / M5（或 M6）SoC 的用户，AI 驱动的 Aurora Silicon 在我对苹果 M6 Mac Mini 的初步测试中表现得出奇地好。</p>
-<p>其他新 SoC 包括三颗 Cortex-A7 核心的瑞芯微 RK3506、单颗 Cortex-A7 设计的高通 Kuno，以及目前最快的全志 A733。另一个新核心是高通 Maili，作为采用八颗 Oryon-3 核心的新 SoC。</p>
-<p>RISC-V 方面也有令人兴奋的新增：面向 P8700 RISC-V 核心的 FPGA 开发板 MIPS Boston、OpenHW Group 的 FPGA 版 RISC-V 实现 CVA6，以及搭载八颗高端 RISC-V Ascalon 核心的 Tenstorrent Atlantis SoC 平台。</p>
-<p>在新支持的板卡方面，华硕 Ascent QN10 和惠普 OmniBook Ultra kg0xxx 现已支持骁龙 X2 设计。</p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-504b2990d6.png" alt="‌Linux 7.5 删掉大部分 ARM32 板级文件，新增苹果 M4 Pro/Max、M5 和高通 Maili 支持"></p>
-<p>另一个值得注意的 SoC 新增是 Ambarella 的主线支持。Ambarella 自 2004 年起就是一家加州公司，专注计算机视觉与 AI 边缘应用的 SoC。Linux 7.5 最初合并的是其 CV75 平台。此前该厂商一直只在下游维护自己的 Linux 支持。</p>
-<p>‌ <img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-1c9269a664.png" alt="‌Linux 7.5 删掉大部分 ARM32 板级文件，新增苹果 M4 Pro/Max、M5 和高通 Maili 支持">‌</p>
-<p>对树莓派用户来说，Linux 7.5 还加入了一个重启模式支持补丁，用于与树莓派固件交互，处理 A/B 更新方案类用法。树莓派 PMIC 驱动也终于进入主线。</p>
-<p>Linux 7.5 全部 SoC 变更的完整长列表，可通过现已进入 Linux Git 的<a href="https://lore.kernel.org/lkml/9221c135-d5b2-47ed-bbc0-a226edc5ac10@app.fastmail.com/">这一组</a> pull request 查看。</p>
-<p>转自&nbsp;<a href="https://www.phoronix.com/news/Linux-7.5-SoC">Linux 7.5 Drops Most ARM32 Board Files, Adds Apple M4 Pro/Max + M5 &amp; Qualcomm Maili – Phoronix</a></p>]]></content:encoded>
+    <content:encoded><![CDATA[<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-660e04e931.png" alt="‌Kali Linux 2026.4 发布：搭载 Linux 内核 7.2、GNOME 51 及全新工具‌"></p>
+<p>‌<strong>Offensive Security 今日发布 Kali Linux 2026.4，这是这款基于 Debian 的 GNU/Linux 发行版面向渗透测试与道德黑客的最新稳定快照。</strong>‌</p>
+<ul>
+<li>‌<strong>发布节奏</strong>‌：距 Kali Linux 2026.3 约两个月</li>
+<li>‌<strong>内核</strong>‌：PC 端采用 Linux 7.2.15 内核系列，树莓派采用 Linux 6.12 LTS</li>
+<li>‌<strong>桌面环境</strong>‌：Live 会话默认 Xfce 4.20，同时提供 GNOME 51 与 KDE Plasma 6.7</li>
+</ul>
+<p>‌<strong>GNOME 51 版本</strong>‌带来全新外观，顶部面板重新设计，布局更清爽，每个类别与子类别均配有图标。子类别现在直接显示在所属类别内，查找所需工具更便捷，也更容易顺带发现相关工具。</p>
+<p>‌<strong>新增工具</strong>‌包括：cryptolyzer（加密协议与配置分析器）、koi（多会话反向 shell 处理器）、rekono（自动化攻击面发现工具）、scrappy（从 PDF 文档生成定向字典的工具）、zeditor（高性能多人协作代码编辑器）。</p>
+<p>‌<strong>Kali NetHunter 也有更新</strong>‌：所有 NetHunter 应用现已支持圆形屏幕，并首次可在 TicWatch Pro 3 系列上通过 NetHunter 商店安装与更新；对 Wardriving 和 EvilTwin 的支持更完善，内部芯片组也新增了无线注入的实现方式。</p>
+<p>更多变更细节可查看发布公告页。Kali Linux 2026.4 现已可从官网下载，提供 64 位、ARM、虚拟机、云、WSL 及移动平台的 Live 与可安装 ISO 镜像。</p>
+<p>‌<strong>已有 Kali Linux 2026.3 的用户</strong>‌只需在常用终端模拟器中执行 <code>sudo apt update &amp;&amp; sudo apt full-upgrade</code> 即可完成升级，无需下载新 ISO 镜像。</p>
+<p>文末的「Enjoyed the article? Buy Me a Coffee at ko-fi.com」为作者打赏邀请，意为：喜欢这篇文章的话，可在 ko-fi.com 请作者喝杯咖啡。</p>
+<p>转自&nbsp;<a href="https://9to5linux.com/kali-linux-2026-4-is-out-with-linux-kernel-7-2-gnome-51-and-new-tools">Kali Linux 2026.4 Is Out with Linux Kernel 7.2, GNOME 51, and New Tools – 9to5Linux</a></p>]]></content:encoded>
     
-    <pubDate>Thu, 24 Dec 2026 12:19:09 +0000</pubDate>
+    <pubDate>Thu, 24 Dec 2026 22:45:17 +0000</pubDate>
   </item><item>
-    <title><![CDATA[Rust重写Win11外壳！WinRust内存仅46MB 搜索快185倍]]></title>
-    <link>http://www.linuxeden.com/a/170031</link>
-    <itunes:title><![CDATA[Rust重写Win11外壳！WinRust内存仅46MB 搜索快185倍]]></itunes:title>
+    <title><![CDATA[不依赖EUV 芯片研发卷到家了：DUV能打磨到1.4nm工艺]]></title>
+    <link>http://www.linuxeden.com/a/170071</link>
+    <itunes:title><![CDATA[不依赖EUV 芯片研发卷到家了：DUV能打磨到1.4nm工艺]]></itunes:title>
     <itunes:author><![CDATA[Linuxeden开源社区[RSS+]]]></itunes:author>
     <itunes:summary>
-      <![CDATA[<p>快科技12月24日消息，据TechRadar报道，<strong>开源项目</strong><a href="https://github.com/HuhDept/WinRust" target="_blank">WinRust</a><strong>在GitHub上受到关注，开发者用Rust语言重写了Windows 10/11的任务栏、文件资源管理器、全盘搜索和任务管理器，标称整套外壳内存占用可从366MB压低至46MB，降幅达87%。</strong></p>
-<p>快科技查阅相关资料得知，WinRust由HuhDept团队开源（MIT与Apache-2.0双协议），与此前出现的Rust软件商店Rustyard并非同一项目。该项目不依赖.NET或Electron，全部采用原生Win32轻量程序构建，支持13种语言和9种界面风格。</p>
-<p>项目方在Windows 11 IoT Enterprise 26300（RTX 4060笔记本、NTFS硬盘）单机测试中公布了一组对比数据，全盘搜索C盘文件用时从Windows命令行dir /s的8340毫秒降至<strong>45毫秒</strong>，标称提速<strong>185倍</strong>；打开文件夹窗口的中位耗时从420毫秒降至60毫秒，压缩5000个文件为ZIP从48.4秒缩短至0.75秒。</p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-d7af74d893.jpg" alt="Rust重写Win11外壳！WinRust内存仅46MB 搜索快185倍"></p>
-<p>不过作者也在说明中明确标注了测试前提，这些数据属于单机一次性测量，仅作量级参考。其中搜索加速185倍依赖预先建立的MFT索引，索引本身需额外占用约<strong>53MB内存</strong>，计入后总内存为<strong>99MB</strong>，对比原生explorer.exe的366MB降幅约73%，且测试时原资源管理器窗口仍在运行，实际收益可能略低于账面数字。</p>
-<p>安装体验上，WinRust提供了<strong>15分钟免安装试用模式</strong>，用户无需改动系统即可从临时目录体验新任务栏与开始菜单，到期后自动恢复原生界面。正式安装后也可通过控制面板或安装器一键卸载还原。</p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-ddacead2bb.jpg" alt="Rust重写Win11外壳！WinRust内存仅46MB 搜索快185倍"></p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-659841e97f.jpg" alt="Rust重写Win11外壳！WinRust内存仅46MB 搜索快185倍"></p>
-<p>功能方面，除了替换任务栏、多标签文件管理器和任务管理器外，项目还内置了设置中心、记事本以及支持Alt+Space呼出的全盘搜索工具，空闲状态下任务栏单核CPU占用约0.05%至0.10%，与原生资源管理器基本持平。</p>
-<p>需要留意的是，该项目目前的安装包尚未进行代码签名，运行时会触发Windows SmartScreen警告，卡巴斯基、ESET等部分杀毒软件也可能将其启发式误报拦截。项目方还特别提醒，外部域名winrust.com并非官方站点，下载仅应通过GitHub Releases页面进行。</p>
-<p>此外，由于替换系统外壳需要关闭Windows Search并隐藏原生任务栏，项目方在文档中建议用户先在备用机或虚拟机上测试，确认兼容日常软件后再决定是否在主力机长期使用。</p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-c28ad459bd.jpg" alt="Rust重写Win11外壳！WinRust内存仅46MB 搜索快185倍"></p>
+      <![CDATA[<p>快科技12月24日消息，Intel前CEO基辛格最近还提到中国企业在没法超越EUV的情况下会寻找其他跨越式路线，他这个判断是没错的，在EUV暂时还没解决的条件下，国内的科研人员会把DUV打磨到极致。</p>
+<p>台积电、三星、Intel都是在7nm节点开始转向EUV工艺，5nm节点之后大量应用EUV，他们也做过用DUV生产7nm以下芯片的研究，但最终没有投产，毕竟EUV光刻机已经量产了。</p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-1caad28967.png" alt="不依赖EUV 芯片研发卷到家了：DUV能打磨到1.4nm工艺"></p>
+<p>但是DUV的极限不会止步于7nm，尤其是对国内的研发人员来说，他们当下的一个方向就是继续用DUV生产先进芯片，光刻技术大佬@Fred Chen找到了国内研究人员去年发布过的一篇论文，<strong>里面提到了在不使用EUV的情况下生产18nm金属间距、126nm单元高度的芯片方法。</strong></p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-de7b034b99.png" alt="不依赖EUV 芯片研发卷到家了：DUV能打磨到1.4nm工艺"></p>
+<p>这个论文本身是聚焦芯片正面电源布局技术的，18nm、126nm是在里面提到的指标，本身不是重点，因此很少人关注到这个数据。</p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-da79f06127.png" alt="不依赖EUV 芯片研发卷到家了：DUV能打磨到1.4nm工艺"></p>
+<p>18nm的金属间距是什么概念呢？台积电的5nm工艺中该指标是28nm，<strong>3nm工艺是23nm，IMEC研发的2nm工艺该指标才是18nm，</strong>不过这个论文中并没有给出CPP栅极间距，因此不能完全评估出工艺密度到了2nm节点。</p>
+<p>但18nm的金属间距还不会是DUV的极限，Fred Chen之前的研究中提到了16nm金属间距的，但缺少CPP间距等指标，这种工艺的密度最终还是不好确定，<strong>只能说这个水平下工艺超过2nm，能到1.4nm工艺级别。</strong></p>
+<p>虽然国内的科研机构及企业到底进展到了什么程度是机密，但从公开的论文数据来看在DUV这条路上国内是要卷到极致了，通过SADP、SAQP等多次图案化技术可以继续生产5nm到3nm的芯片，2nm到1.4nm理论上是能做的，就是看成本了。</p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-a0de7bc8fb.png" alt="不依赖EUV 芯片研发卷到家了：DUV能打磨到1.4nm工艺"></p>
+<p>另外华为今年5月份公布韬定律的时候提到2031年会做到等效1.4nm工艺，芯片的P核频率到5GHz，等效密度400Mtr/mm2，这些指标非常激进。</p>
+<p>华为走的是逻辑堆叠这条路，但肯定也离不开国产先进工艺的进步，离2031年也5年时间了，如果那时候能做到等效1.4nm，那明年国内可以量产的工艺水平应该要追到5nm了。</p>
 <div>
 <p>【本文结束】如需转载请务必注明出处：快科技</p>
-<p>责任编辑：知微</p>
-<p>转自&nbsp;<a href="https://news.mydrivers.com/1/1175/1175894.htm">Rust重写Win11外壳！WinRust内存仅46MB 搜索快185倍–快科技–科技改变未来</a></p>
+<p>责任编辑：宪瑞</p>
+<p>转自&nbsp;<a href="https://news.mydrivers.com/1/1175/1175921.htm">不依赖EUV 芯片研发卷到家了：DUV能打磨到1.4nm工艺–快科技–科技改变未来</a></p>
 </div>]]>
     </itunes:summary>
     <description>
-      <![CDATA[<p>快科技12月24日消息，据TechRadar报道，<strong>开源项目</strong><a href="https://github.com/HuhDept/WinRust" target="_blank">WinRust</a><strong>在GitHub上受到关注，开发者用Rust语言重写了Windows 10/11的任务栏、文件资源管理器、全盘搜索和任务管理器，标称整套外壳内存占用可从366MB压低至46MB，降幅达87%。</strong></p>
-<p>快科技查阅相关资料得知，WinRust由HuhDept团队开源（MIT与Apache-2.0双协议），与此前出现的Rust软件商店Rustyard并非同一项目。该项目不依赖.NET或Electron，全部采用原生Win32轻量程序构建，支持13种语言和9种界面风格。</p>
-<p>项目方在Windows 11 IoT Enterprise 26300（RTX 4060笔记本、NTFS硬盘）单机测试中公布了一组对比数据，全盘搜索C盘文件用时从Windows命令行dir /s的8340毫秒降至<strong>45毫秒</strong>，标称提速<strong>185倍</strong>；打开文件夹窗口的中位耗时从420毫秒降至60毫秒，压缩5000个文件为ZIP从48.4秒缩短至0.75秒。</p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-d7af74d893.jpg" alt="Rust重写Win11外壳！WinRust内存仅46MB 搜索快185倍"></p>
-<p>不过作者也在说明中明确标注了测试前提，这些数据属于单机一次性测量，仅作量级参考。其中搜索加速185倍依赖预先建立的MFT索引，索引本身需额外占用约<strong>53MB内存</strong>，计入后总内存为<strong>99MB</strong>，对比原生explorer.exe的366MB降幅约73%，且测试时原资源管理器窗口仍在运行，实际收益可能略低于账面数字。</p>
-<p>安装体验上，WinRust提供了<strong>15分钟免安装试用模式</strong>，用户无需改动系统即可从临时目录体验新任务栏与开始菜单，到期后自动恢复原生界面。正式安装后也可通过控制面板或安装器一键卸载还原。</p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-ddacead2bb.jpg" alt="Rust重写Win11外壳！WinRust内存仅46MB 搜索快185倍"></p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-659841e97f.jpg" alt="Rust重写Win11外壳！WinRust内存仅46MB 搜索快185倍"></p>
-<p>功能方面，除了替换任务栏、多标签文件管理器和任务管理器外，项目还内置了设置中心、记事本以及支持Alt+Space呼出的全盘搜索工具，空闲状态下任务栏单核CPU占用约0.05%至0.10%，与原生资源管理器基本持平。</p>
-<p>需要留意的是，该项目目前的安装包尚未进行代码签名，运行时会触发Windows SmartScreen警告，卡巴斯基、ESET等部分杀毒软件也可能将其启发式误报拦截。项目方还特别提醒，外部域名winrust.com并非官方站点，下载仅应通过GitHub Releases页面进行。</p>
-<p>此外，由于替换系统外壳需要关闭Windows Search并隐藏原生任务栏，项目方在文档中建议用户先在备用机或虚拟机上测试，确认兼容日常软件后再决定是否在主力机长期使用。</p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-c28ad459bd.jpg" alt="Rust重写Win11外壳！WinRust内存仅46MB 搜索快185倍"></p>
+      <![CDATA[<p>快科技12月24日消息，Intel前CEO基辛格最近还提到中国企业在没法超越EUV的情况下会寻找其他跨越式路线，他这个判断是没错的，在EUV暂时还没解决的条件下，国内的科研人员会把DUV打磨到极致。</p>
+<p>台积电、三星、Intel都是在7nm节点开始转向EUV工艺，5nm节点之后大量应用EUV，他们也做过用DUV生产7nm以下芯片的研究，但最终没有投产，毕竟EUV光刻机已经量产了。</p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-1caad28967.png" alt="不依赖EUV 芯片研发卷到家了：DUV能打磨到1.4nm工艺"></p>
+<p>但是DUV的极限不会止步于7nm，尤其是对国内的研发人员来说，他们当下的一个方向就是继续用DUV生产先进芯片，光刻技术大佬@Fred Chen找到了国内研究人员去年发布过的一篇论文，<strong>里面提到了在不使用EUV的情况下生产18nm金属间距、126nm单元高度的芯片方法。</strong></p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-de7b034b99.png" alt="不依赖EUV 芯片研发卷到家了：DUV能打磨到1.4nm工艺"></p>
+<p>这个论文本身是聚焦芯片正面电源布局技术的，18nm、126nm是在里面提到的指标，本身不是重点，因此很少人关注到这个数据。</p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-da79f06127.png" alt="不依赖EUV 芯片研发卷到家了：DUV能打磨到1.4nm工艺"></p>
+<p>18nm的金属间距是什么概念呢？台积电的5nm工艺中该指标是28nm，<strong>3nm工艺是23nm，IMEC研发的2nm工艺该指标才是18nm，</strong>不过这个论文中并没有给出CPP栅极间距，因此不能完全评估出工艺密度到了2nm节点。</p>
+<p>但18nm的金属间距还不会是DUV的极限，Fred Chen之前的研究中提到了16nm金属间距的，但缺少CPP间距等指标，这种工艺的密度最终还是不好确定，<strong>只能说这个水平下工艺超过2nm，能到1.4nm工艺级别。</strong></p>
+<p>虽然国内的科研机构及企业到底进展到了什么程度是机密，但从公开的论文数据来看在DUV这条路上国内是要卷到极致了，通过SADP、SAQP等多次图案化技术可以继续生产5nm到3nm的芯片，2nm到1.4nm理论上是能做的，就是看成本了。</p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-a0de7bc8fb.png" alt="不依赖EUV 芯片研发卷到家了：DUV能打磨到1.4nm工艺"></p>
+<p>另外华为今年5月份公布韬定律的时候提到2031年会做到等效1.4nm工艺，芯片的P核频率到5GHz，等效密度400Mtr/mm2，这些指标非常激进。</p>
+<p>华为走的是逻辑堆叠这条路，但肯定也离不开国产先进工艺的进步，离2031年也5年时间了，如果那时候能做到等效1.4nm，那明年国内可以量产的工艺水平应该要追到5nm了。</p>
 <div>
 <p>【本文结束】如需转载请务必注明出处：快科技</p>
-<p>责任编辑：知微</p>
-<p>转自&nbsp;<a href="https://news.mydrivers.com/1/1175/1175894.htm">Rust重写Win11外壳！WinRust内存仅46MB 搜索快185倍–快科技–科技改变未来</a></p>
+<p>责任编辑：宪瑞</p>
+<p>转自&nbsp;<a href="https://news.mydrivers.com/1/1175/1175921.htm">不依赖EUV 芯片研发卷到家了：DUV能打磨到1.4nm工艺–快科技–科技改变未来</a></p>
 </div>]]>
     </description>
-    <content:encoded><![CDATA[<p>快科技12月24日消息，据TechRadar报道，<strong>开源项目</strong><a href="https://github.com/HuhDept/WinRust" target="_blank">WinRust</a><strong>在GitHub上受到关注，开发者用Rust语言重写了Windows 10/11的任务栏、文件资源管理器、全盘搜索和任务管理器，标称整套外壳内存占用可从366MB压低至46MB，降幅达87%。</strong></p>
-<p>快科技查阅相关资料得知，WinRust由HuhDept团队开源（MIT与Apache-2.0双协议），与此前出现的Rust软件商店Rustyard并非同一项目。该项目不依赖.NET或Electron，全部采用原生Win32轻量程序构建，支持13种语言和9种界面风格。</p>
-<p>项目方在Windows 11 IoT Enterprise 26300（RTX 4060笔记本、NTFS硬盘）单机测试中公布了一组对比数据，全盘搜索C盘文件用时从Windows命令行dir /s的8340毫秒降至<strong>45毫秒</strong>，标称提速<strong>185倍</strong>；打开文件夹窗口的中位耗时从420毫秒降至60毫秒，压缩5000个文件为ZIP从48.4秒缩短至0.75秒。</p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-d7af74d893.jpg" alt="Rust重写Win11外壳！WinRust内存仅46MB 搜索快185倍"></p>
-<p>不过作者也在说明中明确标注了测试前提，这些数据属于单机一次性测量，仅作量级参考。其中搜索加速185倍依赖预先建立的MFT索引，索引本身需额外占用约<strong>53MB内存</strong>，计入后总内存为<strong>99MB</strong>，对比原生explorer.exe的366MB降幅约73%，且测试时原资源管理器窗口仍在运行，实际收益可能略低于账面数字。</p>
-<p>安装体验上，WinRust提供了<strong>15分钟免安装试用模式</strong>，用户无需改动系统即可从临时目录体验新任务栏与开始菜单，到期后自动恢复原生界面。正式安装后也可通过控制面板或安装器一键卸载还原。</p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-ddacead2bb.jpg" alt="Rust重写Win11外壳！WinRust内存仅46MB 搜索快185倍"></p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-659841e97f.jpg" alt="Rust重写Win11外壳！WinRust内存仅46MB 搜索快185倍"></p>
-<p>功能方面，除了替换任务栏、多标签文件管理器和任务管理器外，项目还内置了设置中心、记事本以及支持Alt+Space呼出的全盘搜索工具，空闲状态下任务栏单核CPU占用约0.05%至0.10%，与原生资源管理器基本持平。</p>
-<p>需要留意的是，该项目目前的安装包尚未进行代码签名，运行时会触发Windows SmartScreen警告，卡巴斯基、ESET等部分杀毒软件也可能将其启发式误报拦截。项目方还特别提醒，外部域名winrust.com并非官方站点，下载仅应通过GitHub Releases页面进行。</p>
-<p>此外，由于替换系统外壳需要关闭Windows Search并隐藏原生任务栏，项目方在文档中建议用户先在备用机或虚拟机上测试，确认兼容日常软件后再决定是否在主力机长期使用。</p>
-<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-c28ad459bd.jpg" alt="Rust重写Win11外壳！WinRust内存仅46MB 搜索快185倍"></p>
+    <content:encoded><![CDATA[<p>快科技12月24日消息，Intel前CEO基辛格最近还提到中国企业在没法超越EUV的情况下会寻找其他跨越式路线，他这个判断是没错的，在EUV暂时还没解决的条件下，国内的科研人员会把DUV打磨到极致。</p>
+<p>台积电、三星、Intel都是在7nm节点开始转向EUV工艺，5nm节点之后大量应用EUV，他们也做过用DUV生产7nm以下芯片的研究，但最终没有投产，毕竟EUV光刻机已经量产了。</p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-1caad28967.png" alt="不依赖EUV 芯片研发卷到家了：DUV能打磨到1.4nm工艺"></p>
+<p>但是DUV的极限不会止步于7nm，尤其是对国内的研发人员来说，他们当下的一个方向就是继续用DUV生产先进芯片，光刻技术大佬@Fred Chen找到了国内研究人员去年发布过的一篇论文，<strong>里面提到了在不使用EUV的情况下生产18nm金属间距、126nm单元高度的芯片方法。</strong></p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-de7b034b99.png" alt="不依赖EUV 芯片研发卷到家了：DUV能打磨到1.4nm工艺"></p>
+<p>这个论文本身是聚焦芯片正面电源布局技术的，18nm、126nm是在里面提到的指标，本身不是重点，因此很少人关注到这个数据。</p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-da79f06127.png" alt="不依赖EUV 芯片研发卷到家了：DUV能打磨到1.4nm工艺"></p>
+<p>18nm的金属间距是什么概念呢？台积电的5nm工艺中该指标是28nm，<strong>3nm工艺是23nm，IMEC研发的2nm工艺该指标才是18nm，</strong>不过这个论文中并没有给出CPP栅极间距，因此不能完全评估出工艺密度到了2nm节点。</p>
+<p>但18nm的金属间距还不会是DUV的极限，Fred Chen之前的研究中提到了16nm金属间距的，但缺少CPP间距等指标，这种工艺的密度最终还是不好确定，<strong>只能说这个水平下工艺超过2nm，能到1.4nm工艺级别。</strong></p>
+<p>虽然国内的科研机构及企业到底进展到了什么程度是机密，但从公开的论文数据来看在DUV这条路上国内是要卷到极致了，通过SADP、SAQP等多次图案化技术可以继续生产5nm到3nm的芯片，2nm到1.4nm理论上是能做的，就是看成本了。</p>
+<p><img src="https://democwise2016.github.io/action-RSS-Fulltext/file-cache/www.linuxeden.com-a0de7bc8fb.png" alt="不依赖EUV 芯片研发卷到家了：DUV能打磨到1.4nm工艺"></p>
+<p>另外华为今年5月份公布韬定律的时候提到2031年会做到等效1.4nm工艺，芯片的P核频率到5GHz，等效密度400Mtr/mm2，这些指标非常激进。</p>
+<p>华为走的是逻辑堆叠这条路，但肯定也离不开国产先进工艺的进步，离2031年也5年时间了，如果那时候能做到等效1.4nm，那明年国内可以量产的工艺水平应该要追到5nm了。</p>
 <div>
 <p>【本文结束】如需转载请务必注明出处：快科技</p>
-<p>责任编辑：知微</p>
-<p>转自&nbsp;<a href="https://news.mydrivers.com/1/1175/1175894.htm">Rust重写Win11外壳！WinRust内存仅46MB 搜索快185倍–快科技–科技改变未来</a></p>
+<p>责任编辑：宪瑞</p>
+<p>转自&nbsp;<a href="https://news.mydrivers.com/1/1175/1175921.htm">不依赖EUV 芯片研发卷到家了：DUV能打磨到1.4nm工艺–快科技–科技改变未来</a></p>
 </div>]]></content:encoded>
     
-    <pubDate>Thu, 24 Dec 2026 11:59:04 +0000</pubDate>
+    <pubDate>Thu, 24 Dec 2026 22:40:40 +0000</pubDate>
   </item></channel>
 </rss>
